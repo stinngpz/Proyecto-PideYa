@@ -58,7 +58,8 @@ class ComercioProductoController extends Controller
 
     public function show(ComercioProducto $comercioProducto)
     {
-        return redirect()->route('comercio-productos.edit', $comercioProducto);
+        //cambiar vista
+        //return redirect()->route('comercio-productos.edit', $comercioProducto);
     }
 
     public function edit(ComercioProducto $comercioProducto)

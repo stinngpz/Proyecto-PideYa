@@ -40,7 +40,8 @@ class CiudadController extends Controller
 
     public function show(Ciudad $ciudad)
     {
-        return redirect()->route('ciudades.edit', $ciudad);
+        //cambiar vista
+        //return redirect()->route('ciudades.edit', $ciudad);
     }
 
     public function edit(Ciudad $ciudad)

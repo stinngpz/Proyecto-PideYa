@@ -45,7 +45,8 @@ class DepartamentoController extends Controller
 
     public function show(Departamento $departamento)
     {
-        return redirect()->route('departamentos.edit', $departamento);
+        //cambiar vista
+        //return redirect()->route('departamentos.edit', $departamento);
     }
 
     public function edit(Departamento $departamento)

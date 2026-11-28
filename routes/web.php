@@ -15,6 +15,16 @@ use App\Http\Controllers\ComercioProductoController;
 use App\Http\Controllers\CiudadController;
 use App\Http\Controllers\DepartamentoController;
 use App\Http\Controllers\CategoriaController;
+use App\Http\Controllers\ComisionController;
+use App\Http\Controllers\CarritoController;
+use App\Http\Controllers\CarritoItemController;
+use App\Http\Controllers\CarritoItemOpcionController;
+use App\Http\Controllers\CaiController;
+use App\Http\Controllers\OfertaController;
+use App\Http\Controllers\OfertaProductoController;
+use App\Http\Controllers\OfertaAplicadaController;
+use App\Http\Controllers\EstadoPedidoController;
+use App\Http\Controllers\ProductoController;
 
 Route::get('/', fn () => redirect('/cliente'));
 
@@ -160,4 +170,94 @@ Route::prefix('categorias')->name('categorias.')->group(function () {
     Route::get('/{categoria}/editar', [CategoriaController::class, 'edit'])->name('edit');
     Route::put('/{categoria}', [CategoriaController::class, 'update'])->name('update');
     Route::delete('/{categoria}', [CategoriaController::class, 'destroy'])->name('destroy');
+});
+
+Route::prefix('comisiones')->name('comisiones.')->group(function () {
+    Route::get('/', [ComisionController::class, 'index'])->name('index');
+    Route::get('/crear', [ComisionController::class, 'create'])->name('create');
+    Route::post('/', [ComisionController::class, 'store'])->name('store');
+    Route::get('/{comision}', [ComisionController::class, 'show'])->name('show');
+    Route::put('/{comision}', [ComisionController::class, 'update'])->name('update');
+    Route::delete('/{comision}', [ComisionController::class, 'destroy'])->name('destroy');
+});
+
+Route::prefix('carritos')->name('carritos.')->group(function () {
+    Route::get('/', [CarritoController::class, 'index'])->name('index');
+    Route::get('/crear', [CarritoController::class, 'create'])->name('create');
+    Route::post('/', [CarritoController::class, 'store'])->name('store');
+    Route::get('/{carrito}', [CarritoController::class, 'show'])->name('show');
+    Route::get('/{carrito}/editar', [CarritoController::class, 'edit'])->name('edit');
+    Route::put('/{carrito}', [CarritoController::class, 'update'])->name('update');
+    Route::delete('/{carrito}', [CarritoController::class, 'destroy'])->name('destroy');
+});
+
+Route::prefix('carrito-items')->name('carrito-items.')->group(function () {
+    Route::get('/', [CarritoItemController::class, 'index'])->name('index');
+    Route::get('/crear', [CarritoItemController::class, 'create'])->name('create');
+    Route::post('/', [CarritoItemController::class, 'store'])->name('store');
+    Route::get('/{carritoItem}/editar', [CarritoItemController::class, 'edit'])->name('edit');
+    Route::put('/{carritoItem}', [CarritoItemController::class, 'update'])->name('update');
+    Route::delete('/{carritoItem}', [CarritoItemController::class, 'destroy'])->name('destroy');
+});
+
+Route::prefix('carrito-item-opciones')->name('carrito-item-opciones.')->group(function () {
+    Route::get('/', [CarritoItemOpcionController::class, 'index'])->name('index');
+    Route::get('/crear', [CarritoItemOpcionController::class, 'create'])->name('create');
+    Route::post('/', [CarritoItemOpcionController::class, 'store'])->name('store');
+    Route::delete('/{idCarritoItem}/{idOpcion}', [CarritoItemOpcionController::class, 'destroy'])->name('destroy');
+});
+
+Route::prefix('cai')->name('cai.')->group(function () {
+    Route::get('/', [CaiController::class, 'index'])->name('index');
+    Route::get('/crear', [CaiController::class, 'create'])->name('create');
+    Route::post('/', [CaiController::class, 'store'])->name('store');
+    Route::get('/{cai}', [CaiController::class, 'show'])->name('show');
+    Route::get('/{cai}/editar', [CaiController::class, 'edit'])->name('edit');
+    Route::put('/{cai}', [CaiController::class, 'update'])->name('update');
+    Route::delete('/{cai}', [CaiController::class, 'destroy'])->name('destroy');
+});
+
+Route::prefix('ofertas')->name('ofertas.')->group(function () {
+    Route::get('/', [OfertaController::class, 'index'])->name('index');
+    Route::get('/crear', [OfertaController::class, 'create'])->name('create');
+    Route::post('/', [OfertaController::class, 'store'])->name('store');
+    Route::get('/{oferta}/editar', [OfertaController::class, 'edit'])->name('edit');
+    Route::put('/{oferta}', [OfertaController::class, 'update'])->name('update');
+    Route::delete('/{oferta}', [OfertaController::class, 'destroy'])->name('destroy');
+});
+
+Route::prefix('oferta-productos')->name('oferta-productos.')->group(function () {
+    Route::get('/', [OfertaProductoController::class, 'index'])->name('index');
+    Route::get('/crear', [OfertaProductoController::class, 'create'])->name('create');
+    Route::post('/', [OfertaProductoController::class, 'store'])->name('store');
+    Route::delete('/{idOferta}/{idComercioProducto}', [OfertaProductoController::class, 'destroy'])->name('destroy');
+});
+
+Route::prefix('oferta-aplicada')->name('oferta-aplicada.')->group(function () {
+    Route::get('/', [OfertaAplicadaController::class, 'index'])->name('index');
+    Route::get('/crear', [OfertaAplicadaController::class, 'create'])->name('create');
+    Route::post('/', [OfertaAplicadaController::class, 'store'])->name('store');
+    Route::get('/{ofertaAplicada}/editar', [OfertaAplicadaController::class, 'edit'])->name('edit');
+    Route::put('/{ofertaAplicada}', [OfertaAplicadaController::class, 'update'])->name('update');
+    Route::delete('/{ofertaAplicada}', [OfertaAplicadaController::class, 'destroy'])->name('destroy');
+});
+
+Route::prefix('estados-pedido')->name('estados-pedido.')->group(function () {
+    Route::get('/', [EstadoPedidoController::class, 'index'])->name('index');
+    Route::get('/{estadoPedido}', [EstadoPedidoController::class, 'show'])->name('show');
+    Route::get('/crear', [EstadoPedidoController::class, 'create'])->name('create');
+    Route::post('/', [EstadoPedidoController::class, 'store'])->name('store');
+    Route::get('/{estadoPedido}/editar', [EstadoPedidoController::class, 'edit'])->name('edit');
+    Route::put('/{estadoPedido}', [EstadoPedidoController::class, 'update'])->name('update');
+    Route::delete('/{estadoPedido}', [EstadoPedidoController::class, 'destroy'])->name('destroy');
+});
+
+Route::prefix('productos')->name('productos.')->group(function () {
+    Route::get('/', [ProductoController::class, 'index'])->name('index');
+    Route::get('/crear', [ProductoController::class, 'create'])->name('create');
+    Route::post('/', [ProductoController::class, 'store'])->name('store');
+    Route::get('/{producto}', [ProductoController::class, 'show'])->name('show');
+    Route::get('/{producto}/editar', [ProductoController::class, 'edit'])->name('edit');
+    Route::put('/{producto}', [ProductoController::class, 'update'])->name('update');
+    Route::delete('/{producto}', [ProductoController::class, 'destroy'])->name('destroy');
 });
