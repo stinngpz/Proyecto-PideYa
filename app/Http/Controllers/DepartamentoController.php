@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\DepartamentoRequest;
 use App\Models\Departamento;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class DepartamentoController extends Controller
 {
@@ -24,15 +23,9 @@ class DepartamentoController extends Controller
         // return view('departamentos.create');
     }
 
-    public function store(Request $request)
+    public function store(DepartamentoRequest $request)
     {
-        $validated = $request->validate([
-            'nombre' => ['required', 'string', 'max:120', 'unique:departamentos,nombre'],
-            'icono' => ['nullable', 'string', 'max:255'],
-            'orden' => ['nullable', 'integer'],
-            'activo' => ['nullable', 'boolean'],
-        ]);
-
+        $validated = $request->validated();
         $validated['orden'] = $validated['orden'] ?? 0;
         $validated['activo'] = $validated['activo'] ?? true;
 
@@ -54,20 +47,9 @@ class DepartamentoController extends Controller
         // return view('departamentos.edit', compact('departamento'));
     }
 
-    public function update(Request $request, Departamento $departamento)
+    public function update(DepartamentoRequest $request, Departamento $departamento)
     {
-        $validated = $request->validate([
-            'nombre' => [
-                'required',
-                'string',
-                'max:120',
-                Rule::unique('departamentos', 'nombre')->ignore($departamento->id_departamento, 'id_departamento'),
-            ],
-            'icono' => ['nullable', 'string', 'max:255'],
-            'orden' => ['nullable', 'integer'],
-            'activo' => ['nullable', 'boolean'],
-        ]);
-
+        $validated = $request->validated();
         $validated['orden'] = $validated['orden'] ?? 0;
         $validated['activo'] = $validated['activo'] ?? $departamento->activo;
 
@@ -80,6 +62,11 @@ class DepartamentoController extends Controller
 
     public function destroy(Departamento $departamento)
     {
+        // La base no deja borrar un departamento que todavía tiene categorías
+        if ($departamento->categorias()->exists()) {
+            return back()->with('error', 'No se puede eliminar: el departamento tiene categorías.');
+        }
+
         $departamento->delete();
 
         return redirect()

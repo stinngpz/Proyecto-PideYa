@@ -6,6 +6,8 @@
 <div class="space-y-4">
     <h1 class="text-xl font-semibold text-gray-800 dark:text-white">Aprobación de comercios</h1>
 
+    <p id="aviso" class="mb-4 hidden rounded-lg bg-green-100 px-4 py-3 text-sm font-semibold text-green-800"></p>
+
     <form method="GET" class="flex gap-3">
         <select name="estado" class="rounded-lg border border-gray-300 px-3 py-2 text-sm">
             <option value="">Todos los estados</option>
@@ -50,17 +52,28 @@
                         </td>
                         <td class="px-4 py-3">
                             <div class="flex gap-3 font-semibold">
-                                <button type="button" data-accion data-cuerpo='{"estado":"aprobado"}'
-                                        data-url="{{ route('admin.comercios.estado', $c->id_comercio) }}"
-                                        class="text-[#459361]">Aprobar</button>
-                                <button type="button" data-accion data-cuerpo='{"estado":"rechazado"}'
-                                        data-confirmar="¿Rechazar este comercio?"
-                                        data-url="{{ route('admin.comercios.estado', $c->id_comercio) }}"
-                                        class="text-red-600">Rechazar</button>
-                                <button type="button" data-accion data-cuerpo='{"estado":"suspendido"}'
-                                        data-confirmar="¿Suspender este comercio?"
-                                        data-url="{{ route('admin.comercios.estado', $c->id_comercio) }}"
-                                        class="text-gray-600 dark:text-gray-300">Suspender</button>
+                                @if ($c->estado_aprobacion == 'pendiente')
+                                    <button type="button" data-accion data-cuerpo='{"estado":"aprobado"}'
+                                            data-url="{{ route('admin.comercios.estado', $c->id_comercio) }}"
+                                            class="text-[#459361]">Aprobar</button>
+                                    <button type="button" data-accion data-cuerpo='{"estado":"rechazado"}'
+                                            data-confirmar="¿Rechazar este comercio?"
+                                            data-url="{{ route('admin.comercios.estado', $c->id_comercio) }}"
+                                            class="text-red-600">Rechazar</button>
+                                @endif
+
+                                @if ($c->estado_aprobacion == 'aprobado')
+                                    <button type="button" data-accion data-cuerpo='{"estado":"suspendido"}'
+                                            data-confirmar="¿Suspender este comercio?"
+                                            data-url="{{ route('admin.comercios.estado', $c->id_comercio) }}"
+                                            class="text-orange-600">Suspender</button>
+                                @endif
+
+                                @if ($c->estado_aprobacion == 'suspendido')
+                                    <button type="button" data-accion data-cuerpo='{"estado":"aprobado"}'
+                                            data-url="{{ route('admin.comercios.estado', $c->id_comercio) }}"
+                                            class="text-[#459361]">Reactivar</button>
+                                @endif
                             </div>
                         </td>
                     </tr>

@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\CategoriaRequest;
 use App\Models\Categoria;
 use App\Models\Departamento;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class CategoriaController extends Controller
 {
@@ -30,21 +29,9 @@ class CategoriaController extends Controller
         // return view('categorias.create', compact('departamentos'));
     }
 
-    public function store(Request $request)
+    public function store(CategoriaRequest $request)
     {
-        $validated = $request->validate([
-            'id_departamento' => ['required', 'integer', 'exists:departamentos,id_departamento'],
-            'nombre' => [
-                'required',
-                'string',
-                'max:120',
-                Rule::unique('categorias', 'nombre')->where(
-                    fn ($query) => $query->where('id_departamento', $request->input('id_departamento'))
-                ),
-            ],
-            'orden' => ['nullable', 'integer'],
-        ]);
-
+        $validated = $request->validated();
         $validated['orden'] = $validated['orden'] ?? 0;
 
         $categoria = Categoria::create($validated);
@@ -64,23 +51,9 @@ class CategoriaController extends Controller
         // return view('categorias.edit', compact('categoria', 'departamentos'));
     }
 
-    public function update(Request $request, Categoria $categoria)
+    public function update(CategoriaRequest $request, Categoria $categoria)
     {
-        $idDepartamento = $request->input('id_departamento', $categoria->id_departamento);
-
-        $validated = $request->validate([
-            'id_departamento' => ['required', 'integer', 'exists:departamentos,id_departamento'],
-            'nombre' => [
-                'required',
-                'string',
-                'max:120',
-                Rule::unique('categorias', 'nombre')
-                    ->where(fn ($query) => $query->where('id_departamento', $idDepartamento))
-                    ->ignore($categoria->id_categoria, 'id_categoria'),
-            ],
-            'orden' => ['nullable', 'integer'],
-        ]);
-
+        $validated = $request->validated();
         $validated['orden'] = $validated['orden'] ?? 0;
 
         $categoria->update($validated);
@@ -92,6 +65,11 @@ class CategoriaController extends Controller
 
     public function destroy(Categoria $categoria)
     {
+        // La base no deja borrar una categoría que todavía tiene productos
+        if ($categoria->productos()->exists()) {
+            return back()->with('error', 'No se puede eliminar: la categoría tiene productos.');
+        }
+
         $categoria->delete();
 
         return redirect()

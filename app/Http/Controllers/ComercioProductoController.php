@@ -2,11 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ComercioProductoRequest;
 use App\Models\Comercio;
 use App\Models\ComercioProducto;
 use App\Models\Producto;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class ComercioProductoController extends Controller
 {
@@ -29,24 +28,9 @@ class ComercioProductoController extends Controller
         // return view('comercio_productos.create', compact('comercios', 'productos'));
     }
 
-    public function store(Request $request)
+    public function store(ComercioProductoRequest $request)
     {
-        $validated = $request->validate([
-            'id_comercio' => ['required', 'integer', 'exists:comercios,id_comercio'],
-            'id_producto' => [
-                'required',
-                'integer',
-                'exists:productos,id_producto',
-                Rule::unique('comercio_productos', 'id_producto')->where(function ($query) use ($request) {
-                    return $query->where('id_comercio', $request->input('id_comercio'));
-                }),
-            ],
-            'precio' => ['required', 'numeric', 'min:0'],
-            'foto' => ['nullable', 'string', 'max:255'],
-            'esta_disponible' => ['nullable', 'boolean'],
-            'stock' => ['nullable', 'integer', 'min:0'],
-        ]);
-
+        $validated = $request->validated();
         $validated['esta_disponible'] = $validated['esta_disponible'] ?? true;
 
         $comercioProducto = ComercioProducto::create($validated);
@@ -70,28 +54,9 @@ class ComercioProductoController extends Controller
         // return view('comercio_productos.edit', compact('comercioProducto', 'comercios', 'productos'));
     }
 
-    public function update(Request $request, ComercioProducto $comercioProducto)
+    public function update(ComercioProductoRequest $request, ComercioProducto $comercioProducto)
     {
-        $comercioId = $request->input('id_comercio', $comercioProducto->id_comercio);
-
-        $validated = $request->validate([
-            'id_comercio' => ['required', 'integer', 'exists:comercios,id_comercio'],
-            'id_producto' => [
-                'required',
-                'integer',
-                'exists:productos,id_producto',
-                Rule::unique('comercio_productos', 'id_producto')
-                    ->where(function ($query) use ($comercioId) {
-                        return $query->where('id_comercio', $comercioId);
-                    })
-                    ->ignore($comercioProducto->id_comercio_producto, 'id_comercio_producto'),
-            ],
-            'precio' => ['required', 'numeric', 'min:0'],
-            'foto' => ['nullable', 'string', 'max:255'],
-            'esta_disponible' => ['nullable', 'boolean'],
-            'stock' => ['nullable', 'integer', 'min:0'],
-        ]);
-
+        $validated = $request->validated();
         $validated['esta_disponible'] = $validated['esta_disponible'] ?? $comercioProducto->esta_disponible;
 
         $comercioProducto->update($validated);
@@ -103,6 +68,11 @@ class ComercioProductoController extends Controller
 
     public function destroy(ComercioProducto $comercioProducto)
     {
+        // Si ya se vendió, se marca como no disponible para no perder los pedidos
+        if ($comercioProducto->detallesPedido()->exists()) {
+            return back()->with('error', 'No se puede eliminar: el producto ya está en pedidos. Márcalo como no disponible.');
+        }
+
         $comercioProducto->delete();
 
         return redirect()

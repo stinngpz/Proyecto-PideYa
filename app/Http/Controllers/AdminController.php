@@ -87,7 +87,8 @@ class AdminController extends Controller
             $comercio->usuario->update(['activo' => $aprobado]);
         });
 
-        return response()->json(['campos' => [
+        return response()->json(['mensaje' => 'Comercio ' . $request->estado,
+            'campos' => [
             'estado' => ucfirst($request->estado),
             'cuenta' => $aprobado ? 'Activa' : 'Inactiva',
         ]]);
