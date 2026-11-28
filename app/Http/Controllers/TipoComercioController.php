@@ -7,59 +7,69 @@ use Illuminate\Http\Request;
 
 class TipoComercioController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        //
+        $tiposComercio = TipoComercio::orderBy('nombre')
+            ->paginate(15);
+
+        // cambiar el nombre de la vista index si es necesario
+        // return view('tipos-comercio.index', compact('tiposComercio'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        //
+        // cambiar el nombre de esta vista tambien si es necesario
+        // return view('tipos-comercio.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        //
+        $validated = $request->validate([
+            'nombre' => ['required', 'string', 'max:80'],
+            'icono' => ['required', 'string', 'max:120'],
+        ]);
+
+        $tipoComercio = TipoComercio::create($validated);
+
+        return redirect()
+            ->route('tipos-comercio.edit', $tipoComercio)
+            ->with('success', 'Tipo de comercio creado correctamente.');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(TipoComercio $tipoComercio)
     {
-        //
+        return redirect()->route('tipos-comercio.edit', $tipoComercio);
+
+        // cambiar esta vista tambien fijarse en el nombre y descomentar
+        // return view('tipos-comercio.edit', compact('tipoComercio'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(TipoComercio $tipoComercio)
     {
-        //
+        // cambiar esta vista tambien fijarse en el nombre y descomentar
+        // return view('tipos-comercio.edit', compact('tipoComercio'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, TipoComercio $tipoComercio)
     {
-        //
+        $validated = $request->validate([
+            'nombre' => ['required', 'string', 'max:80'],
+            'icono' => ['required', 'string', 'max:120'],
+        ]);
+
+        $tipoComercio->update($validated);
+
+        return redirect()
+            ->route('tipos-comercio.edit', $tipoComercio)
+            ->with('success', 'Tipo de comercio actualizado correctamente.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(TipoComercio $tipoComercio)
     {
-        //
+        $tipoComercio->delete();
+
+        return redirect()
+            ->route('tipos-comercio.index')
+            ->with('success', 'Tipo de comercio eliminado correctamente.');
     }
 }

@@ -29,6 +29,11 @@ use App\Http\Controllers\PagoController;
 use App\Http\Controllers\AsignacionPedidoController;
 use App\Http\Controllers\FacturaController;
 use App\Http\Controllers\RepartidorController;
+use App\Http\Controllers\GrupoOpcionController;
+use App\Http\Controllers\OpcionProductoController;
+use App\Http\Controllers\TipoComercioController;
+use App\Http\Controllers\ZonaController;
+use App\Http\Controllers\SeguimientoRepartidorController;
 
 Route::get('/', fn () => redirect('/cliente'));
 
@@ -304,4 +309,54 @@ Route::prefix('repartidores')->name('repartidores.')->group(function () {
     Route::get('/{repartidor}/editar', [RepartidorController::class, 'edit'])->name('edit');
     Route::put('/{repartidor}', [RepartidorController::class, 'update'])->name('update');
     Route::delete('/{repartidor}', [RepartidorController::class, 'destroy'])->name('destroy');
+});
+
+Route::prefix('grupos-opciones')->name('grupos-opciones.')->group(function () {
+    Route::get('/', [GrupoOpcionController::class, 'index'])->name('index');
+    Route::get('/crear', [GrupoOpcionController::class, 'create'])->name('create');
+    Route::post('/', [GrupoOpcionController::class, 'store'])->name('store');
+    Route::get('/{grupoOpcion}', [GrupoOpcionController::class, 'show'])->name('show');
+    Route::get('/{grupoOpcion}/editar', [GrupoOpcionController::class, 'edit'])->name('edit');
+    Route::put('/{grupoOpcion}', [GrupoOpcionController::class, 'update'])->name('update');
+    Route::delete('/{grupoOpcion}', [GrupoOpcionController::class, 'destroy'])->name('destroy');
+});
+
+Route::prefix('opciones-producto')->name('opciones-producto.')->group(function () {
+    Route::get('/', [OpcionProductoController::class, 'index'])->name('index');
+    Route::get('/crear', [OpcionProductoController::class, 'create'])->name('create');
+    Route::post('/', [OpcionProductoController::class, 'store'])->name('store');
+    Route::get('/{opcionProducto}', [OpcionProductoController::class, 'show'])->name('show');
+    Route::get('/{opcionProducto}/editar', [OpcionProductoController::class, 'edit'])->name('edit');
+    Route::put('/{opcionProducto}', [OpcionProductoController::class, 'update'])->name('update');
+    Route::delete('/{opcionProducto}', [OpcionProductoController::class, 'destroy'])->name('destroy');
+});
+
+Route::prefix('tipos-comercio')->name('tipos-comercio.')->group(function () {
+    Route::get('/', [TipoComercioController::class, 'index'])->name('index');
+    Route::get('/crear', [TipoComercioController::class, 'create'])->name('create');
+    Route::post('/', [TipoComercioController::class, 'store'])->name('store');
+    Route::get('/{tipoComercio}', [TipoComercioController::class, 'show'])->name('show');
+    Route::get('/{tipoComercio}/editar', [TipoComercioController::class, 'edit'])->name('edit');
+    Route::put('/{tipoComercio}', [TipoComercioController::class, 'update'])->name('update');
+    Route::delete('/{tipoComercio}', [TipoComercioController::class, 'destroy'])->name('destroy');
+});
+
+Route::prefix('zonas')->name('zonas.')->group(function () {
+    Route::get('/', [ZonaController::class, 'index'])->name('index');
+    Route::get('/crear', [ZonaController::class, 'create'])->name('create');
+    Route::post('/', [ZonaController::class, 'store'])->name('store');
+    Route::get('/{zona}', [ZonaController::class, 'show'])->name('show');
+    Route::get('/{zona}/editar', [ZonaController::class, 'edit'])->name('edit');
+    Route::put('/{zona}', [ZonaController::class, 'update'])->name('update');
+    Route::delete('/{zona}', [ZonaController::class, 'destroy'])->name('destroy');
+});
+
+Route::prefix('seguimiento-repartidor')->name('seguimiento-repartidor.')->group(function () {
+    Route::get('/', [SeguimientoRepartidorController::class, 'index'])->name('index');
+    Route::get('/crear', [SeguimientoRepartidorController::class, 'create'])->name('create');
+    Route::post('/', [SeguimientoRepartidorController::class, 'store'])->name('store');
+    Route::get('/{seguimientoRepartidor}', [SeguimientoRepartidorController::class, 'show'])->name('show');
+    Route::get('/{seguimientoRepartidor}/editar', [SeguimientoRepartidorController::class, 'edit'])->name('edit');
+    Route::put('/{seguimientoRepartidor}', [SeguimientoRepartidorController::class, 'update'])->name('update');
+    Route::delete('/{seguimientoRepartidor}', [SeguimientoRepartidorController::class, 'destroy'])->name('destroy');
 });
