@@ -2,7 +2,6 @@
     use App\Helpers\MenuHelper;
     $menuGroups = MenuHelper::getMenuGroups(auth()->user()?->rol ?? $rol ?? null);
 
-    // Get current path
     $currentPath = request()->path();
 @endphp
 
@@ -11,7 +10,7 @@
     x-data="{
         openSubmenus: {},
         init() {
-            // Auto-open Dashboard menu on page load
+            // Abre el submenú de la página actual
             this.initializeActiveMenus();
         },
         initializeActiveMenus() {
@@ -20,7 +19,7 @@
             @foreach ($menuGroups as $groupIndex => $menuGroup)
                 @foreach ($menuGroup['items'] as $itemIndex => $item)
                     @if (isset($item['subItems']))
-                        // Check if any submenu item matches current path
+                        // Si una subopción es la página actual, se abre su submenú
                         @foreach ($item['subItems'] as $subItem)
                             if (currentPath === '{{ ltrim($subItem['path'], '/') }}' ||
                                 window.location.pathname === '{{ $subItem['path'] }}') {
@@ -34,7 +33,7 @@
             const key = groupIndex + '-' + itemIndex;
             const newState = !this.openSubmenus[key];
 
-            // Close all other submenus when opening a new one
+            // Al abrir un submenú se cierran los demás
             if (newState) {
                 this.openSubmenus = {};
             }
@@ -60,13 +59,13 @@
         <a href="{{ route('panel') }}" class="text-2xl font-bold text-[#022c22] xl:hidden">PideYa</a>
     </div>
 
-    <!-- Navigation Menu -->
+    <!-- Menú de navegación -->
     <div class="flex flex-col overflow-y-auto duration-300 ease-linear no-scrollbar">
         <nav class="mb-6">
             <div class="flex flex-col gap-4">
                 @foreach ($menuGroups as $groupIndex => $menuGroup)
                     <div>
-                        <!-- Menu Group Title -->
+                        <!-- Título del grupo -->
                         <h2 class="mb-4 text-xs uppercase flex leading-[20px] text-gray-500"
                             :class="(!$store.sidebar.isExpanded && !$store.sidebar.isHovered && !$store.sidebar.isMobileOpen) ?
                             'lg:justify-center' : 'justify-start'">
@@ -89,12 +88,12 @@
                             </template>
                         </h2>
 
-                        <!-- Menu Items -->
+                        <!-- Opciones del grupo -->
                         <ul class="flex flex-col gap-1">
                             @foreach ($menuGroup['items'] as $itemIndex => $item)
                                 <li>
                                     @if (isset($item['subItems']))
-                                        <!-- Menu Item with Submenu -->
+                                        <!-- Opción con submenú -->
                                         <button @click="toggleSubmenu({{ $groupIndex }}, {{ $itemIndex }})"
                                             class="menu-item group w-full"
                                             :class="[
@@ -104,69 +103,43 @@
                                                 'xl:justify-center' : 'xl:justify-start'
                                             ]">
 
-                                            <!-- Icon -->
+                                            <!-- Ícono -->
                                             <span :class="isSubmenuOpen({{ $groupIndex }}, {{ $itemIndex }}) ?
                                                     'menu-item-icon-active' : 'menu-item-icon-inactive'">
                                                 {!! MenuHelper::getIconSvg($item['icon']) !!}
                                             </span>
 
-                                            <!-- Text -->
+                                            <!-- Texto -->
                                             <span
                                                 x-show="$store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen"
                                                 class="menu-item-text flex items-center gap-2">
                                                 {{ __($item['name']) }}
-                                                @if (!empty($item['new']))
-                                                    <span class="absolute ltr:right-10 rtl:left-10"
-                                                        :class="isActive('{{ $item['path'] ?? '' }}') ?
-                                                            'menu-dropdown-badge menu-dropdown-badge-active' :
-                                                            'menu-dropdown-badge menu-dropdown-badge-inactive'">
-                                                        {{ __('new') }}
-                                                    </span>
-                                                @endif
                                             </span>
 
-                                            <!-- Chevron Down Icon -->
+                                            <!-- Flecha -->
                                             <x-svg.chevron-down x-show="$store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen"
                                                 class="ms-auto h-5 w-5 transition-transform duration-200"
                                                 x-bind:class="{ 'rotate-180 text-[#459361]': isSubmenuOpen({{ $groupIndex }}, {{ $itemIndex }}) }" />
                                         </button>
 
-                                        <!-- Submenu -->
+                                        <!-- Submenú -->
                                         <div x-show="isSubmenuOpen({{ $groupIndex }}, {{ $itemIndex }}) && ($store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen)">
                                             <ul class="mt-2 space-y-1 ltr:ml-9 rtl:mr-9">
                                                 @foreach ($item['subItems'] as $subItem)
                                                     <li>
-                                                        <a href="{{ $subItem['path'] }}" @if(str_starts_with($subItem['path'], '/layout-')) target="_blank" @endif class="menu-dropdown-item"
+                                                        <a href="{{ $subItem['path'] }}" class="menu-dropdown-item"
                                                             :class="isActive('{{ $subItem['path'] }}') ?
                                                                 'menu-dropdown-item-active' :
                                                                 'menu-dropdown-item-inactive'">
                                                             {{ __($subItem['name']) }}
-                                                            <span class="flex items-center gap-1 ltr:ml-auto rtl:mr-auto">
-                                                                @if (!empty($subItem['new']))
-                                                                    <span
-                                                                        :class="isActive('{{ $subItem['path'] }}') ?
-                                                                            'menu-dropdown-badge menu-dropdown-badge-active' :
-                                                                            'menu-dropdown-badge menu-dropdown-badge-inactive'">
-                                                                        {{ __('new') }}
-                                                                    </span>
-                                                                @endif
-                                                                @if (!empty($subItem['pro']))
-                                                                    <span
-                                                                        :class="isActive('{{ $subItem['path'] }}') ?
-                                                                            'menu-dropdown-badge-pro menu-dropdown-badge-pro-active' :
-                                                                            'menu-dropdown-badge-pro menu-dropdown-badge-pro-inactive'">
-                                                                        {{ __('pro') }}
-                                                                    </span>
-                                                                @endif
-                                                            </span>
                                                         </a>
                                                     </li>
                                                 @endforeach
                                             </ul>
                                         </div>
                                     @else
-                                        <!-- Simple Menu Item -->
-                                        <a href="{{ $item['path'] }}" @if(str_starts_with($item['path'], '/layout-')) target="_blank" @endif class="menu-item group"
+                                        <!-- Opción simple -->
+                                        <a href="{{ $item['path'] }}" class="menu-item group"
                                             :class="[
                                                 isActive('{{ $item['path'] }}') ? 'menu-item-active' :
                                                 'menu-item-inactive',
@@ -175,24 +148,18 @@
                                                 'justify-start'
                                             ]">
 
-                                            <!-- Icon -->
+                                            <!-- Ícono -->
                                             <span
                                                 :class="isActive('{{ $item['path'] }}') ? 'menu-item-icon-active' :
                                                     'menu-item-icon-inactive'">
                                                 {!! MenuHelper::getIconSvg($item['icon']) !!}
                                             </span>
 
-                                            <!-- Text -->
+                                            <!-- Texto -->
                                             <span
                                                 x-show="$store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen"
                                                 class="menu-item-text flex items-center gap-2">
                                                 {{ __($item['name']) }}
-                                                @if (!empty($item['new']))
-                                                    <span
-                                                        class="ltr:ml-2 rtl:mr-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-brand-500 text-white">
-                                                        {{ __('new') }}
-                                                    </span>
-                                                @endif
                                             </span>
                                         </a>
                                     @endif
@@ -203,10 +170,6 @@
                 @endforeach
             </div>
         </nav>
-
-        <!-- Sidebar Widget -->
-        <div x-data x-show="$store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen" x-transition class="mt-auto">
-        </div>
 
     </div>
 </aside>

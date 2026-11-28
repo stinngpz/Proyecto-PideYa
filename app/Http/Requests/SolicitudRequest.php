@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Helpers\ArchivoHelper;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -22,8 +23,8 @@ class SolicitudRequest extends FormRequest
             'placa'            => ['required', 'string', 'max:15', 'unique:vehiculos,placa'],
             'marca'            => ['nullable', 'string', 'max:50'],
             'modelo'           => ['nullable', 'string', 'max:50'],
-            'foto_dni'         => ['required', 'image', 'max:2048'],
-            'foto_licencia'    => ['required', 'image', 'max:2048'],
+            'foto_dni'         => ArchivoHelper::reglasImagen(),
+            'foto_licencia'    => ArchivoHelper::reglasImagen(),
         ];
     }
 
@@ -31,6 +32,12 @@ class SolicitudRequest extends FormRequest
     {
         return [
             'fecha_nacimiento.before_or_equal' => 'Debes ser mayor de 18 años para ser repartidor.',
+            'foto_dni.mimes'          => 'La foto del DNI debe ser JPG, PNG o WEBP.',
+            'foto_dni.mimetypes'      => 'La foto del DNI debe ser JPG, PNG o WEBP.',
+            'foto_dni.max'            => 'La foto del DNI no puede pesar más de 2 MB.',
+            'foto_licencia.mimes'     => 'La foto de la licencia debe ser JPG, PNG o WEBP.',
+            'foto_licencia.mimetypes' => 'La foto de la licencia debe ser JPG, PNG o WEBP.',
+            'foto_licencia.max'       => 'La foto de la licencia no puede pesar más de 2 MB.',
         ];
     }
 }

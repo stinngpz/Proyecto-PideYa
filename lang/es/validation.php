@@ -34,6 +34,7 @@ return [
         'array' => 'El campo :attribute no debe tener más de :max elementos.',
     ],
     'mimes' => 'El campo :attribute debe ser un archivo de tipo: :values.',
+    'mimetypes' => 'El campo :attribute debe ser un archivo de tipo: :values.',
     'min' => [
         'numeric' => 'El campo :attribute debe ser al menos :min.',
         'string' => 'El campo :attribute debe tener al menos :min caracteres.',

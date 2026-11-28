@@ -5,72 +5,47 @@ namespace App\Http\Controllers;
 use App\Http\Requests\DepartamentoRequest;
 use App\Models\Departamento;
 
+// Pantalla del admin "Departamentos y categorías" del catálogo global.
+// Las categorías se manejan en CategoriaController dentro de la misma pantalla.
 class DepartamentoController extends Controller
 {
     public function index()
     {
-        $departamentos = Departamento::orderBy('orden')
+        $departamentos = Departamento::with(['categorias' => fn ($q) => $q->withCount('productos')->orderBy('orden')->orderBy('nombre')])
+            ->orderBy('orden')
             ->orderBy('nombre')
-            ->paginate(15);
+            ->get();
 
-        // cambiar el nombre de la vista index si es necesario
-        // return view('departamentos.index', compact('departamentos'));
-    }
-
-    public function create()
-    {
-        // cambiar el nombre de esta vista tambien si es necesario
-        // return view('departamentos.create');
+        return view('admin.catalogo', compact('departamentos'));
     }
 
     public function store(DepartamentoRequest $request)
     {
-        $validated = $request->validated();
-        $validated['orden'] = $validated['orden'] ?? 0;
-        $validated['activo'] = $validated['activo'] ?? true;
+        $datos = $request->validated();
+        $datos['orden'] = $datos['orden'] ?? (Departamento::max('orden') + 1);
+        $datos['activo'] = $datos['activo'] ?? true;
 
-        $departamento = Departamento::create($validated);
+        Departamento::create($datos);
 
-        return redirect()
-            ->route('departamentos.edit', $departamento)
-            ->with('success', 'Departamento registrado correctamente.');
-    }
-
-    public function show(Departamento $departamento)
-    {
-        return redirect()->route('departamentos.edit', $departamento);
-    }
-
-    public function edit(Departamento $departamento)
-    {
-        // cambiar esta vista tambien fijarse en el nombre y descomentar
-        // return view('departamentos.edit', compact('departamento'));
+        return response()->json(['mensaje' => 'Departamento registrado correctamente.'], 201);
     }
 
     public function update(DepartamentoRequest $request, Departamento $departamento)
     {
-        $validated = $request->validated();
-        $validated['orden'] = $validated['orden'] ?? 0;
-        $validated['activo'] = $validated['activo'] ?? $departamento->activo;
+        $departamento->update($request->validated());
 
-        $departamento->update($validated);
-
-        return redirect()
-            ->route('departamentos.edit', $departamento)
-            ->with('success', 'Departamento actualizado correctamente.');
+        return response()->json(['mensaje' => 'Departamento actualizado correctamente.']);
     }
 
     public function destroy(Departamento $departamento)
     {
         // La base no deja borrar un departamento que todavía tiene categorías
         if ($departamento->categorias()->exists()) {
-            return back()->with('error', 'No se puede eliminar: el departamento tiene categorías.');
+            return response()->json(['message' => 'No se puede eliminar: el departamento tiene categorías.'], 422);
         }
 
         $departamento->delete();
 
-        return redirect()
-            ->route('departamentos.index')
-            ->with('success', 'Departamento eliminado correctamente.');
+        return response()->json(['mensaje' => 'Departamento eliminado correctamente.']);
     }
 }

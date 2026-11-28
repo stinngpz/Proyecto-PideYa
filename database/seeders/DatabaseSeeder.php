@@ -22,6 +22,9 @@ class DatabaseSeeder extends Seeder
         $this->call([
             CiudadZonaSeeder::class,
             TipoComercioSeeder::class,
+            EspecialidadSeeder::class,
+            EstadoPedidoSeeder::class,
+            CatalogoSeeder::class,
         ]);
 
         User::firstOrCreate(

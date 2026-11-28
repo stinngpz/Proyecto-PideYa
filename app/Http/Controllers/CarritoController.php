@@ -2,64 +2,191 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\CarritoItemRequest;
 use App\Models\Carrito;
+use App\Models\CarritoItem;
+use App\Models\CarritoItemOpcion;
+use App\Models\ComercioProducto;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
+// Carrito del cliente con sesión. Responde JSON para que lo use el componente de React.
+// Un cliente tiene un solo carrito y solo puede tener productos de un comercio a la vez.
 class CarritoController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    private const HORAS_VIGENCIA = 2;
+
+    // Carrito actual del cliente; si ya venció, se borra
+    private function carritoDe(Request $request): ?Carrito
     {
-        //
+        $carrito = Carrito::where('id_cliente', $request->user()->id_usuario)->first();
+
+        if ($carrito && $carrito->expira_en->isPast()) {
+            $carrito->delete();
+            return null;
+        }
+
+        return $carrito;
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    private function respuesta(?Carrito $carrito, ?string $mensaje = null, int $estado = 200)
     {
-        //
+        if (!$carrito) {
+            return response()->json(['mensaje' => $mensaje, 'carrito' => null], $estado);
+        }
+
+        $carrito->load(['comercio', 'items.comercioProducto.producto', 'items.opciones']);
+
+        // Precio de las opciones elegidas en cada ítem
+        $precios = DB::table('opciones_producto')
+            ->whereIn('id_opcion', $carrito->items->flatMap->opciones->pluck('id_opcion'))
+            ->get(['id_opcion', 'nombre', 'precio_adicional'])
+            ->keyBy('id_opcion');
+
+        $items = $carrito->items->map(function (CarritoItem $item) use ($precios) {
+            $opciones = $item->opciones->map(fn ($o) => [
+                'id'     => $o->id_opcion,
+                'nombre' => $precios[$o->id_opcion]->nombre ?? '',
+                'precio' => (float) ($precios[$o->id_opcion]->precio_adicional ?? 0),
+            ])->values();
+
+            $unitario = (float) $item->comercioProducto->precio + $opciones->sum('precio');
+
+            return [
+                'id'         => $item->id_item,
+                'producto'   => $item->comercioProducto->producto?->nombre,
+                'foto'       => $item->comercioProducto->foto ? asset('storage/' . $item->comercioProducto->foto) : null,
+                'cantidad'   => $item->cantidad,
+                'notas'      => $item->notas_comercio,
+                'opciones'   => $opciones,
+                'unitario'   => $unitario,
+                'subtotal'   => round($unitario * $item->cantidad, 2),
+                'disponible' => (bool) $item->comercioProducto->esta_disponible,
+            ];
+        })->values();
+
+        return response()->json([
+            'mensaje' => $mensaje,
+            'carrito' => [
+                'id'        => $carrito->id_carrito,
+                'comercio'  => ['id' => $carrito->id_comercio, 'nombre' => $carrito->comercio?->nombre],
+                'items'     => $items,
+                'cantidad'  => $items->sum('cantidad'),
+                'subtotal'  => round($items->sum('subtotal'), 2),
+                'expira_en' => $carrito->expira_en->toIso8601String(),
+            ],
+        ], $estado);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function show(Request $request)
     {
-        //
+        return $this->respuesta($this->carritoDe($request));
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Carrito $carrito)
+    public function agregar(CarritoItemRequest $request)
     {
-        //
+        $datos = $request->validated();
+        $producto = ComercioProducto::with(['producto', 'comercio'])->findOrFail($datos['id_comercio_producto']);
+
+        if (!$producto->esta_disponible || !$producto->producto?->activo || $producto->comercio?->estado_aprobacion !== 'aprobado') {
+            return response()->json(['message' => 'Este producto no está disponible en este momento.'], 422);
+        }
+
+        // Las opciones deben pertenecer a este producto
+        $opciones = array_map('intval', $datos['opciones'] ?? []);
+        $validas = DB::table('opciones_producto')
+            ->join('grupos_opciones', 'grupos_opciones.id_grupo', '=', 'opciones_producto.id_grupo')
+            ->where('grupos_opciones.id_comercio_producto', $producto->id_comercio_producto)
+            ->where('opciones_producto.esta_disponible', true)
+            ->whereIn('opciones_producto.id_opcion', $opciones)
+            ->count();
+
+        if ($validas !== count($opciones)) {
+            return response()->json(['message' => 'Alguna de las opciones elegidas no es válida para este producto.'], 422);
+        }
+
+        $carrito = $this->carritoDe($request);
+
+        // Solo se puede pedir a un comercio a la vez
+        if ($carrito && $carrito->id_comercio !== $producto->id_comercio) {
+            if (!$request->boolean('reemplazar')) {
+                return response()->json([
+                    'message'   => 'Tu carrito tiene productos de ' . $carrito->comercio?->nombre . '. ¿Quieres vaciarlo y empezar uno nuevo?',
+                    'reemplazar' => true,
+                ], 409);
+            }
+            $carrito->delete();
+            $carrito = null;
+        }
+
+        $carrito = DB::transaction(function () use ($request, $carrito, $producto, $datos, $opciones) {
+            $carrito ??= Carrito::create([
+                'id_cliente'  => $request->user()->id_usuario,
+                'id_comercio' => $producto->id_comercio,
+                'expira_en'   => now()->addHours(self::HORAS_VIGENCIA),
+            ]);
+
+            // Si el mismo producto ya está sin opciones ni notas, solo se suma la cantidad
+            $existente = empty($opciones) && empty($datos['notas'])
+                ? $carrito->items()
+                    ->where('id_comercio_producto', $producto->id_comercio_producto)
+                    ->whereNull('notas_comercio')
+                    ->whereDoesntHave('opciones')
+                    ->first()
+                : null;
+
+            if ($existente) {
+                $existente->update(['cantidad' => min(50, $existente->cantidad + ($datos['cantidad'] ?? 1))]);
+            } else {
+                $item = $carrito->items()->create([
+                    'id_comercio'          => $producto->id_comercio,
+                    'id_comercio_producto' => $producto->id_comercio_producto,
+                    'cantidad'             => $datos['cantidad'] ?? 1,
+                    'notas_comercio'       => $datos['notas'] ?? null,
+                ]);
+
+                foreach ($opciones as $idOpcion) {
+                    CarritoItemOpcion::create(['id_carrito_item' => $item->id_item, 'id_opcion' => $idOpcion]);
+                }
+            }
+
+            $carrito->update(['expira_en' => now()->addHours(self::HORAS_VIGENCIA)]);
+
+            return $carrito;
+        });
+
+        return $this->respuesta($carrito, 'Agregado al carrito.', 201);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Carrito $carrito)
+    public function cantidad(Request $request, int $id)
     {
-        //
+        $request->validate(['cantidad' => ['required', 'integer', 'min:1', 'max:50']]);
+
+        $carrito = $this->carritoDe($request) ?? abort(404);
+        $carrito->items()->findOrFail($id)->update(['cantidad' => $request->integer('cantidad')]);
+        $carrito->update(['expira_en' => now()->addHours(self::HORAS_VIGENCIA)]);
+
+        return $this->respuesta($carrito, 'Cantidad actualizada.');
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Carrito $carrito)
+    public function quitar(Request $request, int $id)
     {
-        //
+        $carrito = $this->carritoDe($request) ?? abort(404);
+        $carrito->items()->findOrFail($id)->delete();
+
+        // Si se quedó vacío, se elimina el carrito
+        if (!$carrito->items()->exists()) {
+            $carrito->delete();
+            return $this->respuesta(null, 'Tu carrito quedó vacío.');
+        }
+
+        return $this->respuesta($carrito, 'Producto quitado.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Carrito $carrito)
+    public function vaciar(Request $request)
     {
-        //
+        $this->carritoDe($request)?->delete();
+
+        return $this->respuesta(null, 'Carrito vaciado.');
     }
 }

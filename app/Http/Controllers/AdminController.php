@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Comercio;
 use App\Models\Comision;
 use App\Models\Repartidor;
+use App\Models\TipoComercio;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class AdminController extends Controller
@@ -63,14 +65,18 @@ class AdminController extends Controller
 
     public function comercios(Request $request)
     {
-        $comercios = Comercio::with(['usuario', 'tipo'])
+        $comercios = Comercio::with(['usuario', 'tipo', 'especialidades'])
             ->when($request->filled('estado'), fn ($q) => $q->where('estado_aprobacion', $request->estado))
+            ->when($request->filled('tipo'), fn ($q) => $q->where('id_tipo_comercio', $request->tipo))
             ->orderByRaw("estado_aprobacion = 'pendiente' desc")
             ->orderByDesc('id_comercio')
             ->paginate(10)
             ->withQueryString();
 
-        return view('admin.comercios', ['comercios' => $comercios]);
+        return view('admin.comercios', [
+            'comercios' => $comercios,
+            'tipos'     => TipoComercio::orderBy('nombre')->get(),
+        ]);
     }
 
     public function estadoComercio(Request $request, int $id)
@@ -82,6 +88,11 @@ class AdminController extends Controller
         $comercio = Comercio::with('usuario')->findOrFail($id);
         $aprobado = $request->estado === 'aprobado';
 
+        // Un comercio nuevo solo se aprueba si ya subió sus documentos
+        if ($aprobado && $comercio->estado_aprobacion === 'pendiente' && !$comercio->tieneDocumentos()) {
+            return response()->json(['message' => 'No se puede aprobar: el comercio todavía no sube sus documentos.'], 422);
+        }
+
         DB::transaction(function () use ($comercio, $request, $aprobado) {
             $comercio->update(['estado_aprobacion' => $request->estado]);
             $comercio->usuario->update(['activo' => $aprobado]);
@@ -92,6 +103,32 @@ class AdminController extends Controller
             'estado' => ucfirst($request->estado),
             'cuenta' => $aprobado ? 'Activa' : 'Inactiva',
         ]]);
+    }
+
+    // Muestra la constancia de RTN o la identidad que subió el comercio (disco privado).
+    public function documentoComercio(int $id, string $tipo)
+    {
+        $ruta = Comercio::findOrFail($id)->{'documento_' . $tipo};
+
+        if (!$ruta || !Storage::disk('local')->exists($ruta)) {
+            abort(404);
+        }
+
+        return response()->file(Storage::disk('local')->path($ruta));
+    }
+
+    // Muestra el DNI o la licencia guardados en el disco privado.
+    // La ruta está dentro del grupo del admin, así que nadie más puede verlos.
+    public function documentoRepartidor(int $id, string $tipo)
+    {
+        $repartidor = Repartidor::findOrFail($id);
+        $ruta = $tipo === 'dni' ? $repartidor->foto_dni : $repartidor->foto_licencia;
+
+        if (!$ruta || !Storage::disk('local')->exists($ruta)) {
+            abort(404);
+        }
+
+        return response()->file(Storage::disk('local')->path($ruta));
     }
 
     public function repartidores(Request $request)

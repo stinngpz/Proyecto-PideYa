@@ -46,8 +46,8 @@
                                     {{ ucfirst($r->vehiculos->first()?->tipo_vehiculo) }} · {{ $r->vehiculos->first()?->placa }}
                                 </p>
                                 <div class="flex gap-2 text-xs font-semibold">
-                                    <a href="{{ asset('storage/' . $r->foto_dni) }}" target="_blank" class="text-[#459361]">Ver DNI</a>
-                                    <a href="{{ asset('storage/' . $r->foto_licencia) }}" target="_blank" class="text-[#459361]">Ver licencia</a>
+                                    <a href="{{ route('admin.repartidores.documento', [$r->id_repartidor, 'dni']) }}" target="_blank" class="text-[#459361]">Ver DNI</a>
+                                    <a href="{{ route('admin.repartidores.documento', [$r->id_repartidor, 'licencia']) }}" target="_blank" class="text-[#459361]">Ver licencia</a>
                                 </div>
                             @else
                                 <span class="text-xs text-gray-500">Sin enviar</span>

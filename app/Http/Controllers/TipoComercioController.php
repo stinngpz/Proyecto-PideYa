@@ -2,64 +2,51 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\TipoComercioRequest;
+use App\Models\Especialidad;
 use App\Models\TipoComercio;
-use Illuminate\Http\Request;
 
 class TipoComercioController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        //
+        $tipos = TipoComercio::withCount([
+                'comercios',
+                'comercios as aprobados_count'  => fn ($query) => $query->where('estado_aprobacion', 'aprobado'),
+                'comercios as pendientes_count' => fn ($query) => $query->where('estado_aprobacion', 'pendiente'),
+            ])
+            ->orderBy('nombre')
+            ->get();
+
+        $iconos = TipoComercio::ICONOS;
+        $grupos = TipoComercio::GRUPOS;
+        $especialidades = Especialidad::withCount('comercios')->orderBy('nombre')->get();
+
+        return view('admin.tipos-comercio', compact('tipos', 'iconos', 'grupos', 'especialidades'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function store(TipoComercioRequest $request)
     {
-        //
+        TipoComercio::create($request->validated());
+
+        return response()->json(['mensaje' => 'Tipo de comercio registrado correctamente.'], 201);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function update(TipoComercioRequest $request, TipoComercio $tipo)
     {
-        //
+        $tipo->update($request->validated());
+
+        return response()->json(['mensaje' => 'Tipo de comercio actualizado correctamente.']);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(TipoComercio $tipoComercio)
+    public function destroy(TipoComercio $tipo)
     {
-        //
-    }
+        if ($tipo->comercios()->exists()) {
+            return response()->json(['message' => 'No se puede eliminar: hay comercios de este tipo.'], 422);
+        }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(TipoComercio $tipoComercio)
-    {
-        //
-    }
+        $tipo->delete();
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, TipoComercio $tipoComercio)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(TipoComercio $tipoComercio)
-    {
-        //
+        return response()->json(['mensaje' => 'Tipo de comercio eliminado correctamente.']);
     }
 }

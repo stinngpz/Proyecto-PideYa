@@ -2,64 +2,43 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\TarifaRequest;
+use App\Models\Ciudad;
 use App\Models\ConfiguracionTarifa;
-use Illuminate\Http\Request;
 
 class ConfiguracionTarifaController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        //
+        $ciudades = Ciudad::orderBy('nombre')->get();
+
+        // Primero la general (sin ciudad) y luego las de cada ciudad
+        $tarifas = ConfiguracionTarifa::with('ciudad')
+            ->orderByRaw('id_ciudad is not null')
+            ->orderBy('id_ciudad')
+            ->get();
+
+        return view('admin.tarifas', compact('ciudades', 'tarifas'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function store(TarifaRequest $request)
     {
-        //
+        ConfiguracionTarifa::create($request->validated());
+
+        return response()->json(['mensaje' => 'Tarifa registrada correctamente.'], 201);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function update(TarifaRequest $request, ConfiguracionTarifa $tarifa)
     {
-        //
+        $tarifa->update($request->validated());
+
+        return response()->json(['mensaje' => 'Tarifa actualizada correctamente.']);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(ConfiguracionTarifa $configuracionTarifa)
+    public function destroy(ConfiguracionTarifa $tarifa)
     {
-        //
-    }
+        $tarifa->delete();
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(ConfiguracionTarifa $configuracionTarifa)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, ConfiguracionTarifa $configuracionTarifa)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(ConfiguracionTarifa $configuracionTarifa)
-    {
-        //
+        return response()->json(['mensaje' => 'Tarifa eliminada correctamente.']);
     }
 }

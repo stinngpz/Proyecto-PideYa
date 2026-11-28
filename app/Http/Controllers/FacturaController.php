@@ -3,63 +3,40 @@
 namespace App\Http\Controllers;
 
 use App\Models\Factura;
-use Illuminate\Http\Request;
+use App\Models\Pedido;
+use RuntimeException;
 
 class FacturaController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    // Emite la factura de un pedido desde la pantalla de facturación
+    public function store(Pedido $pedido)
     {
-        //
+        try {
+            $factura = Factura::emitir($pedido);
+        } catch (RuntimeException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json(['mensaje' => 'Factura ' . $factura->numeroFormateado() . ' emitida.'], 201);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
+    // Factura lista para imprimir
     public function show(Factura $factura)
     {
-        //
+        $factura->load(['cai', 'pedido.comercio', 'pedido.sucursal', 'pedido.detalles.opciones']);
+
+        return view('admin.factura', compact('factura'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Factura $factura)
+    // Una factura no se borra: se anula y el pedido puede volver a facturarse
+    public function anular(Factura $factura)
     {
-        //
-    }
+        if ($factura->estado === 'anulada') {
+            return response()->json(['message' => 'La factura ya estaba anulada.'], 422);
+        }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Factura $factura)
-    {
-        //
-    }
+        $factura->update(['estado' => 'anulada']);
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Factura $factura)
-    {
-        //
+        return response()->json(['mensaje' => 'Factura ' . $factura->numeroFormateado() . ' anulada.']);
     }
 }

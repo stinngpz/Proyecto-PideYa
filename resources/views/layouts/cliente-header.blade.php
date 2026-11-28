@@ -7,20 +7,20 @@
         }
     }">
     <div class="flex grow flex-col items-center justify-between xl:flex-row xl:px-6">
-        <!-- Left side content -->
+        <!-- Lado izquierdo -->
         <div
             class="flex w-full items-center justify-between gap-2 border-b border-white/10 px-3 py-2 sm:gap-4 xl:justify-normal xl:border-b-0 xl:px-0 xl:py-2 dark:border-gray-800">
 
             <!-- Logo -->
             <a href="/cliente" class="text-2xl font-bold text-white">PideYa</a>
 
-            <!-- Application menu toggle (mobile only) -->
+            <!-- Botón de más opciones (celular) -->
             <x-ui.button variant="ghost" size="icon" aria-label="Abrir menú"
                 class="text-white xl:hidden dark:text-gray-400" @click="toggleApplicationMenu()">
                 <x-svg.horizontal-dots />
             </x-ui.button>
 
-            <!-- Search (desktop only) -->
+            <!-- Buscador (escritorio) -->
             <div class="hidden xl:block" x-data="{}"
                 @keydown.window="if (($event.metaKey || $event.ctrlKey) && $event.key.toLowerCase() === 'k') { $event.preventDefault(); $refs.searchInput?.focus(); }">
                 <form @submit.prevent>
@@ -37,11 +37,11 @@
             </div>
         </div>
 
-        <!-- Right side content -->
+        <!-- Lado derecho -->
         <div :class="isApplicationMenuOpen ? 'flex' : 'hidden'"
             class="w-full items-center justify-between gap-4 px-5 py-4 shadow-theme-md xl:flex xl:justify-end xl:px-0 xl:shadow-none">
             <div class="2xsm:gap-3 flex items-center gap-2">
-                <!-- Theme toggler -->
+                <!-- Modo claro / oscuro -->
                 <x-ui.button variant="outline" size="icon-lg" class="relative border-transparent bg-white/10 text-white shadow-none hover:bg-white/20 hover:text-white" aria-label="Cambiar tema" @click="$store.theme.toggle()">
                     <x-svg.sun x-show="$store.theme.resolvedTheme === 'dark'" />
                     <x-svg.moon x-show="$store.theme.resolvedTheme !== 'dark'" />

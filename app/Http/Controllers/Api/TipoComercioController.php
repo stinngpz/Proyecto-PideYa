@@ -11,12 +11,12 @@ class TipoComercioController extends Controller
 
     public function index()
     {
-        return TipoComercio::select(['id_tipo_comercio', 'nombre'])->orderBy('nombre')->get();
+        return TipoComercio::select(['id_tipo_comercio', 'nombre', 'icono'])->orderBy('nombre')->get();
     }
 
     public function show(string $id)
     {
-        return TipoComercio::select(['id_tipo_comercio', 'nombre'])->findOrFail($id);
+        return TipoComercio::select(['id_tipo_comercio', 'nombre', 'icono'])->findOrFail($id);
     }
 
 }

@@ -12,16 +12,18 @@ class TipoComercioSeeder extends Seeder
      */
     public function run(): void
     {
+        // nombre => [icono, grupo]
         $tipos = [
-            'Hamburguesas' => 'hamburguesa',
-            'Pizza' => 'pizza',
-            'Saludable' => 'ensalada',
-            'Postres' => 'postre',
-            'Pollo' => 'pollo',
+            'Restaurantes'  => ['restaurante', 'restaurante'],
+            'Supermercados' => ['supermercado', 'tienda'],
+            'Farmacias'     => ['farmacia', 'tienda'],
+            'Tiendas'       => ['tienda', 'tienda'],
+            'Bebidas'       => ['bebidas', 'tienda'],
+            'Mascotas'      => ['mascotas', 'tienda'],
         ];
 
-        foreach ($tipos as $nombre => $icono) {
-            TipoComercio::firstOrCreate(['nombre' => $nombre], ['icono' => $icono]);
+        foreach ($tipos as $nombre => [$icono, $grupo]) {
+            TipoComercio::updateOrCreate(['nombre' => $nombre], ['icono' => $icono, 'grupo' => $grupo]);
         }
     }
 }

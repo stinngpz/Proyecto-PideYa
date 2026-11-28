@@ -5,61 +5,28 @@ namespace App\Http\Controllers;
 use App\Models\Oferta;
 use Illuminate\Http\Request;
 
+// Supervisión de las promociones que crean los comercios.
+// El admin no las edita; solo puede pausarlas si incumplen las políticas.
 class OfertaController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        $ofertas = Oferta::with(['comercio', 'ofertaProductos.comercioProducto.producto'])
+            ->when($request->filled('buscar'), fn ($q) => $q->where('nombre', 'like', '%' . $request->buscar . '%'))
+            ->when($request->input('estado') === 'activas', fn ($q) => $q->where('activa', true)->where('fecha_fin', '>=', now()))
+            ->when($request->input('estado') === 'pausadas', fn ($q) => $q->where('activa', false))
+            ->when($request->input('estado') === 'vencidas', fn ($q) => $q->where('fecha_fin', '<', now()))
+            ->orderByDesc('fecha_inicio')
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('admin.promociones', compact('ofertas'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function alternar(Oferta $oferta)
     {
-        //
-    }
+        $oferta->update(['activa' => !$oferta->activa]);
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(Oferta $oferta)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Oferta $oferta)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Oferta $oferta)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Oferta $oferta)
-    {
-        //
+        return response()->json(['mensaje' => $oferta->activa ? 'Promoción reactivada.' : 'Promoción pausada por el administrador.']);
     }
 }

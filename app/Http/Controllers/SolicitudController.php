@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\ArchivoHelper;
 use App\Http\Requests\SolicitudRequest;
 use App\Models\Ciudad;
 use Illuminate\Http\Request;
@@ -37,8 +38,9 @@ class SolicitudController extends Controller
                 'dni'              => $datos['dni'],
                 'fecha_nacimiento' => $datos['fecha_nacimiento'],
                 'id_zona'          => $datos['id_zona'],
-                'foto_dni'         => $request->file('foto_dni')->store('repartidores', 'public'),
-                'foto_licencia'    => $request->file('foto_licencia')->store('repartidores', 'public'),
+                // Documentos personales: disco privado, solo el admin los puede ver
+                'foto_dni'         => ArchivoHelper::guardar($request->file('foto_dni'), 'repartidores'),
+                'foto_licencia'    => ArchivoHelper::guardar($request->file('foto_licencia'), 'repartidores'),
             ]);
 
             $repartidor->vehiculos()->create([

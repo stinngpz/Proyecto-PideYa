@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'rol' => \App\Http\Middleware\VerificarRol::class,
             'sincache' => \App\Http\Middleware\SinCache::class,
             'aprobado' => \App\Http\Middleware\RepartidorAprobado::class,
+            'comercio.aprobado' => \App\Http\Middleware\ComercioAprobado::class,
     ]);
         // Si un usuario ya logueado entra a /login, lo manda a su portal
         $middleware->redirectUsersTo(fn() => route('panel'));

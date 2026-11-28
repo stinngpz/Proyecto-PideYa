@@ -2,64 +2,51 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ZonaRequest;
+use App\Models\Ciudad;
 use App\Models\Zona;
 use Illuminate\Http\Request;
 
 class ZonaController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        $ciudades = Ciudad::withCount('zonas')->orderBy('nombre')->get();
+
+        $zonas = Zona::with('ciudad')
+            ->withCount(['sucursales', 'direcciones', 'repartidores'])
+            ->when($request->filled('ciudad'), fn ($query) => $query->where('id_ciudad', $request->ciudad))
+            ->orderBy('id_ciudad')
+            ->orderBy('nombre')
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('admin.zonas', compact('ciudades', 'zonas'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function store(ZonaRequest $request)
     {
-        //
+        Zona::create($request->validated());
+
+        return response()->json(['mensaje' => 'Zona registrada correctamente.'], 201);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function update(ZonaRequest $request, Zona $zona)
     {
-        //
+        $zona->update($request->validated());
+
+        return response()->json(['mensaje' => 'Zona actualizada correctamente.']);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Zona $zona)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Zona $zona)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Zona $zona)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Zona $zona)
     {
-        //
+        // La base no deja borrar una zona que ya usan sucursales, direcciones o repartidores
+        if ($zona->sucursales()->exists() || $zona->direcciones()->exists() || $zona->repartidores()->exists()) {
+            return response()->json(['message' => 'No se puede eliminar: la zona ya está en uso.'], 422);
+        }
+
+        $zona->delete();
+
+        return response()->json(['mensaje' => 'Zona eliminada correctamente.']);
     }
 }

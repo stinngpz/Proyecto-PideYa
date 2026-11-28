@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegistroRequest;
 use App\Models\Comercio;
+use App\Models\Especialidad;
 use App\Models\Repartidor;
 use App\Models\TipoComercio;
 use App\Models\User;
@@ -17,7 +18,10 @@ class AuthController extends Controller
 {
     public function formulario()
     {
-        return view('auth.acceso', ['tipos' => TipoComercio::orderBy('nombre')->get()]);
+        return view('auth.acceso', [
+            'tipos'          => TipoComercio::orderBy('nombre')->get(),
+            'especialidades' => Especialidad::orderBy('nombre')->get(),
+        ]);
     }
 
     public function registrar(RegistroRequest $request)
@@ -32,17 +36,23 @@ class AuthController extends Controller
                 'telefono' => $datos['telefono'],
                 'password' => $datos['password'],
                 'rol'      => $datos['rol'],
-                'activo'   => $datos['rol'] !== 'comercio',
+                // El comercio entra de una vez para completar su cuenta; vende hasta que lo aprueben
+                'activo'   => true,
             ]);
 
             if ($datos['rol'] === 'comercio') {
-                Comercio::create([
-                    'id_usuario'       => $usuario->id_usuario,
-                    'id_tipo_comercio' => $datos['id_tipo_comercio'],
-                    'nombre'           => $datos['nombre_negocio'],
-                    'rtn'              => $datos['rtn'],
-                    'descripcion'      => $datos['descripcion'],
+                $comercio = Comercio::create([
+                    'id_usuario'            => $usuario->id_usuario,
+                    'id_tipo_comercio'      => $datos['id_tipo_comercio'],
+                    'nombre'                => $datos['nombre_negocio'],
+                    'rtn'                   => $datos['rtn'],
+                    'descripcion'           => '',
+                    'terminos_aceptados_at' => now(),
                 ]);
+
+                if ($datos['grupo'] === 'restaurante') {
+                    $comercio->especialidades()->sync($datos['especialidades']);
+                }
             }
 
             if ($datos['rol'] === 'repartidor') {
@@ -51,11 +61,6 @@ class AuthController extends Controller
 
             return $usuario;
         });
-
-        if (!$usuario->activo) {
-            return redirect()->route('login')
-                ->with('info', 'Cuenta creada. Un administrador debe aprobarla antes de que puedas ingresar.');
-        }
 
         Auth::login($usuario);
         $request->session()->regenerate();

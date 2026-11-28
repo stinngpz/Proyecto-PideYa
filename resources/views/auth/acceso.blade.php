@@ -62,38 +62,38 @@
         </div>
 
         <div x-show="rol === 'comercio'" x-cloak class="space-y-3">
-    <div>
-        <label class="mb-1 block text-sm font-medium">Nombre del negocio</label>
-        <input type="text" name="nombre_negocio" value="{{ old('nombre_negocio') }}" maxlength="120"
-               class="w-full rounded-lg border border-gray-300 px-3 py-2">
-        @error('nombre_negocio') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
-    </div>
-    <div>
-        <label class="mb-1 block text-sm font-medium">RTN del negocio (14 dígitos)</label>
-        <input type="text" name="rtn" value="{{ old('rtn') }}" maxlength="14"
-               class="w-full rounded-lg border border-gray-300 px-3 py-2">
-        @error('rtn') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
-    </div>
-    <div>
-        <label class="mb-1 block text-sm font-medium">Tipo de comercio</label>
-        <select name="id_tipo_comercio" class="w-full rounded-lg border border-gray-300 px-3 py-2">
-            @foreach ($tipos as $tipo)
-                <option value="{{ $tipo->id_tipo_comercio }}" @selected((int) old('id_tipo_comercio') === $tipo->id_tipo_comercio)>
-                    {{ $tipo->nombre }}
-                </option>
-            @endforeach
-        </select>
-        @error('id_tipo_comercio')
-        <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+            <div>
+                <label class="mb-1 block text-sm font-medium">Nombre del negocio</label>
+                <input type="text" name="nombre_negocio" value="{{ old('nombre_negocio') }}" maxlength="120"
+                       class="w-full rounded-lg border border-gray-300 px-3 py-2">
+                @error('nombre_negocio') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+            </div>
+            @include('comercio.partials.tipo-negocio', [
+                'campo'     => 'w-full rounded-lg border border-gray-300 px-3 py-2',
+                'seleccion' => [
+                    'grupo'          => old('grupo', ''),
+                    'tipo'           => old('id_tipo_comercio'),
+                    'especialidades' => old('especialidades', []),
+                ],
+            ])
+            <div>
+                <label class="mb-1 block text-sm font-medium">RTN del negocio (14 dígitos)</label>
+                <input type="text" name="rtn" value="{{ old('rtn') }}" maxlength="14" inputmode="numeric"
+                       class="w-full rounded-lg border border-gray-300 px-3 py-2">
+                @error('rtn') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+            </div>
+
+            <div class="rounded-lg bg-[#F0E7E2] p-3 text-sm text-gray-700">
+                <p class="font-semibold text-[#022c22]">Después de registrarte, desde tu panel:</p>
+                <ol class="mt-1 list-decimal space-y-0.5 ps-5">
+                    <li>Subes tu constancia de RTN e identidad.</li>
+                    <li>Agregas logo, sucursal y horarios.</li>
+                    <li>Cargas tu menú.</li>
+                    <li>PideYa revisa tus datos y te aprueba para vender.</li>
+                </ol>
+            </div>
         </div>
-        <div>
-            <label class="mb-1 block text-sm font-medium">Descripción del negocio</label>
-            <textarea name="descripcion" rows="3" maxlength="500"
-                class="w-full rounded-lg border border-gray-300 px-3 py-2">{{ old('descripcion') }}</textarea>
-            @error('descripcion')
-            <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
-        </div>
-        </div>
+
         <div class="grid grid-cols-2 gap-3">
             <div>
                 <label class="mb-1 block text-sm font-medium">Nombre</label>
@@ -135,6 +135,14 @@
             <label class="mb-1 block text-sm font-medium">Confirmar contraseña</label>
             <input type="password" name="password_confirmation" required
                    class="w-full rounded-lg border border-gray-300 px-3 py-2">
+        </div>
+
+        <div x-show="rol === 'comercio'" x-cloak>
+            <label class="flex items-start gap-2 text-sm">
+                <input type="checkbox" name="terminos" value="1" class="mt-1" @checked(old('terminos'))>
+                <span>Acepto los términos y condiciones para comercios afiliados, incluida la comisión de PideYa por cada venta.</span>
+            </label>
+            @error('terminos') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
         </div>
 
         <button class="w-full rounded-lg bg-[#022c22] py-2 font-semibold text-white">Registrarme</button>

@@ -5,4 +5,4 @@
         $attributes->get('class')
     );
 @endphp
-<nav role="navigation" aria-label="pagination" data-slot="pagination" {{ $attributes->except('class') }} class="{{ $classes }}">{{ $slot }}</nav>
+<nav role="navigation" aria-label="Paginación" data-slot="pagination" {{ $attributes->except('class') }} class="{{ $classes }}">{{ $slot }}</nav>
