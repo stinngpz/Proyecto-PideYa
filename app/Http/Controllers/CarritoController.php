@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Carrito;
 use App\Models\Comercio;
-use App\Models\Usuario;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -22,7 +22,7 @@ class CarritoController extends Controller
 
     public function create()
     {
-        $clientes = Usuario::whereDoesntHave('carrito')
+        $clientes = User::whereDoesntHave('carrito')
             ->orderBy('nombre')
             ->get();
 
@@ -49,15 +49,17 @@ class CarritoController extends Controller
     }
 
     public function show(Carrito $carrito)
-    {    
-        //cambiar
-        //return redirect()->route('carritos.edit', $carrito);
+    {
+        return redirect()->route('carritos.edit', $carrito);
+
+        // cambiar esta vista tambien fijarse en el nombre y descomentar
+        // return view('carritos.edit', compact('carrito'));
     }
 
     public function edit(Carrito $carrito)
     {
         $carrito->load(['cliente', 'comercio', 'items']);
-        $clientes = Usuario::orderBy('nombre')->get();
+        $clientes = User::orderBy('nombre')->get();
         $comercios = Comercio::orderBy('nombre')->get();
 
         // cambiar esta vista tambien fijarse en el nombre y descomentar

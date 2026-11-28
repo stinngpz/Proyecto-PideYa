@@ -22,7 +22,7 @@ class Carrito extends Model
 
     public function cliente()
     {
-        return $this->belongsTo(Usuario::class, 'id_cliente', 'id_usuario');
+        return $this->belongsTo(User::class, 'id_cliente', 'id_usuario');
     }
 
     public function comercio()

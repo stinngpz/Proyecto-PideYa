@@ -25,6 +25,10 @@ use App\Http\Controllers\OfertaProductoController;
 use App\Http\Controllers\OfertaAplicadaController;
 use App\Http\Controllers\EstadoPedidoController;
 use App\Http\Controllers\ProductoController;
+use App\Http\Controllers\PagoController;
+use App\Http\Controllers\AsignacionPedidoController;
+use App\Http\Controllers\FacturaController;
+use App\Http\Controllers\RepartidorController;
 
 Route::get('/', fn () => redirect('/cliente'));
 
@@ -260,4 +264,44 @@ Route::prefix('productos')->name('productos.')->group(function () {
     Route::get('/{producto}/editar', [ProductoController::class, 'edit'])->name('edit');
     Route::put('/{producto}', [ProductoController::class, 'update'])->name('update');
     Route::delete('/{producto}', [ProductoController::class, 'destroy'])->name('destroy');
+});
+
+Route::prefix('pagos')->name('pagos.')->group(function () {
+    Route::get('/', [PagoController::class, 'index'])->name('index');
+    Route::get('/crear', [PagoController::class, 'create'])->name('create');
+    Route::post('/', [PagoController::class, 'store'])->name('store');
+    Route::get('/{pago}', [PagoController::class, 'show'])->name('show');
+    Route::get('/{pago}/editar', [PagoController::class, 'edit'])->name('edit');
+    Route::put('/{pago}', [PagoController::class, 'update'])->name('update');
+    Route::delete('/{pago}', [PagoController::class, 'destroy'])->name('destroy');
+});
+
+Route::prefix('asignaciones-pedido')->name('asignaciones-pedido.')->group(function () {
+    Route::get('/', [AsignacionPedidoController::class, 'index'])->name('index');
+    Route::get('/crear', [AsignacionPedidoController::class, 'create'])->name('create');
+    Route::post('/', [AsignacionPedidoController::class, 'store'])->name('store');
+    Route::get('/{asignacionPedido}', [AsignacionPedidoController::class, 'show'])->name('show');
+    Route::get('/{asignacionPedido}/editar', [AsignacionPedidoController::class, 'edit'])->name('edit');
+    Route::put('/{asignacionPedido}', [AsignacionPedidoController::class, 'update'])->name('update');
+    Route::delete('/{asignacionPedido}', [AsignacionPedidoController::class, 'destroy'])->name('destroy');
+});
+
+Route::prefix('facturas')->name('facturas.')->group(function () {
+    Route::get('/', [FacturaController::class, 'index'])->name('index');
+    Route::get('/crear', [FacturaController::class, 'create'])->name('create');
+    Route::post('/', [FacturaController::class, 'store'])->name('store');
+    Route::get('/{factura}', [FacturaController::class, 'show'])->name('show');
+    Route::get('/{factura}/editar', [FacturaController::class, 'edit'])->name('edit');
+    Route::put('/{factura}', [FacturaController::class, 'update'])->name('update');
+    Route::delete('/{factura}', [FacturaController::class, 'destroy'])->name('destroy');
+});
+
+Route::prefix('repartidores')->name('repartidores.')->group(function () {
+    Route::get('/', [RepartidorController::class, 'index'])->name('index');
+    Route::get('/crear', [RepartidorController::class, 'create'])->name('create');
+    Route::post('/', [RepartidorController::class, 'store'])->name('store');
+    Route::get('/{repartidor}', [RepartidorController::class, 'show'])->name('show');
+    Route::get('/{repartidor}/editar', [RepartidorController::class, 'edit'])->name('edit');
+    Route::put('/{repartidor}', [RepartidorController::class, 'update'])->name('update');
+    Route::delete('/{repartidor}', [RepartidorController::class, 'destroy'])->name('destroy');
 });
