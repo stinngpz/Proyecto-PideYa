@@ -35,6 +35,8 @@ class DatabaseSeeder extends Seeder
             ProductosSeeder::class,
             SucursalesSeeder::class,
             RepartidoresSeeder::class,
+            DireccionesSeeder::class,
+            CaiSeeder::class,
             
 
         ]);
