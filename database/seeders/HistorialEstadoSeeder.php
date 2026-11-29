@@ -14,14 +14,14 @@ class HistorialEstadoSeeder extends Seeder
 
         $estados = DB::table('estados_pedido')->pluck('id_estado', 'nombre');
 
-        // Último cambio de cada estado: [estado anterior, minutos desde la creación, quién lo hace]
+        
         $reglas = [
             'Pendiente'         => [null,                'cliente',    0],
             'Confirmado'        => ['Pendiente',         'comercio',   3],
             'En preparación'    => ['Confirmado',        'comercio',   8],
             'Listo para retiro' => ['En preparación',    'comercio',  20],
             'En camino'         => ['Listo para retiro', 'repartidor', 25],
-            'Entregado'         => ['En camino',         'repartidor', 0], // usa la fecha de entrega del pedido
+            'Entregado'         => ['En camino',         'repartidor', 0], 
             'Cancelado'         => ['Pendiente',         'cliente',   10],
         ];
 
@@ -40,13 +40,13 @@ class HistorialEstadoSeeder extends Seeder
         foreach ($pedidos as $p) {
             [$anterior, $rol, $minutos] = $reglas[$p->estado];
 
-            // Quién hace el cambio
+            
             if ($rol === 'cliente') {
                 $idUsuario = $p->id_cliente;
             } elseif ($rol === 'comercio') {
                 $idUsuario = $p->usuario_comercio;
             } else {
-                // Usuario del repartidor asignado (NULL si el pedido aún no tiene asignación)
+                
                 $idUsuario = DB::table('asignaciones_pedido')
                     ->join('repartidores', 'repartidores.id_repartidor', '=', 'asignaciones_pedido.id_repartidor')
                     ->where('asignaciones_pedido.id_pedido', $p->id_pedido)
@@ -54,7 +54,7 @@ class HistorialEstadoSeeder extends Seeder
                     ->value('repartidores.id_usuario');
             }
 
-            // Cuándo ocurrió el cambio
+            
             $fecha = $p->estado === 'Entregado'
                 ? $p->fecha_entrega
                 : Carbon::parse($p->fecha_creacion)->addMinutes($minutos);

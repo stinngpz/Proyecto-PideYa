@@ -19,12 +19,14 @@ class DetallePedidoSeeder extends Seeder
 
         foreach ($pedidos as $i => $p) {
             $productos = DB::table('comercio_productos')
-                ->join('productos', 'productos.id_producto', '=', 'comercio_productos.id_producto')
-                ->where('comercio_productos.id_comercio', $p->id_comercio)
-                ->where('comercio_productos.esta_disponible', 1)
-                ->inRandomOrder()
-                ->limit($i < 5 ? 2 : 1)
-                ->get(['comercio_productos.id_comercio_producto', 'comercio_productos.precio', 'productos.nombre']);
+            ->join('productos', 'productos.id_producto', '=', 'comercio_productos.id_producto')
+            ->leftJoin('grupos_opciones', 'grupos_opciones.id_comercio_producto', '=', 'comercio_productos.id_comercio_producto')
+            ->where('comercio_productos.id_comercio', $p->id_comercio)
+            ->where('comercio_productos.esta_disponible', 1)
+            ->orderByRaw('grupos_opciones.id_grupo IS NULL') 
+            ->inRandomOrder()
+            ->limit($i < 5 ? 2 : 1)
+            ->get(['comercio_productos.id_comercio_producto', 'comercio_productos.precio', 'productos.nombre']);
 
             $subtotal = 0;
 
