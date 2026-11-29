@@ -34,6 +34,11 @@ use App\Http\Controllers\OpcionProductoController;
 use App\Http\Controllers\TipoComercioController;
 use App\Http\Controllers\ZonaController;
 use App\Http\Controllers\SeguimientoRepartidorController;
+use App\Http\Controllers\ConfiguracionTarifaController;
+use App\Http\Controllers\HistorialEstadoController;
+use App\Http\Controllers\HorarioSucursalController;
+use App\Http\Controllers\MetaRepartidorController;
+use App\Http\Controllers\CuponController;
 
 Route::get('/', fn () => redirect('/cliente'));
 
@@ -359,4 +364,54 @@ Route::prefix('seguimiento-repartidor')->name('seguimiento-repartidor.')->group(
     Route::get('/{seguimientoRepartidor}/editar', [SeguimientoRepartidorController::class, 'edit'])->name('edit');
     Route::put('/{seguimientoRepartidor}', [SeguimientoRepartidorController::class, 'update'])->name('update');
     Route::delete('/{seguimientoRepartidor}', [SeguimientoRepartidorController::class, 'destroy'])->name('destroy');
+});
+
+Route::prefix('configuracion-tarifas')->name('configuracion-tarifas.')->group(function () {
+    Route::get('/', [ConfiguracionTarifaController::class, 'index'])->name('index');
+    Route::get('/crear', [ConfiguracionTarifaController::class, 'create'])->name('create');
+    Route::post('/', [ConfiguracionTarifaController::class, 'store'])->name('store');
+    Route::get('/{configuracionTarifa}', [ConfiguracionTarifaController::class, 'show'])->name('show');
+    Route::get('/{configuracionTarifa}/editar', [ConfiguracionTarifaController::class, 'edit'])->name('edit');
+    Route::put('/{configuracionTarifa}', [ConfiguracionTarifaController::class, 'update'])->name('update');
+    Route::delete('/{configuracionTarifa}', [ConfiguracionTarifaController::class, 'destroy'])->name('destroy');
+});
+
+Route::prefix('historial-estado')->name('historial-estado.')->group(function () {
+    Route::get('/', [HistorialEstadoController::class, 'index'])->name('index');
+    Route::get('/crear', [HistorialEstadoController::class, 'create'])->name('create');
+    Route::post('/', [HistorialEstadoController::class, 'store'])->name('store');
+    Route::get('/{historialEstado}', [HistorialEstadoController::class, 'show'])->name('show');
+    Route::get('/{historialEstado}/editar', [HistorialEstadoController::class, 'edit'])->name('edit');
+    Route::put('/{historialEstado}', [HistorialEstadoController::class, 'update'])->name('update');
+    Route::delete('/{historialEstado}', [HistorialEstadoController::class, 'destroy'])->name('destroy');
+});
+
+Route::prefix('horarios-sucursal')->name('horarios-sucursal.')->group(function () {
+    Route::get('/', [HorarioSucursalController::class, 'index'])->name('index');
+    Route::get('/crear', [HorarioSucursalController::class, 'create'])->name('create');
+    Route::post('/', [HorarioSucursalController::class, 'store'])->name('store');
+    Route::get('/{horarioSucursal}', [HorarioSucursalController::class, 'show'])->name('show');
+    Route::get('/{horarioSucursal}/editar', [HorarioSucursalController::class, 'edit'])->name('edit');
+    Route::put('/{horarioSucursal}', [HorarioSucursalController::class, 'update'])->name('update');
+    Route::delete('/{horarioSucursal}', [HorarioSucursalController::class, 'destroy'])->name('destroy');
+});
+
+Route::prefix('metas-repartidor')->name('metas-repartidor.')->group(function () {
+    Route::get('/', [MetaRepartidorController::class, 'index'])->name('index');
+    Route::get('/crear', [MetaRepartidorController::class, 'create'])->name('create');
+    Route::post('/', [MetaRepartidorController::class, 'store'])->name('store');
+    Route::get('/{metaRepartidor}', [MetaRepartidorController::class, 'show'])->name('show');
+    Route::get('/{metaRepartidor}/editar', [MetaRepartidorController::class, 'edit'])->name('edit');
+    Route::put('/{metaRepartidor}', [MetaRepartidorController::class, 'update'])->name('update');
+    Route::delete('/{metaRepartidor}', [MetaRepartidorController::class, 'destroy'])->name('destroy');
+});
+
+Route::prefix('cupones')->name('cupones.')->group(function () {
+    Route::get('/', [CuponController::class, 'index'])->name('index');
+    Route::get('/crear', [CuponController::class, 'create'])->name('create');
+    Route::post('/', [CuponController::class, 'store'])->name('store');
+    Route::get('/{cupon}', [CuponController::class, 'show'])->name('show');
+    Route::get('/{cupon}/editar', [CuponController::class, 'edit'])->name('edit');
+    Route::put('/{cupon}', [CuponController::class, 'update'])->name('update');
+    Route::delete('/{cupon}', [CuponController::class, 'destroy'])->name('destroy');
 });

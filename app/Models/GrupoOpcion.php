@@ -40,8 +40,4 @@ class GrupoOpcion extends Model
         return $this->belongsTo(ComercioProducto::class, 'id_comercio_producto', 'id_comercio_producto');
     }
 
-    public function opciones()
-    {
-        return $this->hasMany(OpcionProducto::class, 'id_grupo', 'id_grupo');
-    }
 }

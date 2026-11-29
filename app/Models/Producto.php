@@ -39,8 +39,4 @@ class Producto extends Model
         return $this->belongsTo(Categoria::class, 'id_categoria', 'id_categoria');
     }
 
-    public function comerciosProductos()
-    {
-        return $this->hasMany(ComercioProducto::class, 'id_producto', 'id_producto');
-    }
 }

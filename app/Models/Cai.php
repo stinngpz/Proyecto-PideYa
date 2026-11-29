@@ -33,8 +33,4 @@ class Cai extends Model
         return $this->belongsTo(Comercio::class, 'id_comercio', 'id_comercio');
     }
 
-    public function facturas()
-    {
-        return $this->hasMany(Factura::class, 'id_cai', 'id_cai');
-    }
 }

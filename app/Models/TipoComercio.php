@@ -22,10 +22,4 @@ class TipoComercio extends Model
         return $this->primaryKey;
     }
 
-    // --- Relaciones ---
-
-    public function comercios()
-    {
-        return $this->hasMany(Comercio::class, 'id_tipo_comercio', 'id_tipo_comercio');
-    }
 }

@@ -30,8 +30,4 @@ class Carrito extends Model
         return $this->belongsTo(Comercio::class, 'id_comercio', 'id_comercio');
     }
 
-    public function items()
-    {
-        return $this->hasMany(CarritoItem::class, 'id_carrito', 'id_carrito');
-    }
 }

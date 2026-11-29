@@ -30,8 +30,4 @@ class Categoria extends Model
         return $this->belongsTo(Departamento::class, 'id_departamento', 'id_departamento');
     }
 
-    public function productos()
-    {
-        return $this->hasMany(Producto::class, 'id_categoria', 'id_categoria');
-    }
 }

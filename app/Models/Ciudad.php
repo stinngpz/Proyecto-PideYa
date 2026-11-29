@@ -15,8 +15,4 @@ class Ciudad extends Model
         return $this->primaryKey;
     }
 
-    public function zonas()
-    {
-        return $this->hasMany(Zona::class, 'id_ciudad', 'id_ciudad');
-    }
 } 

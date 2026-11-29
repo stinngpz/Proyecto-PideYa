@@ -35,20 +35,4 @@ class Comercio extends Model
         return $this->belongsTo(TipoComercio::class, 'id_tipo_comercio', 'id_tipo_comercio');
     }
 
-    public function sucursales()
-    {
-        return $this->hasMany(Sucursal::class, 'id_comercio', 'id_comercio');
-    }
-
-    public function comisiones()
-    {
-        return $this->hasManyThrough(
-            Comision::class,
-            Pedido::class,
-            'id_comercio',
-            'id_pedido',
-            'id_comercio',
-            'id_pedido'
-        );
-    }
 }

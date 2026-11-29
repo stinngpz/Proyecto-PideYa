@@ -89,33 +89,4 @@ class Pedido extends Model
         return $this->belongsTo(EstadoPedido::class, 'id_estado', 'id_estado');
     }
 
-    public function detalles()
-    {
-        return $this->hasMany(DetallePedido::class, 'id_pedido', 'id_pedido');
-    }
-
-    public function historialEstados()
-    {
-        return $this->hasMany(HistorialEstado::class, 'id_pedido', 'id_pedido');
-    }
-
-    public function pagos()
-    {
-        return $this->hasMany(Pago::class, 'id_pedido', 'id_pedido');
-    }
-
-    public function comision()
-    {
-        return $this->hasOne(Comision::class, 'id_pedido', 'id_pedido');
-    }
-
-    public function facturas()
-    {
-        return $this->hasMany(Factura::class, 'id_pedido', 'id_pedido');
-    }
-
-    public function asignaciones()
-    {
-        return $this->hasMany(AsignacionPedido::class, 'id_pedido', 'id_pedido');
-    }
 }
