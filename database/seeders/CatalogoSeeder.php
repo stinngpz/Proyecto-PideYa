@@ -12,7 +12,9 @@ class CatalogoSeeder extends Seeder
     public function run(): void
     {
         $catalogo = [
-            'Comidas'           => ['Hamburguesas', 'Pizzas', 'Pollo', 'Tacos y burritos', 'Sándwiches', 'Postres', 'Bebidas', 'Combos', 'Acompañantes'],
+            'Comidas'           => ['Hamburguesas', 'Pizzas', 'Pollo', 'Tacos y burritos', 'Sándwiches', 'Comida típica', 'Desayunos',
+                                    'Carnes', 'Mariscos', 'Sopas', 'Ensaladas', 'Sushi', 'Comida china', 'Café', 'Postres', 'Panadería',
+                                    'Bebidas', 'Combos', 'Acompañantes'],
             'Supermercado'      => ['Abarrotes', 'Lácteos', 'Carnes', 'Frutas y verduras', 'Panadería', 'Limpieza'],
             'Farmacia'          => ['Medicamentos', 'Cuidado personal', 'Vitaminas', 'Bebés'],
             'Bebidas y licores' => ['Refrescos', 'Cervezas', 'Vinos', 'Licores'],
