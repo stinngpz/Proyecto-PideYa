@@ -47,6 +47,14 @@ class DatabaseSeeder extends Seeder
             OfertaProductosSeeder::class,
             CarritosSeeder::class,
             CarritoItemsSeeder::class,
+            PedidosSeeder::class,
+            DetallePedidoSeeder::class,
+            ComisionesSeeder::class,
+            PagosSeeder::class,
+            FacturasSeeder::class,
+            AsignacionesPedidoSeeder::class,
+            HistorialEstadoSeeder::class,
+            SeguimientoRepartidorSeeder::class,
         ]);
 
         User::firstOrCreate(
