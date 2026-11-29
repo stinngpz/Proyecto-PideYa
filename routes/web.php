@@ -34,7 +34,8 @@ Route::view('/cliente', 'cliente.inicio');
     Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'formulario'])->name('login');
     Route::post('/login', [AuthController::class, 'ingresar'])->name('login.post');
-    Route::post('/registro', [AuthController::class, 'registrar'])->name('registro.post');
+    // Máximo 5 registros por minuto desde la misma IP
+    Route::post('/registro', [AuthController::class, 'registrar'])->middleware('throttle:5,1')->name('registro.post');
 });
 
     Route::middleware(['auth', 'sincache'])->group(function () {

@@ -13,6 +13,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -70,6 +72,16 @@ class AuthController extends Controller
 
     public function ingresar(LoginRequest $request)
     {
+        // Contra ataques de fuerza bruta: máximo 5 intentos fallidos por correo y IP cada minuto
+        $clave = 'login:' . Str::lower($request->correo) . '|' . $request->ip();
+
+        if (RateLimiter::tooManyAttempts($clave, 5)) {
+            $segundos = RateLimiter::availableIn($clave);
+
+            return back()->withErrors(['correo' => "Demasiados intentos. Espera {$segundos} segundos e inténtalo de nuevo."])
+                         ->onlyInput('correo');
+        }
+
         $usuario = User::where('correo', $request->correo)->first();
         if ($usuario && !$usuario->activo && Hash::check($request->password, $usuario->password)) {
             return back()->withErrors(['correo' => 'Tu cuenta no está activa. Si ya enviaste tu solicitud, espera la aprobación del administrador.'])
@@ -83,10 +95,13 @@ class AuthController extends Controller
         ];
 
         if (!Auth::attempt($credenciales, $request->boolean('recordar'))) {
+            RateLimiter::hit($clave, 60);
+
             return back()->withErrors(['correo' => 'Correo o contraseña incorrectos.'])
                          ->onlyInput('correo');
         }
 
+        RateLimiter::clear($clave);
         $request->session()->regenerate();
 
         return redirect()->route('panel');
