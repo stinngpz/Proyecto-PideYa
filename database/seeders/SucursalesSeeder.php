@@ -57,9 +57,7 @@ class SucursalesSeeder extends Seeder
         $zonasSede  = $zonas->where('ciudad', 'Tegucigalpa')->values();
         $zonasOtras = $zonas->where('ciudad', '!=', 'Tegucigalpa')->values();
 
-        if ($zonasSede->isEmpty() || $zonasOtras->isEmpty()) {
-            throw new \RuntimeException('Faltan zonas: revisa que exista la ciudad "Tegucigalpa" y otras ciudades con zonas.');
-        }
+       
 
         $plan = [];
         foreach($comercios as $c){

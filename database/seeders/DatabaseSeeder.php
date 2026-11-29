@@ -37,6 +37,11 @@ class DatabaseSeeder extends Seeder
             RepartidoresSeeder::class,
             DireccionesSeeder::class,
             CaiSeeder::class,
+            OfertasSeeder::class,
+            ComercioProductosSeeder::class,
+            HorariosSucursalSeeder::class,
+            VehiculosSeeder::class,
+            MetasRepartidorSeeder::class,
             
 
         ]);

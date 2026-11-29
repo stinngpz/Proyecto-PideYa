@@ -12,7 +12,7 @@ class RepartidoresSeeder extends Seeder
         $faker = fake('es_ES');
         $now = now();
 
-        // Centro de cada ciudad [latitud, longitud]
+        // Centro de cada ciudad 
         $coordenadas = [
             'Tegucigalpa' => [14.0723, -87.1921],
             'San Pedro Sula' => [15.5042, -88.0250],
@@ -59,7 +59,7 @@ class RepartidoresSeeder extends Seeder
                 ->inRandomOrder()
                 ->value('id_zona');
 
-            // Ubicación cerca del centro de su ciudad
+            
             $centro = $coordenadas[$ciudad->nombre] ?? [14.8000, -86.6000];
 
             $filas[] = [
