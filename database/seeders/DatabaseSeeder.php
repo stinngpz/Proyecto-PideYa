@@ -42,8 +42,11 @@ class DatabaseSeeder extends Seeder
             HorariosSucursalSeeder::class,
             VehiculosSeeder::class,
             MetasRepartidorSeeder::class,
-            
-
+            GruposOpcionesSeeder::class,
+            OpcionesProductoSeeder::class,
+            OfertaProductosSeeder::class,
+            CarritosSeeder::class,
+            CarritoItemsSeeder::class,
         ]);
 
         User::firstOrCreate(
