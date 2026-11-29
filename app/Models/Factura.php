@@ -113,6 +113,8 @@ class Factura extends Model
                 'importe_comida'     => $pedido->subtotal,
                 'importe_envio'      => $pedido->tarifa_envio,
                 'descuento'          => $pedido->descuento ?? 0,
+                // Los precios de comida ya traen el ISV; el envío no lleva ISV y va como exento
+                'importe_exento'     => $pedido->tarifa_envio,
                 'importe_gravado_15' => $pedido->base_gravada,
                 'isv_15'             => $pedido->isv,
                 'propina'            => $pedido->propina ?? 0,

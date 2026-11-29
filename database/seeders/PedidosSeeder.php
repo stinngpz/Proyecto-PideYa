@@ -4,12 +4,10 @@ namespace Database\Seeders;
 
 use App\Models\AsignacionPedido;
 use App\Models\Comercio;
-use App\Models\Comision;
 use App\Models\ConfiguracionTarifa;
 use App\Models\DetallePedido;
 use App\Models\Direccion;
 use App\Models\EstadoPedido;
-use App\Models\Factura;
 use App\Models\HistorialEstado;
 use App\Models\Pago;
 use App\Models\Pedido;
@@ -18,7 +16,8 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
 // Pedidos de los últimos 30 días en todos los estados, con su detalle, historial,
-// pago, asignación al repartidor y, si se entregaron, comisión y factura SAR.
+// pago y asignación al repartidor. Las opciones, descuentos, comisiones y facturas
+// se agregan después en sus propios seeders (ver DatabaseSeeder).
 class PedidosSeeder extends Seeder
 {
     private const TOTAL = 35;
@@ -73,8 +72,9 @@ class PedidosSeeder extends Seeder
         $subtotal = $lineas->sum(fn ($l) => $l['item']->precio * $l['cantidad']);
         $envio = $tarifa ? $tarifa->costoEnvio($km) : (float) $comercio->costo_delivery_base;
         $propina = $final === 'Entregado' && rand(0, 1) ? 20 : 0;
-        $base = round($subtotal + $envio, 2);
-        $isv = round($base * 0.15, 2);
+        // Los precios del menú ya incluyen el ISV; el envío va aparte (exento)
+        $base = round($subtotal / 1.15, 2);
+        $isv = round($subtotal - $base, 2);
 
         $pedido = Pedido::create([
             'id_cliente'            => $direccion->id_usuario,
@@ -94,7 +94,7 @@ class PedidosSeeder extends Seeder
             'base_gravada'          => $base,
             'isv'                   => $isv,
             'propina'               => $propina,
-            'total'                 => $base + $isv + $propina,
+            'total'                 => $subtotal + $envio + $propina,
             'eta_minutos'           => $comercio->tiempo_promedio_min + (int) round($km * 3),
             'motivo_cancelacion'    => $final === 'Cancelado' ? 'Producto agotado' : null,
             'fecha_creacion'        => $creado,
@@ -155,13 +155,6 @@ class PedidosSeeder extends Seeder
                 'fecha_asignacion' => $creado->copy()->addMinutes(20),
                 'fecha_respuesta'  => $final === 'Listo para recoger' ? null : $creado->copy()->addMinutes(22),
             ]);
-        }
-
-        // Entregado: igual que en la app, se registra la comisión y se emite la factura
-        if ($final === 'Entregado') {
-            Comision::registrar($pedido);
-            $factura = Factura::emitir($pedido);
-            $factura->update(['fecha_emision' => $pedido->fecha_entrega]);
         }
     }
 }

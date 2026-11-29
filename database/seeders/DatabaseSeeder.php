@@ -46,9 +46,15 @@ class DatabaseSeeder extends Seeder
             DireccionesSeeder::class,
             CarritosSeeder::class,
             CarritoItemsSeeder::class,
+            CarritoItemOpcionesSeeder::class,
 
-            // Pedidos con su historial, pagos, comisiones y facturas
+            // Pedidos: primero el pedido con su historial, pago y repartidor;
+            // luego opciones y descuentos (cambian los totales) y al final comisión y factura
             PedidosSeeder::class,
+            DetallePedidoOpcionesSeeder::class,
+            OfertaAplicadaSeeder::class,
+            FacturacionSeeder::class,
+            SeguimientoRepartidorSeeder::class,
         ]);
     }
 }
