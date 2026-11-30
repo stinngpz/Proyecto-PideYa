@@ -24,7 +24,10 @@ class ComercioController extends Controller
         if($request->filled('buscar')){
             $comercios->where('nombre','like','%'.$request->input('buscar').'%');
         }
-        return $comercios->orderBy('nombre')->paginate(12);
+        return $comercios->orderBy('nombre')->paginate(12)->through(function (Comercio $c) {
+            $c->logo = $this->urlArchivo($c->logo);
+            return $c;
+        });
     }
 
     /**
@@ -43,6 +46,9 @@ class ComercioController extends Controller
             ->where('esta_activado', true)
             ->findOrFail($id);
 
+        $comercio->logo   = $this->urlArchivo($comercio->logo);
+        $comercio->banner = $this->urlArchivo($comercio->banner);
+
         return response()->json(array_merge(
             $comercio->toArray(),
             $this->menu($comercio->id_comercio),
@@ -57,6 +63,13 @@ class ComercioController extends Controller
     /**
      * Remove the specified resource from storage.
      */
+
+    private function urlArchivo(?string $ruta): ?string
+    {
+        if (!$ruta) return null;
+
+        return str_starts_with($ruta, 'http') ? $ruta : asset('storage/' . $ruta);
+    }
 
     private function menu(int $idComercio): array
     {
@@ -100,7 +113,7 @@ class ComercioController extends Controller
                 'id_comercio_producto' => $f->id_comercio_producto,
                 'nombre'               => $f->nombre,
                 'descripcion'          => $f->descripcion,
-                'foto'                 => $f->foto,
+                'foto'                 => $this->urlArchivo($f->foto),
                 'precio'               => (float) $f->precio,
                 'grupos'               => ($grupos[$f->id_comercio_producto] ?? collect())->map(fn ($g) => [
                     'id_grupo'     => $g->id_grupo,
@@ -124,6 +137,7 @@ class ComercioController extends Controller
     {
         $ahora = now('America/Tegucigalpa');
         $hoy   = self::DIAS[$ahora->dayOfWeekIso];
+        $ayer  = self::DIAS[$ahora->copy()->subDay()->dayOfWeekIso];
         $hora  = $ahora->format('H:i:s');
 
         $sucursales = DB::table('sucursales')
@@ -138,14 +152,19 @@ class ComercioController extends Controller
 
         $abierto = false;
 
-        $sucursales = $sucursales->map(function ($s) use ($horarios, $hoy, $hora, &$abierto) {
+        $sucursales = $sucursales->map(function ($s) use ($horarios, $hoy, $ayer, $hora, &$abierto) {
             $propios = $horarios[$s->id_sucursal] ?? collect();
 
-            $abiertaAhora = $propios->contains(function ($h) use ($hoy, $hora) {
-                if ($h->dia_semana !== $hoy) return false;
-                return $h->hora_cierre > $h->hora_apertura
-                    ? ($hora >= $h->hora_apertura && $hora <= $h->hora_cierre)
-                    : ($hora >= $h->hora_apertura || $hora <= $h->hora_cierre);
+            $abiertaAhora = $propios->contains(function ($h) use ($hoy, $ayer, $hora) {
+                $cruzaMedianoche = $h->hora_cierre <= $h->hora_apertura;
+
+                if ($h->dia_semana === $hoy) {
+                    return $cruzaMedianoche
+                        ? $hora >= $h->hora_apertura
+                        : ($hora >= $h->hora_apertura && $hora < $h->hora_cierre);
+                }
+
+                return $h->dia_semana === $ayer && $cruzaMedianoche && $hora < $h->hora_cierre;
             });
 
             $abierto = $abierto || $abiertaAhora;

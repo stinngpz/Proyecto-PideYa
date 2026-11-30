@@ -42,7 +42,8 @@
         </h2>
 
         <p x-show="cargando" class="mt-4 text-sm text-gray-500">Cargando comercios...</p>
-        <p x-show="!cargando && comercios.length === 0" x-cloak class="mt-4 text-sm text-gray-500">
+        <p x-show="!cargando && error" x-cloak class="mt-4 text-sm text-red-600" x-text="error"></p>
+        <p x-show="!cargando && !error && comercios.length === 0" x-cloak class="mt-4 text-sm text-gray-500">
             No encontramos comercios.
         </p>
 
@@ -52,7 +53,7 @@
                     class="block overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition hover:shadow-md dark:border-gray-800 dark:bg-gray-800">
                     <div class="flex h-32 items-center justify-center bg-gray-100 dark:bg-gray-700">
                         <template x-if="c.logo">
-                            <img :src="'/storage/' + c.logo" :alt="c.nombre" class="h-full w-full object-cover">
+                            <img :src="c.logo" :alt="c.nombre" class="h-full w-full object-cover">
                         </template>
                         <template x-if="!c.logo">
                             <span class="text-3xl font-bold text-gray-400" x-text="c.nombre.charAt(0)"></span>
@@ -97,6 +98,7 @@
             pagina: 1,
             hayMas: false,
             cargando: false,
+            error: '',
 
             async cargar(masPaginas = false) {
                 if (!masPaginas) {
@@ -107,17 +109,27 @@
                 }
 
                 this.cargando = true;
+                this.error = '';
                 const params = new URLSearchParams({ page: this.pagina });
                 if (this.tipo) params.set('tipo', this.tipo);
                 if (this.buscar) params.set('buscar', this.buscar);
 
                 try {
                     const r = await fetch('/api/comercios?' + params, { headers: { Accept: 'application/json' } });
+                    if (!r.ok) throw new Error('HTTP ' + r.status);
                     const json = await r.json();
-                    this.comercios = masPaginas ? this.comercios.concat(json.data) : json.data;
+                    const datos = Array.isArray(json.data) ? json.data : [];
+                    this.comercios = masPaginas ? this.comercios.concat(datos) : datos;
                     this.hayMas = json.current_page < json.last_page;
                 } catch (e) {
                     console.error(e);
+                    this.error = 'No pudimos cargar los comercios. Intenta de nuevo.';
+                    if (masPaginas) {
+                        this.pagina--;
+                    } else {
+                        this.comercios = [];
+                        this.hayMas = false;
+                    }
                 } finally {
                     this.cargando = false;
                 }
@@ -126,8 +138,10 @@
             async cargarTipos() {
                 try {
                     const r = await fetch('/api/tipos-comercio', { headers: { Accept: 'application/json' } });
+                    if (!r.ok) throw new Error('HTTP ' + r.status);
                     const json = await r.json();
-                    this.tipos = json.data ?? json;
+                    const tipos = json.data ?? json;
+                    this.tipos = Array.isArray(tipos) ? tipos : [];
                 } catch (e) {
                     console.error(e);
                 }

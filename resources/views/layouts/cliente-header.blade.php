@@ -23,13 +23,13 @@
             <!-- Buscador (escritorio) -->
             <div class="hidden xl:block" x-data="{}"
                 @keydown.window="if (($event.metaKey || $event.ctrlKey) && $event.key.toLowerCase() === 'k') { $event.preventDefault(); $refs.searchInput?.focus(); }">
-                <form @submit.prevent>
+                <form method="GET" action="/cliente">
                     <x-ui.field class="xl:w-107.5">
                         <x-ui.input-group class="border-white/15 bg-white/10 shadow-none dark:border-gray-800 dark:bg-white/3">
                             <x-ui.input-group.addon align="inline-start">
                                 <x-svg.search class="size-5 text-white/70 dark:text-gray-400" />
                             </x-ui.input-group.addon>
-                            <x-ui.input-group.input x-ref="searchInput" type="text" placeholder="Buscar comercio o producto..."
+                            <x-ui.input-group.input x-ref="searchInput" type="search" name="buscar" value="{{ request('buscar') }}" maxlength="100" placeholder="Buscar comercio o producto..."
                                 class="text-white placeholder:text-white/60 dark:text-white/90 dark:placeholder:text-white/30" />
                         </x-ui.input-group>
                     </x-ui.field>
