@@ -118,4 +118,32 @@ class Pedido extends Model
     {
         return $this->hasMany(AsignacionPedido::class, 'id_pedido', 'id_pedido');
     }
+
+    // Datos para los mapas de seguimiento (cliente y repartidor)
+    public function seguimiento(): array
+    {
+        $this->loadMissing(['estado', 'comercio', 'sucursal', 'asignaciones.repartidor.usuario']);
+
+        $asignacion = $this->asignaciones->where('estado', 'aceptada')->first();
+        $repartidor = $asignacion?->repartidor;
+
+        return [
+            'estado'     => $this->estado?->nombre,
+            'comercio'   => [
+                'nombre' => $this->comercio?->nombre,
+                'lat'    => (float) $this->sucursal?->latitud,
+                'lng'    => (float) $this->sucursal?->longitud,
+            ],
+            'destino'    => [
+                'direccion' => $this->direccion_entrega,
+                'lat'       => (float) $this->latitud_entrega,
+                'lng'       => (float) $this->longitud_entrega,
+            ],
+            'repartidor' => $repartidor && $repartidor->latitud_actual !== null ? [
+                'nombre' => $repartidor->usuario?->nombre,
+                'lat'    => (float) $repartidor->latitud_actual,
+                'lng'    => (float) $repartidor->longitud_actual,
+            ] : null,
+        ];
+    }
 }

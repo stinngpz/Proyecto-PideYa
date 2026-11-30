@@ -10,6 +10,7 @@ use App\Models\HistorialEstado;
 use App\Models\Pedido;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Models\AsignacionPedido;
 
 class ComercioPedidoController extends Controller
 {
@@ -59,13 +60,12 @@ class ComercioPedidoController extends Controller
 
     public function show(Request $request, int $id)
     {
-        $pedido = Pedido::where('id_comercio', $this->comercioDe($request)->id_comercio)
-            ->with(['estado', 'cliente', 'sucursal', 'detalles.opciones', 'historialEstados.estadoNuevo', 'historialEstados.usuario'])
-            ->findOrFail($id);
+        $pedido = Pedido::where('id_comercio', $this->comercioDe($request)->id_comercio)->with(['estado', 'cliente', 'sucursal','detalles.opciones', 'historialEstados.estadoNuevo', 'historialEstados.usuario', 'asignaciones.repartidor.usuario'])->findOrFail($id);
 
         return view('comercio.pedidos.show', [
             'pedido'     => $pedido,
             'siguientes' => FlujoPedido::siguientes($pedido->estado?->nombre),
+            'asignacion' => $pedido->asignaciones->whereIn('estado', ['asignada', 'aceptada', 'completada'])->sortByDesc('id_asignacion')->first(),
         ]);
     }
 
@@ -99,5 +99,28 @@ class ComercioPedidoController extends Controller
         });
 
         return response()->json(['mensaje' => 'Pedido #' . $pedido->id_pedido . ': ' . $nuevo->nombre . '.']);
+    }
+
+        public function solicitarRepartidor(Request $request, int $id)
+    {
+        $pedido = Pedido::where('id_comercio', $this->comercioDe($request)->id_comercio)
+            ->with('estado')
+            ->findOrFail($id);
+
+        if (!in_array($pedido->estado?->nombre, ['En preparación', 'Listo para recoger'], true)) {
+            return response()->json(['message' => 'Solo puedes pedir repartidor cuando el pedido se está preparando o ya está listo.'], 422);
+        }
+
+        if ($pedido->asignaciones()->whereIn('estado', ['asignada', 'aceptada'])->exists()) {
+            return response()->json(['message' => 'Este pedido ya tiene repartidor.'], 422);
+        }
+
+        $asignacion = AsignacionPedido::asignar($pedido, $request->user()->id_usuario);
+
+        if (!$asignacion) {
+            return response()->json(['message' => 'No hay repartidores disponibles en tu ciudad. Intenta en unos minutos.'], 422);
+        }
+
+        return response()->json(['mensaje' => 'Se le envió el pedido a ' . $asignacion->repartidor->usuario->nombre . '.']);
     }
 }

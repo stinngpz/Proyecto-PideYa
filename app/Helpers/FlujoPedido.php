@@ -1,6 +1,10 @@
 <?php
 
 namespace App\Helpers;
+use App\Models\EstadoPedido;
+use App\Models\HistorialEstado;
+use App\Models\Pedido;
+use Illuminate\Support\Facades\DB;
 
 // Deben coincidir con EstadoPedidoSeeder
 class FlujoPedido
@@ -39,5 +43,23 @@ class FlujoPedido
     public static function siguientes(?string $estado): array
     {
         return self::TRANSICIONES_COMERCIO[$estado] ?? [];
+    }
+
+    // Cambia el estado del pedido y lo deja en el historial
+    public static function cambiar(Pedido $pedido, string $nombre, int $idUsuario): void
+    {
+        $nuevo = EstadoPedido::where('nombre', $nombre)->firstOrFail();
+
+        DB::transaction(function () use ($pedido, $nuevo, $idUsuario) {
+            HistorialEstado::create([
+                'id_pedido'       => $pedido->id_pedido,
+                'estado_anterior' => $pedido->id_estado,
+                'nuevo_estado'    => $nuevo->id_estado,
+                'id_usuario'      => $idUsuario,
+                'fecha_cambio'    => now(),
+            ]);
+
+            $pedido->update(['id_estado' => $nuevo->id_estado]);
+        });
     }
 }

@@ -150,6 +150,10 @@ class PedidosSeeder extends Seeder
                 'fecha_asignacion' => $creado->copy()->addMinutes(20),
                 'fecha_respuesta'  => $final === 'Listo para recoger' ? null : $creado->copy()->addMinutes(22),
             ]);
+
+            if ($final !== 'Entregado') {
+                $repartidor->update(['estado' => 'ocupado']);
+            }
         }
     }
 }

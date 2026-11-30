@@ -87,6 +87,24 @@
                 </div>
             @endif
 
+            {{-- Repartidor --}}
+            @if (in_array($pedido->estado?->nombre, ['En preparación', 'Listo para recoger', 'En camino', 'Entregado'], true))
+                <div class="{{ $tarjeta }} space-y-2 text-sm">
+                    <h2 class="font-semibold text-gray-800 dark:text-white">Repartidor</h2>
+                    @if ($asignacion)
+                        <p class="font-medium">{{ $asignacion->repartidor?->usuario?->nombre }} {{ $asignacion->repartidor?->usuario?->apellido }}</p>
+                        <p class="text-gray-500">
+                            {{ match ($asignacion->estado) { 'asignada' => 'Esperando que acepte', 'aceptada' => 'Aceptó el pedido', default => 'Entregó el pedido' } }}
+                        </p>
+                    @else
+                        <form data-fetch action="{{ route('comercio.pedidos.repartidor', $pedido->id_pedido) }}">
+                            <button class="w-full rounded-lg bg-[#022c22] px-4 py-2.5 font-semibold text-white">Solicitar repartidor</button>
+                        </form>
+                    @endif
+                </div>
+            @endif
+
+
             {{-- Cliente y entrega --}}
             <div class="{{ $tarjeta }} space-y-2 text-sm">
                 <h2 class="font-semibold text-gray-800 dark:text-white">Entrega</h2>

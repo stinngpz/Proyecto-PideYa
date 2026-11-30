@@ -79,5 +79,21 @@ class DireccionesSeeder extends Seeder
         }
 
         DB::table('direcciones')->insert($filas);
+
+        // el cliente demo vive a unos 2 km del Restaurante Demo para poder probar el seguimiento
+        $sucursalDemo = DB::table('sucursales')
+            ->join('comercios', 'comercios.id_comercio', '=', 'sucursales.id_comercio')
+            ->where('comercios.nombre', 'Restaurante Demo')
+            ->first(['sucursales.id_zona', 'sucursales.latitud', 'sucursales.longitud']);
+
+        if ($sucursalDemo) {
+            DB::table('direcciones')
+                ->where('id_usuario', DB::table('usuarios')->where('correo', 'cliente@pideya.com')->value('id_usuario'))
+                ->update([
+                    'id_zona'        => $sucursalDemo->id_zona,
+                    'latitud_envio'  => $sucursalDemo->latitud - 0.012,
+                    'longitud_envio' => $sucursalDemo->longitud - 0.014,
+                ]);
+        }
     }
 }

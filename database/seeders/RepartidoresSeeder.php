@@ -65,7 +65,8 @@ class RepartidoresSeeder extends Seeder
             $filas[] = [
                 'id_usuario'           => $idUsuario,
                 'id_zona'              => $idZona,
-                'estado'               => $faker->randomElement(['disponible', 'ocupado', 'desconectado']),
+                // "ocupado" lo pone PedidosSeeder solo a los que tienen un pedido en curso
+                'estado'               => $faker->randomElement(['disponible', 'desconectado']),
                 'latitud_actual'       => $centro[0] + $faker->randomFloat(4, -0.02, 0.02),
                 'longitud_actual'      => $centro[1] + $faker->randomFloat(4, -0.02, 0.02),
                 'ultima_actualizacion' => $now,
@@ -76,5 +77,22 @@ class RepartidoresSeeder extends Seeder
         }
 
         DB::table('repartidores')->insert($filas);
+
+        // el repartidor demo trabaja en la zona del Restaurante Demo para poder probar las entregas
+        $sucursalDemo = DB::table('sucursales')
+            ->join('comercios', 'comercios.id_comercio', '=', 'sucursales.id_comercio')
+            ->where('comercios.nombre', 'Restaurante Demo')
+            ->first(['sucursales.id_zona', 'sucursales.latitud', 'sucursales.longitud']);
+
+        if ($sucursalDemo) {
+            DB::table('repartidores')
+                ->where('id_usuario', DB::table('usuarios')->where('correo', 'repartidor@pideya.com')->value('id_usuario'))
+                ->update([
+                    'id_zona'         => $sucursalDemo->id_zona,
+                    'estado'          => 'disponible',
+                    'latitud_actual'  => $sucursalDemo->latitud,
+                    'longitud_actual' => $sucursalDemo->longitud,
+                ]);
+        }
     }
 }

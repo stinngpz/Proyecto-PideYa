@@ -26,6 +26,8 @@ use App\Http\Controllers\ComercioPromocionController;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\OfertaController;
 use App\Http\Controllers\CarritoController;
+use App\Http\Controllers\RepartidorPanelController;
+use App\Http\Controllers\ClientePedidoController;
 
 Route::get('/', fn () => redirect('/cliente'));
 
@@ -56,6 +58,12 @@ Route::view('/cliente', 'cliente.inicio');
     Route::patch('/items/{id}', [CarritoController::class, 'cantidad'])->name('cantidad');
     Route::delete('/items/{id}', [CarritoController::class, 'quitar'])->name('quitar');
     Route::delete('/', [CarritoController::class, 'vaciar'])->name('vaciar');
+});
+
+    Route::middleware(['auth', 'sincache', 'rol:cliente'])->prefix('mis-pedidos')->name('cliente.pedidos.')->group(function () {
+    Route::get('/', [ClientePedidoController::class, 'index'])->name('index');
+    Route::get('/{id}', [ClientePedidoController::class, 'show'])->name('show');
+    Route::get('/{id}/seguimiento', [ClientePedidoController::class, 'seguimiento'])->name('seguimiento');
 });
 
     Route::middleware(['auth', 'sincache', 'rol:cliente'])->prefix('direcciones')->name('direcciones.')->group(function () {
@@ -148,6 +156,7 @@ Route::middleware(['auth', 'sincache', 'rol:comercio'])->group(function () {
         Route::get('/pedidos', [ComercioPedidoController::class, 'index'])->name('pedidos.index');
         Route::get('/pedidos/{id}', [ComercioPedidoController::class, 'show'])->name('pedidos.show');
         Route::patch('/pedidos/{id}/estado', [ComercioPedidoController::class, 'cambiarEstado'])->name('pedidos.estado');
+        Route::post('/pedidos/{id}/repartidor', [ComercioPedidoController::class, 'solicitarRepartidor'])->name('pedidos.repartidor');
 
         Route::get('/reportes', [ComercioReporteController::class, 'reportes'])->name('reportes');
         Route::get('/finanzas', [ComercioReporteController::class, 'finanzas'])->name('finanzas');
@@ -173,7 +182,16 @@ Route::middleware(['auth', 'sincache', 'rol:repartidor'])->group(function () {
 });
 
 Route::middleware(['auth', 'sincache', 'rol:repartidor', 'aprobado'])->group(function () {
-    Route::view('/repartidor', 'repartidor.tablero', ['rol' => 'repartidor']);
+    Route::get('/repartidor', [RepartidorPanelController::class, 'tablero'])->name('repartidor.tablero');
+
+        Route::prefix('repartidor')->name('repartidor.')->group(function () {
+        Route::patch('/conexion', [RepartidorPanelController::class, 'conexion'])->name('conexion');
+        Route::post('/ubicacion', [RepartidorPanelController::class, 'ubicacion'])->name('ubicacion');
+        Route::patch('/asignaciones/{id}/aceptar', [RepartidorPanelController::class, 'aceptar'])->name('aceptar');
+        Route::patch('/asignaciones/{id}/rechazar', [RepartidorPanelController::class, 'rechazar'])->name('rechazar');
+        Route::patch('/asignaciones/{id}/recoger', [RepartidorPanelController::class, 'recoger'])->name('recoger');
+        Route::patch('/asignaciones/{id}/entregar', [RepartidorPanelController::class, 'entregar'])->name('entregar');
+    });
 
     Route::get('/repartidor/vehiculo', [VehiculoController::class, 'editar'])->name('vehiculo');
     Route::put('/repartidor/vehiculo', [VehiculoController::class, 'actualizar'])->name('vehiculo.actualizar');

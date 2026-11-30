@@ -21,6 +21,11 @@
         </x-ui.dropdown-menu.item>
 
         @if (auth()->user()->rol === 'cliente')
+            <x-ui.dropdown-menu.item :to="route('cliente.pedidos.index')">
+                <x-svg.list class="size-6" />
+                {{ __('Mis pedidos') }}
+            </x-ui.dropdown-menu.item>
+
             <x-ui.dropdown-menu.item :to="route('direcciones.index')">
                 <x-svg.target class="size-6" />
                 {{ __('Mis direcciones') }}
