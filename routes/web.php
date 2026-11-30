@@ -30,6 +30,7 @@ use App\Http\Controllers\CarritoController;
 Route::get('/', fn () => redirect('/cliente'));
 
 Route::view('/cliente', 'cliente.inicio');
+Route::view('/cliente/comercio/{id}', 'cliente.comercio')->whereNumber('id')->name('cliente.comercio');
 
     Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'formulario'])->name('login');
