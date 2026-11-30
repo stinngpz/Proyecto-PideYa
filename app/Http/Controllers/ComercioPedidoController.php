@@ -11,7 +11,6 @@ use App\Models\Pedido;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-// Pedidos que recibe el comercio: los ve, los acepta, los prepara y los marca listos
 class ComercioPedidoController extends Controller
 {
     private function comercioDe(Request $request): Comercio
@@ -32,7 +31,7 @@ class ComercioPedidoController extends Controller
             ->when($request->input('periodo') === '30', fn ($q) => $q->where('fecha_creacion', '>=', now()->subDays(30)))
             ->when($request->filled('buscar'), fn ($q) => $q->where('id_pedido', (int) ltrim($request->buscar, '#')));
 
-        // Cuántos pedidos hay en cada estado, para las pestañas
+        // conteo para las pestañas
         $conteos = (clone $base)
             ->selectRaw('id_estado, count(*) as cantidad')
             ->groupBy('id_estado')
@@ -78,7 +77,6 @@ class ComercioPedidoController extends Controller
 
         $destino = $request->validated('estado');
 
-        // El comercio solo puede mover el pedido por los pasos que le corresponden
         if (!in_array($destino, FlujoPedido::siguientes($pedido->estado?->nombre), true)) {
             return response()->json(['message' => 'Este pedido ya no se puede pasar a "' . $destino . '".'], 422);
         }

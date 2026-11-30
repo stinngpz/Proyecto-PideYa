@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Http\Requests\CiudadRequest;
 use App\Models\Ciudad;
 
-// Ciudades donde opera PideYa; se manejan dentro de la pantalla "Ciudades y zonas"
 class CiudadController extends Controller
 {
     public function store(CiudadRequest $request)
@@ -22,7 +21,6 @@ class CiudadController extends Controller
         return response()->json(['mensaje' => 'Ciudad actualizada correctamente.']);
     }
 
-    // Una ciudad inactiva no aparece al registrar sucursales ni direcciones
     public function alternar(Ciudad $ciudad)
     {
         $ciudad->update(['activo' => !$ciudad->activo]);

@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-// Código de descuento que el cliente escribe al pagar
 class Cupon extends Model
 {
     protected $table = 'cupones';
@@ -39,7 +38,6 @@ class Cupon extends Model
         return $this->hasMany(Pago::class, 'id_cupon', 'id_cupon');
     }
 
-    // Activo, dentro de sus fechas y sin pasar su límite de usos
     public function vigente(): bool
     {
         return $this->activo

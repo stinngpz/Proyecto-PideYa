@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Http\Requests\CategoriaRequest;
 use App\Models\Categoria;
 
-// Categorías del catálogo; se ven dentro de la pantalla "Departamentos y categorías"
 class CategoriaController extends Controller
 {
     public function store(CategoriaRequest $request)

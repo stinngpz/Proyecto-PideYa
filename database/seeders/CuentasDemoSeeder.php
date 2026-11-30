@@ -8,9 +8,7 @@ use App\Models\TipoComercio;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
-// Cuentas fijas para entrar a probar cada rol.
-// El repartidor demo recibe su perfil en RepartidoresSeeder y el comercio demo
-// su sucursal, menú y CAI en los seeders que vienen después.
+// Cuentas para probar cada rol
 class CuentasDemoSeeder extends Seeder
 {
     public function run(): void

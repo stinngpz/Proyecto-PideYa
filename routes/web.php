@@ -49,7 +49,7 @@ Route::view('/cliente', 'cliente.inicio');
     Route::view('/soporte', 'cliente.soporte')->name('soporte');
 });
 
-    // Carrito del cliente (JSON para el componente de React)
+    // Carrito (JSON)
     Route::middleware(['auth', 'sincache', 'rol:cliente'])->prefix('carrito')->name('carrito.')->group(function () {
     Route::get('/', [CarritoController::class, 'show'])->name('show');
     Route::post('/items', [CarritoController::class, 'agregar'])->name('agregar');
@@ -125,7 +125,7 @@ Route::middleware(['auth', 'sincache', 'rol:admin'])->prefix('admin')->name('adm
 Route::middleware(['auth', 'sincache', 'rol:comercio'])->group(function () {
     Route::get('/comercio', [ComercioPanelController::class, 'tablero'])->name('comercio.tablero');
 
-    // Completar la cuenta: se puede hacer aunque el comercio todavía esté pendiente
+    // Completar cuenta (aunque este pendiente)
     Route::prefix('comercio')->name('comercio.')->group(function () {
         Route::get('/configuracion', [ComercioPanelController::class, 'configuracion'])->name('configuracion');
         Route::post('/configuracion', [ComercioPanelController::class, 'guardarConfiguracion'])->name('configuracion.guardar');
@@ -136,7 +136,6 @@ Route::middleware(['auth', 'sincache', 'rol:comercio'])->group(function () {
         Route::get('/horarios', [ComercioPanelController::class, 'horarios'])->name('horarios');
         Route::put('/horarios/{id}', [ComercioPanelController::class, 'guardarHorarios'])->name('horarios.guardar');
 
-        // El menú se carga antes de la aprobación (es uno de los pasos)
         Route::get('/menu', [ComercioMenuController::class, 'index'])->name('menu');
         Route::post('/menu', [ComercioMenuController::class, 'store'])->name('menu.store');
         Route::put('/menu/{id}', [ComercioMenuController::class, 'update'])->name('menu.update');
@@ -144,7 +143,7 @@ Route::middleware(['auth', 'sincache', 'rol:comercio'])->group(function () {
         Route::delete('/menu/{id}', [ComercioMenuController::class, 'destroy'])->name('menu.destroy');
     });
 
-    // Vender: solo cuando PideYa ya aprobó el comercio
+    // Solo comercios aprobados
     Route::middleware('comercio.aprobado')->prefix('comercio')->name('comercio.')->group(function () {
         Route::get('/pedidos', [ComercioPedidoController::class, 'index'])->name('pedidos.index');
         Route::get('/pedidos/{id}', [ComercioPedidoController::class, 'show'])->name('pedidos.show');
@@ -180,7 +179,6 @@ Route::middleware(['auth', 'sincache', 'rol:repartidor', 'aprobado'])->group(fun
     Route::put('/repartidor/vehiculo', [VehiculoController::class, 'actualizar'])->name('vehiculo.actualizar');
 });
 
-// Módulos del administrador: pedidos, catálogo y ciudades
 Route::middleware(['auth', 'sincache', 'rol:admin'])->group(function () {
     Route::prefix('pedidos')->name('pedidos.')->group(function () {
         Route::get('/', [PedidoController::class, 'index'])->name('index');
@@ -188,7 +186,7 @@ Route::middleware(['auth', 'sincache', 'rol:admin'])->group(function () {
         Route::patch('/{pedido}/estado', [PedidoController::class, 'cambiarEstado'])->name('estado');
     });
 
-    // Catálogo global y ciudades (pantallas del admin, responden JSON a los formularios)
+    // Catalogo y ciudades
     Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/catalogo', [DepartamentoController::class, 'index'])->name('catalogo');
         Route::post('/departamentos', [DepartamentoController::class, 'store'])->name('departamentos.store');

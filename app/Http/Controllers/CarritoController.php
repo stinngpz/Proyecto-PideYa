@@ -10,13 +10,13 @@ use App\Models\ComercioProducto;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-// Carrito del cliente con sesión. Responde JSON para que lo use el componente de React.
+// Responde JSON para React.
 // Un cliente tiene un solo carrito y solo puede tener productos de un comercio a la vez.
 class CarritoController extends Controller
 {
     private const HORAS_VIGENCIA = 2;
 
-    // Carrito actual del cliente; si ya venció, se borra
+    // si ya vencio se borra
     private function carritoDe(Request $request): ?Carrito
     {
         $carrito = Carrito::where('id_cliente', $request->user()->id_usuario)->first();
@@ -37,7 +37,6 @@ class CarritoController extends Controller
 
         $carrito->load(['comercio', 'items.comercioProducto.producto', 'items.opciones']);
 
-        // Precio de las opciones elegidas en cada ítem
         $precios = DB::table('opciones_producto')
             ->whereIn('id_opcion', $carrito->items->flatMap->opciones->pluck('id_opcion'))
             ->get(['id_opcion', 'nombre', 'precio_adicional'])
@@ -174,7 +173,6 @@ class CarritoController extends Controller
         $carrito = $this->carritoDe($request) ?? abort(404);
         $carrito->items()->findOrFail($id)->delete();
 
-        // Si se quedó vacío, se elimina el carrito
         if (!$carrito->items()->exists()) {
             $carrito->delete();
             return $this->respuesta(null, 'Tu carrito quedó vacío.');

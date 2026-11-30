@@ -38,7 +38,6 @@ class AuthController extends Controller
                 'telefono' => $datos['telefono'],
                 'password' => $datos['password'],
                 'rol'      => $datos['rol'],
-                // El comercio entra de una vez para completar su cuenta; vende hasta que lo aprueben
                 'activo'   => true,
             ]);
 
@@ -72,7 +71,7 @@ class AuthController extends Controller
 
     public function ingresar(LoginRequest $request)
     {
-        // Contra ataques de fuerza bruta: máximo 5 intentos fallidos por correo y IP cada minuto
+        // 5 intentos por correo+IP
         $clave = 'login:' . Str::lower($request->correo) . '|' . $request->ip();
 
         if (RateLimiter::tooManyAttempts($clave, 5)) {

@@ -67,11 +67,9 @@ class Factura extends Model
         return substr($c, 0, 3) . '-' . substr($c, 3, 3) . '-' . substr($c, 6, 2) . '-' . substr($c, 8);
     }
 
-    // Emite la factura de un pedido con el CAI vigente de su comercio.
-    // Lanza RuntimeException si no se puede (ya facturado o sin CAI disponible).
     public static function emitir(Pedido $pedido): self
     {
-        // Se lee de nuevo de la base para tener los montos guardados, no los que haya en memoria
+        // fresh() para usar los montos guardados
         $pedido = $pedido->fresh(['cliente', 'comercio']);
 
         return DB::transaction(function () use ($pedido) {
@@ -80,8 +78,7 @@ class Factura extends Model
                 throw new RuntimeException('Este pedido ya tiene una factura emitida.');
             }
 
-            // lockForUpdate: si dos facturas se emiten al mismo tiempo,
-            // la segunda espera y no se repite el número
+            // lockForUpdate para que no se repita el numero
             $cai = Cai::where('id_comercio', $pedido->id_comercio)
                 ->where('activo', true)
                 ->whereDate('fecha_limite_emision', '>=', now())
@@ -113,7 +110,7 @@ class Factura extends Model
                 'importe_comida'     => $pedido->subtotal,
                 'importe_envio'      => $pedido->tarifa_envio,
                 'descuento'          => $pedido->descuento ?? 0,
-                // Los precios de comida ya traen el ISV; el envío no lleva ISV y va como exento
+                // el envio va exento
                 'importe_exento'     => $pedido->tarifa_envio,
                 'importe_gravado_15' => $pedido->base_gravada,
                 'isv_15'             => $pedido->isv,

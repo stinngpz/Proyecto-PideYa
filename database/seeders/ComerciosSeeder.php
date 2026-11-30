@@ -37,7 +37,7 @@ class ComerciosSeeder extends Seeder
         ];
 
         // [nombre, tipo, especialidades (solo restaurantes), estado]
-        // Cafeterías y panaderías son "Restaurante y café", como en PedidosYa
+        // Cafeterías y panaderías van en el grupo de restaurante
         $comercios = [
             ['Sabor Catracho', 'Restaurantes', ['Comida típica', 'Desayunos']],
             ['Master Chicken', 'Restaurantes', ['Pollo frito', 'Alitas']],
@@ -61,7 +61,7 @@ class ComerciosSeeder extends Seeder
             ['Grano de Oro', 'Restaurantes', ['Café'], 'pendiente', 'Cafeteria'],
         ];
 
-        // Documento de ejemplo para los comercios ya revisados (en el disco privado, como los reales)
+        // documento de prueba para los ya revisados
         $documento = 'comercios/documento-ejemplo.png';
         Storage::disk('local')->put($documento, $this->imagenDocumento());
 
@@ -101,7 +101,6 @@ class ComerciosSeeder extends Seeder
         }
     }
 
-    // Imagen gris con el texto "Documento de ejemplo"
     private function imagenDocumento(): string
     {
         $imagen = imagecreatetruecolor(600, 380);

@@ -74,7 +74,7 @@ class Comercio extends Model
         return $this->hasMany(ComercioProducto::class, 'id_comercio', 'id_comercio');
     }
 
-    // A dónde mandar al comercio después de guardar: el primer paso que le falta
+    // primer paso pendiente
     public function siguientePaso(): string
     {
         $pendiente = collect($this->pasos())->first(fn ($paso) => !$paso['hecho'] && $paso['ruta']);
@@ -87,7 +87,6 @@ class Comercio extends Model
         return $this->documento_rtn && $this->documento_identidad;
     }
 
-    // Pasos para completar la cuenta, en el mismo orden que se muestran en el tablero
     public function pasos(): array
     {
         $tieneHorario = HorarioSucursal::whereIn('id_sucursal', $this->sucursales()->select('id_sucursal'))->exists();

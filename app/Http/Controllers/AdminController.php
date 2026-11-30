@@ -105,7 +105,6 @@ class AdminController extends Controller
         ]]);
     }
 
-    // Muestra la constancia de RTN o la identidad que subió el comercio (disco privado).
     public function documentoComercio(int $id, string $tipo)
     {
         $ruta = Comercio::findOrFail($id)->{'documento_' . $tipo};
@@ -117,8 +116,6 @@ class AdminController extends Controller
         return response()->file(Storage::disk('local')->path($ruta));
     }
 
-    // Muestra el DNI o la licencia guardados en el disco privado.
-    // La ruta está dentro del grupo del admin, así que nadie más puede verlos.
     public function documentoRepartidor(int $id, string $tipo)
     {
         $repartidor = Repartidor::findOrFail($id);

@@ -23,7 +23,7 @@ class DatabaseSeeder extends Seeder
             ConfiguracionTarifasSeeder::class,
             CuponSeeder::class,
 
-            // Usuarios: primero los generados y luego las 4 cuentas demo
+            // Usuarios
             UsuarioSeeder::class,
             CuentasDemoSeeder::class,
 
@@ -48,8 +48,7 @@ class DatabaseSeeder extends Seeder
             CarritoItemsSeeder::class,
             CarritoItemOpcionesSeeder::class,
 
-            // Pedidos: primero el pedido con su historial, pago y repartidor;
-            // luego opciones y descuentos (cambian los totales) y al final comisión y factura
+            // Pedidos (facturacion al final)
             PedidosSeeder::class,
             DetallePedidoOpcionesSeeder::class,
             OfertaAplicadaSeeder::class,

@@ -12,7 +12,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
-// Menú del comercio: toma productos del catálogo global y les pone su precio
 class ComercioMenuController extends Controller
 {
     private function comercioDe(Request $request): Comercio
@@ -31,7 +30,6 @@ class ComercioMenuController extends Controller
             ->sortBy(fn ($item) => $item->producto?->nombre)
             ->groupBy(fn ($item) => $item->producto?->categoria?->nombre ?? 'Sin categoría');
 
-        // Productos del catálogo que todavía no están en su menú
         $yaTiene = $comercio->productos()->pluck('id_producto');
         $catalogo = Producto::where('activo', true)
             ->whereNotIn('id_producto', $yaTiene)
@@ -103,7 +101,7 @@ class ComercioMenuController extends Controller
     {
         $item = $this->comercioDe($request)->productos()->findOrFail($id);
 
-        // Si ya se vendió, se conserva para el historial de pedidos
+        // si ya se vendio no se borra
         if ($item->detallesPedido()->exists()) {
             return response()->json(['message' => 'Este producto ya tiene pedidos; márcalo como agotado en lugar de quitarlo.'], 422);
         }

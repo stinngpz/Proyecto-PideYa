@@ -2,11 +2,9 @@
 
 namespace App\Helpers;
 
-// Estados de un pedido y qué cambios puede hacer el comercio.
-// Los nombres deben coincidir con los de EstadoPedidoSeeder.
+// Deben coincidir con EstadoPedidoSeeder
 class FlujoPedido
 {
-    // nombre => color de la etiqueta en pantalla
     public const ESTADOS = [
         'Pendiente'          => 'bg-amber-100 text-amber-800',
         'Aceptado'           => 'bg-blue-100 text-blue-800',
@@ -24,7 +22,6 @@ class FlujoPedido
         'En preparación' => ['Listo para recoger'],
     ];
 
-    // Texto del botón para cada estado destino
     public const ACCIONES = [
         'Aceptado'           => 'Aceptar',
         'En preparación'     => 'Empezar a preparar',
@@ -32,7 +29,6 @@ class FlujoPedido
         'Cancelado'          => 'Rechazar',
     ];
 
-    // Pedidos que el comercio todavía tiene que atender
     public const ACTIVOS = ['Pendiente', 'Aceptado', 'En preparación', 'Listo para recoger'];
 
     public static function color(?string $estado): string

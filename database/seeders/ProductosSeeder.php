@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
-// Catálogo global de productos. Cada comercio elige los suyos y les pone precio en ComercioProductosSeeder.
 class ProductosSeeder extends Seeder
 {
     // nombre => ['Departamento|Categoría', descripción]
@@ -79,7 +78,7 @@ class ProductosSeeder extends Seeder
     public function run(): void
     {
         $now = now();
-        // Hay categorías con el mismo nombre en distintos departamentos (Carnes, Panadería...)
+        // hay categorias repetidas en distintos departamentos
         $categorias = DB::table('categorias')
             ->join('departamentos', 'departamentos.id_departamento', '=', 'categorias.id_departamento')
             ->selectRaw("categorias.id_categoria, concat(departamentos.nombre, '|', categorias.nombre) as clave")

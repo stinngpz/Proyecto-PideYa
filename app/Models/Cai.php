@@ -44,13 +44,11 @@ class Cai extends Model
         return $this->hasMany(Factura::class, 'id_cai', 'id_cai');
     }
 
-    // Número que le toca a la próxima factura
     public function siguienteNumero(): int
     {
         return max($this->correlativo_actual + 1, $this->rango_inicial);
     }
 
-    // Se puede usar si está activo, no ha vencido y le quedan números
     public function disponible(): bool
     {
         return $this->activo

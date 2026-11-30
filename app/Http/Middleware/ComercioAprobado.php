@@ -6,8 +6,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-// Deja pasar solo a comercios aprobados (pedidos, menú, ofertas).
-// Mientras está pendiente, el comercio solo puede completar su cuenta.
+// Solo comercios aprobados
 class ComercioAprobado
 {
     public function handle(Request $request, Closure $next): Response

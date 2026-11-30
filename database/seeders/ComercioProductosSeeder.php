@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
-// Menú de cada comercio: qué productos del catálogo vende y a qué precio
 class ComercioProductosSeeder extends Seeder
 {
     // comercio => [producto => precio]
@@ -53,7 +52,7 @@ class ComercioProductosSeeder extends Seeder
                     'id_producto'     => $productos[$producto],
                     'precio'          => $precio,
                     'foto'            => null,
-                    // Algunos productos agotados para que se vea en el menú
+                    // algunos agotados
                     'esta_disponible' => rand(1, 12) === 1 ? 0 : 1,
                     'stock'           => in_array($comercio->tipo, self::CON_STOCK, true) ? rand(10, 100) : null,
                     'created_at'      => $now,

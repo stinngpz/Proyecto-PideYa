@@ -15,9 +15,7 @@ use App\Models\Repartidor;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
-// Pedidos de los últimos 30 días en todos los estados, con su detalle, historial,
-// pago y asignación al repartidor. Las opciones, descuentos, comisiones y facturas
-// se agregan después en sus propios seeders (ver DatabaseSeeder).
+// Pedidos de los ultimos 30 dias. Opciones, descuentos y facturas van en otros seeders.
 class PedidosSeeder extends Seeder
 {
     private const TOTAL = 35;
@@ -72,7 +70,7 @@ class PedidosSeeder extends Seeder
         $subtotal = $lineas->sum(fn ($l) => $l['item']->precio * $l['cantidad']);
         $envio = $tarifa ? $tarifa->costoEnvio($km) : (float) $comercio->costo_delivery_base;
         $propina = $final === 'Entregado' && rand(0, 1) ? 20 : 0;
-        // Los precios del menú ya incluyen el ISV; el envío va aparte (exento)
+        // el precio ya incluye ISV
         $base = round($subtotal / 1.15, 2);
         $isv = round($subtotal - $base, 2);
 
@@ -113,7 +111,6 @@ class PedidosSeeder extends Seeder
             ]);
         }
 
-        // Historial: un cancelado se rechaza al inicio; los demás avanzan hasta su estado final
         $pasos = $final === 'Cancelado'
             ? ['Cancelado']
             : array_slice(self::RECORRIDO, 1, array_search($final, self::RECORRIDO, true));
@@ -132,7 +129,6 @@ class PedidosSeeder extends Seeder
             $anterior = $estados[$paso];
         }
 
-        // Se pagó con tarjeta al hacer el pedido; si se canceló, se reembolsó
         Pago::create([
             'id_pedido'      => $pedido->id_pedido,
             'metodo'         => 'tarjeta',
@@ -142,7 +138,6 @@ class PedidosSeeder extends Seeder
             'fecha_pago'     => $creado,
         ]);
 
-        // Repartidor asignado cuando el pedido ya está listo o en camino
         if (in_array($final, ['Listo para recoger', 'En camino', 'Entregado'], true)) {
             AsignacionPedido::create([
                 'id_pedido'        => $pedido->id_pedido,

@@ -18,10 +18,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'aprobado' => \App\Http\Middleware\RepartidorAprobado::class,
             'comercio.aprobado' => \App\Http\Middleware\ComercioAprobado::class,
     ]);
-        // Cabeceras de seguridad en todas las páginas y en la API
         $middleware->append(\App\Http\Middleware\CabecerasSeguridad::class);
 
-        // Si un usuario ya logueado entra a /login, lo manda a su portal
         $middleware->redirectUsersTo(fn() => route('panel'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {

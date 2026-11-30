@@ -10,13 +10,12 @@ class TipoComercio extends Model
     protected $primaryKey = 'id_tipo_comercio';
     protected $fillable = ['nombre', 'icono', 'grupo'];
 
-    // Igual que PedidosYa: primero se elige si es restaurante o tienda
+    // Grupos del registro: restaurante o tienda
     public const GRUPOS = [
         'restaurante' => 'Restaurante y café',
         'tienda'      => 'Tienda',
     ];
 
-    // Íconos disponibles: en la base se guarda la clave y en pantalla se muestra el nombre
     public const ICONOS = [
         'restaurante'  => 'Restaurante',
         'supermercado' => 'Supermercado',

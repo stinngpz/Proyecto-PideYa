@@ -36,15 +36,14 @@ class ConfiguracionTarifa extends Model
         return $this->belongsTo(Ciudad::class, 'id_ciudad', 'id_ciudad');
     }
 
-    // Tarifa que se usa en una ciudad: la propia si está activa,
-    // y si no tiene, la general (la que no tiene ciudad)
+    // si la ciudad no tiene tarifa se usa la general
     public static function paraCiudad(?int $idCiudad): ?self
     {
         return self::where('activa', true)->where('id_ciudad', $idCiudad)->first()
             ?? self::where('activa', true)->whereNull('id_ciudad')->first();
     }
 
-    // Costo de envío para una distancia: tarifa base + los km que pasen de los incluidos
+    // base + km extra * costo por km
     public function costoEnvio(float $km): float
     {
         $kmCobrados = max(0, $km - (float) $this->km_incluidos);
@@ -52,13 +51,11 @@ class ConfiguracionTarifa extends Model
         return round((float) $this->tarifa_base + $kmCobrados * (float) $this->costo_por_km, 2);
     }
 
-    // Lo que gana el repartidor por esa distancia
     public function pagoRepartidor(float $km): float
     {
         return round($km * (float) $this->pago_repartidor_por_km, 2);
     }
 
-    // true si el pedido está más lejos de lo permitido
     public function excedeDistancia(float $km): bool
     {
         return $this->distancia_maxima_km !== null && $km > (float) $this->distancia_maxima_km;
