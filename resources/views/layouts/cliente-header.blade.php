@@ -19,22 +19,6 @@
                 class="text-white xl:hidden dark:text-gray-400" @click="toggleApplicationMenu()">
                 <x-svg.horizontal-dots />
             </x-ui.button>
-
-            <!-- Buscador (escritorio) -->
-            <div class="hidden xl:block" x-data="{}"
-                @keydown.window="if (($event.metaKey || $event.ctrlKey) && $event.key.toLowerCase() === 'k') { $event.preventDefault(); $refs.searchInput?.focus(); }">
-                <form @submit.prevent>
-                    <x-ui.field class="xl:w-107.5">
-                        <x-ui.input-group class="border-white/15 bg-white/10 shadow-none dark:border-gray-800 dark:bg-white/3">
-                            <x-ui.input-group.addon align="inline-start">
-                                <x-svg.search class="size-5 text-white/70 dark:text-gray-400" />
-                            </x-ui.input-group.addon>
-                            <x-ui.input-group.input x-ref="searchInput" type="text" placeholder="Buscar comercio o producto..."
-                                class="text-white placeholder:text-white/60 dark:text-white/90 dark:placeholder:text-white/30" />
-                        </x-ui.input-group>
-                    </x-ui.field>
-                </form>
-            </div>
         </div>
 
         <!-- Lado derecho -->
@@ -49,13 +33,25 @@
 
 
                 <!-- Carrito -->
-                <x-ui.button variant="outline" size="icon-lg" class="relative border-transparent bg-white/10 text-white shadow-none hover:bg-white/20 hover:text-white" aria-label="Carrito">
+                @php
+                    $accionCarrito = match (true) {
+                        auth()->check() && auth()->user()->rol === 'cliente' => "window.dispatchEvent(new CustomEvent('pideya-abrir-carrito'))",
+                        auth()->guest() => "window.location.href = '" . route('login') . "'",
+                        default => '',
+                    };
+                @endphp
+                <x-ui.button variant="outline" size="icon-lg" class="relative border-transparent bg-white/10 text-white shadow-none hover:bg-white/20 hover:text-white" aria-label="Carrito"
+                    x-on:click="{{ $accionCarrito }}">
                     <svg class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l2.4 12.2a1 1 0 0 0 1 .8h9.7a1 1 0 0 0 1-.8L21 7H6" />
                         <circle cx="9" cy="20" r="1.3" />
                         <circle cx="18" cy="20" r="1.3" />
                     </svg>
-                    <span class="absolute -top-1.5 -right-1.5 rounded-full bg-[#76BB20] px-1.5 text-xs font-bold text-white">2</span>
+                    <span x-data="{ n: 0 }" x-cloak x-show="n > 0" x-text="n"
+                        @if (auth()->check() && auth()->user()->rol === 'cliente') data-url="{{ route('carrito.show') }}" @endif
+                        x-init="if ($el.dataset.url) fetch($el.dataset.url, { headers: { Accept: 'application/json' }, credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).then(d => { n = d?.carrito?.cantidad ?? 0 }).catch(() => {})"
+                        @pideya-carrito.window="n = $event.detail"
+                        class="absolute -top-1.5 -right-1.5 rounded-full bg-[#76BB20] px-1.5 text-xs font-bold text-white"></span>
                 </x-ui.button>
 
             </div>

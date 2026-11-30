@@ -28,10 +28,12 @@ use App\Http\Controllers\OfertaController;
 use App\Http\Controllers\CarritoController;
 use App\Http\Controllers\RepartidorPanelController;
 use App\Http\Controllers\ClientePedidoController;
+use App\Http\Controllers\ClienteController;
 
 Route::get('/', fn () => redirect('/cliente'));
 
-Route::view('/cliente', 'cliente.inicio');
+Route::get('/cliente', [ClienteController::class, 'inicio'])->name('cliente.inicio');
+Route::get('/cliente/comercios/{id}', [ClienteController::class, 'comercio'])->whereNumber('id')->name('cliente.comercio');
 
     Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'formulario'])->name('login');

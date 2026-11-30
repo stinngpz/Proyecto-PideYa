@@ -20,8 +20,7 @@
 @endsection
 
 @section('contenido')
-    <h2 class="text-lg font-semibold text-gray-800 dark:text-white">Categorías</h2>
-    <h2 class="text-lg font-semibold text-gray-800 dark:text-white">Restaurantes</h2>
-    <h2 class="text-lg font-semibold text-gray-800 dark:text-white">Contenido vario</h2>
-    <h2 class="text-lg font-semibold text-gray-800 dark:text-white">Ofertas</h2>
+    <div data-react="Marketplace">
+        <p class="py-10 text-center text-sm text-gray-500 dark:text-gray-400">Cargando comercios...</p>
+    </div>
 @endsection
