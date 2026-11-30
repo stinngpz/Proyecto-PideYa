@@ -41,7 +41,7 @@ class ComercioController extends Controller
 
     private function horarioHoy(Comercio $c): ?string
     {
-        $hoy = array_keys(HorarioSucursal::DIAS)[now()->dayOfWeekIso - 1];
+        $hoy = array_keys(HorarioSucursal::DIAS)[now('America/Tegucigalpa')->dayOfWeekIso - 1];
 
         foreach ($c->sucursales as $sucursal) {
             $horario = $sucursal->horarios->firstWhere('dia_semana', $hoy);

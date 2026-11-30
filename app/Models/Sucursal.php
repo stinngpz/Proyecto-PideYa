@@ -50,15 +50,17 @@ class Sucursal extends Model
             return false;
         }
 
+        $fecha = now('America/Tegucigalpa');
+        //$fecha = now('America/Tegucigalpa')->setTime(12, 0);
         $dias = array_keys(HorarioSucursal::DIAS);
-        $hoy = $dias[now()->dayOfWeekIso - 1];
+        $hoy = $dias[$fecha->dayOfWeekIso - 1];
         $horario = $this->horarios->firstWhere('dia_semana', $hoy);
 
         if (!$horario) {
             return false;
         }
 
-        $ahora = now()->format('H:i:s');
+        $ahora = $fecha->format('H:i:s');
 
         // Si cierra después de medianoche (por ejemplo de 18:00 a 02:00)
         if ($horario->hora_cierre < $horario->hora_apertura) {

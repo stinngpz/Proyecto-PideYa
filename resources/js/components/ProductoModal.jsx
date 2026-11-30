@@ -5,7 +5,7 @@ const MAX_NOTAS = 255;
 
 // Modal de personalización: opciones obligatorias (ej. término de cocción),
 // ingredientes extra, notas para cocina y cantidad, con el total en vivo.
-export default function ProductoModal({ comercioId, productoId, rol, onClose, onAgregado }) {
+export default function ProductoModal({ comercioId, productoId, comercioAbierto = true, rol, onClose, onAgregado }) {
     const [producto, setProducto] = useState(null);
     const [cargando, setCargando] = useState(true);
     const [errorCarga, setErrorCarga] = useState(null);
@@ -73,7 +73,7 @@ export default function ProductoModal({ comercioId, productoId, rol, onClose, on
     };
 
     const agregar = async (reemplazar = false) => {
-        if (faltantes.length || enviando) return;
+        if (faltantes.length || enviando || !comercioAbierto) return;
         setEnviando(true);
         setError(null);
 
@@ -107,7 +107,7 @@ export default function ProductoModal({ comercioId, productoId, rol, onClose, on
     };
 
     const puedePedir = rol === 'cliente';
-    const deshabilitado = !producto?.disponible || faltantes.length > 0 || enviando;
+    const deshabilitado = !comercioAbierto || !producto?.disponible || faltantes.length > 0 || enviando;
 
     return (
         <div className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center" role="presentation">
@@ -145,6 +145,12 @@ export default function ProductoModal({ comercioId, productoId, rol, onClose, on
                                     {producto.descripcion && <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">{producto.descripcion}</p>}
                                     <p className="mt-2 font-semibold text-[#459361]">{dinero(producto.precio)}</p>
                                 </div>
+
+                                {!comercioAbierto && (
+                                    <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200">
+                                        Este comercio está cerrado en este momento. Puedes ver el menú, pero no agregar productos.
+                                    </p>
+                                )}
 
                                 {!producto.disponible && (
                                     <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200">
@@ -247,7 +253,7 @@ export default function ProductoModal({ comercioId, productoId, rol, onClose, on
                                         disabled={!puedePedir || deshabilitado}
                                         className="flex h-11 flex-1 items-center justify-between rounded-xl bg-[#459361] px-4 text-sm font-semibold text-white hover:bg-[#3a7f53] disabled:cursor-not-allowed disabled:opacity-50"
                                     >
-                                        <span>{enviando ? 'Agregando...' : puedePedir ? 'Agregar al carrito' : 'Solo para clientes'}</span>
+                                        <span>{enviando ? 'Agregando...' : !puedePedir ? 'Solo para clientes' : !comercioAbierto ? 'Comercio cerrado' : 'Agregar al carrito'}</span>
                                         <span>{dinero(total)}</span>
                                     </button>
                                 )}

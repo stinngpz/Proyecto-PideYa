@@ -33,7 +33,15 @@
 
 
                 <!-- Carrito -->
-                <x-ui.button variant="outline" size="icon-lg" class="relative border-transparent bg-white/10 text-white shadow-none hover:bg-white/20 hover:text-white" aria-label="Carrito">
+                @php
+                    $accionCarrito = match (true) {
+                        auth()->check() && auth()->user()->rol === 'cliente' => "window.dispatchEvent(new CustomEvent('pideya-abrir-carrito'))",
+                        auth()->guest() => "window.location.href = '" . route('login') . "'",
+                        default => '',
+                    };
+                @endphp
+                <x-ui.button variant="outline" size="icon-lg" class="relative border-transparent bg-white/10 text-white shadow-none hover:bg-white/20 hover:text-white" aria-label="Carrito"
+                    x-on:click="{{ $accionCarrito }}">
                     <svg class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l2.4 12.2a1 1 0 0 0 1 .8h9.7a1 1 0 0 0 1-.8L21 7H6" />
                         <circle cx="9" cy="20" r="1.3" />

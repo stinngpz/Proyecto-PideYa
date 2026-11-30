@@ -151,6 +151,10 @@
             </div>
         </div>
     </div>
+
+    @if (auth()->check() && auth()->user()->rol === 'cliente')
+        <div data-react="Carrito"></div>
+    @endif
 </body>
 
 @stack('scripts')

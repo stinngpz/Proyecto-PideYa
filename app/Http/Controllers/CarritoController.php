@@ -75,6 +75,24 @@ class CarritoController extends Controller
         ], $estado);
     }
 
+    private function mensajeStock(ComercioProducto $producto, int $enCarrito): string
+    {
+        $nombre = $producto->producto?->nombre ?? 'este producto';
+        $quedan = max(0, $producto->stock - $enCarrito);
+
+        if ($quedan === 0) {
+            return $enCarrito > 0
+                ? 'Ya tienes en tu carrito todas las unidades disponibles de ' . $nombre . '.'
+                : 'No quedan unidades de ' . $nombre . '.';
+        }
+
+        $texto = $quedan === 1 ? ' unidad disponible' : ' unidades disponibles';
+
+        return $enCarrito > 0
+            ? 'Solo hay ' . $quedan . $texto . ' de ' . $nombre . ' además de las ' . $enCarrito . ' que ya tienes en tu carrito.'
+            : 'Solo hay ' . $quedan . $texto . ' de ' . $nombre . '.';
+    }
+
     public function show(Request $request)
     {
         return $this->respuesta($this->carritoDe($request));
@@ -85,8 +103,15 @@ class CarritoController extends Controller
         $datos = $request->validated();
         $producto = ComercioProducto::with(['producto', 'comercio'])->findOrFail($datos['id_comercio_producto']);
 
-        if (!$producto->esta_disponible || !$producto->producto?->activo || $producto->comercio?->estado_aprobacion !== 'aprobado') {
+        if (!$producto->esta_disponible || !$producto->producto?->activo || $producto->comercio?->estado_aprobacion !== 'aprobado'
+            || !$producto->comercio?->esta_activado || ($producto->stock !== null && $producto->stock <= 0)) {
             return response()->json(['message' => 'Este producto no está disponible en este momento.'], 422);
+        }
+
+        $abierto = $producto->comercio->sucursales()->with('horarios')->get()->contains(fn ($s) => $s->estaAbierta());
+
+        if (!$abierto) {
+            return response()->json(['message' => $producto->comercio->nombre . ' está cerrado en este momento. Vuelve en su horario de atención.'], 422);
         }
 
         $opciones = array_map('intval', $datos['opciones'] ?? []);
@@ -129,6 +154,16 @@ class CarritoController extends Controller
             }
             $carrito->delete();
             $carrito = null;
+        }
+
+        if ($producto->stock !== null) {
+            $enCarrito = $carrito
+                ? (int) $carrito->items()->where('id_comercio_producto', $producto->id_comercio_producto)->sum('cantidad')
+                : 0;
+
+            if ($enCarrito + ($datos['cantidad'] ?? 1) > $producto->stock) {
+                return response()->json(['message' => $this->mensajeStock($producto, $enCarrito)], 422);
+            }
         }
 
         $carrito = DB::transaction(function () use ($request, $carrito, $producto, $datos, $opciones) {
@@ -174,7 +209,21 @@ class CarritoController extends Controller
         $request->validate(['cantidad' => ['required', 'integer', 'min:1', 'max:50']]);
 
         $carrito = $this->carritoDe($request) ?? abort(404);
-        $carrito->items()->findOrFail($id)->update(['cantidad' => $request->integer('cantidad')]);
+        $item = $carrito->items()->with('comercioProducto.producto')->findOrFail($id);
+        $producto = $item->comercioProducto;
+
+        if ($producto->stock !== null) {
+            $otros = (int) $carrito->items()
+                ->where('id_comercio_producto', $producto->id_comercio_producto)
+                ->where('id_item', '!=', $item->id_item)
+                ->sum('cantidad');
+
+            if ($otros + $request->integer('cantidad') > $producto->stock) {
+                return response()->json(['message' => $this->mensajeStock($producto, $otros)], 422);
+            }
+        }
+
+        $item->update(['cantidad' => $request->integer('cantidad')]);
         $carrito->update(['expira_en' => now()->addHours(self::HORAS_VIGENCIA)]);
 
         return $this->respuesta($carrito, 'Cantidad actualizada.');
