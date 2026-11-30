@@ -7,16 +7,14 @@ use App\Models\Carrito;
 use App\Models\CarritoItem;
 use App\Models\CarritoItemOpcion;
 use App\Models\ComercioProducto;
+use App\Models\GrupoOpcion;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-// Carrito del cliente con sesión. Responde JSON para que lo use el componente de React.
-// Un cliente tiene un solo carrito y solo puede tener productos de un comercio a la vez.
 class CarritoController extends Controller
 {
     private const HORAS_VIGENCIA = 2;
 
-    // Carrito actual del cliente; si ya venció, se borra
     private function carritoDe(Request $request): ?Carrito
     {
         $carrito = Carrito::where('id_cliente', $request->user()->id_usuario)->first();
@@ -37,7 +35,6 @@ class CarritoController extends Controller
 
         $carrito->load(['comercio', 'items.comercioProducto.producto', 'items.opciones']);
 
-        // Precio de las opciones elegidas en cada ítem
         $precios = DB::table('opciones_producto')
             ->whereIn('id_opcion', $carrito->items->flatMap->opciones->pluck('id_opcion'))
             ->get(['id_opcion', 'nombre', 'precio_adicional'])
@@ -92,7 +89,6 @@ class CarritoController extends Controller
             return response()->json(['message' => 'Este producto no está disponible en este momento.'], 422);
         }
 
-        // Las opciones deben pertenecer a este producto
         $opciones = array_map('intval', $datos['opciones'] ?? []);
         $validas = DB::table('opciones_producto')
             ->join('grupos_opciones', 'grupos_opciones.id_grupo', '=', 'opciones_producto.id_grupo')
@@ -105,9 +101,25 @@ class CarritoController extends Controller
             return response()->json(['message' => 'Alguna de las opciones elegidas no es válida para este producto.'], 422);
         }
 
+        $grupos = GrupoOpcion::with(['opciones' => fn ($q) => $q->where('esta_disponible', true)])
+            ->where('id_comercio_producto', $producto->id_comercio_producto)
+            ->get();
+
+        foreach ($grupos as $grupo) {
+            $elegidas = $grupo->opciones->whereIn('id_opcion', $opciones)->count();
+            $max = $grupo->tipo === 'unica' ? 1 : ($grupo->max_opciones ?: $grupo->opciones->count());
+
+            if ($grupo->obligatorio && $grupo->opciones->isNotEmpty() && $elegidas === 0) {
+                return response()->json(['message' => 'Elige una opción en «' . $grupo->nombre . '».'], 422);
+            }
+
+            if ($elegidas > $max) {
+                return response()->json(['message' => 'En «' . $grupo->nombre . '» puedes elegir hasta ' . $max . '.'], 422);
+            }
+        }
+
         $carrito = $this->carritoDe($request);
 
-        // Solo se puede pedir a un comercio a la vez
         if ($carrito && $carrito->id_comercio !== $producto->id_comercio) {
             if (!$request->boolean('reemplazar')) {
                 return response()->json([
@@ -126,7 +138,6 @@ class CarritoController extends Controller
                 'expira_en'   => now()->addHours(self::HORAS_VIGENCIA),
             ]);
 
-            // Si el mismo producto ya está sin opciones ni notas, solo se suma la cantidad
             $existente = empty($opciones) && empty($datos['notas'])
                 ? $carrito->items()
                     ->where('id_comercio_producto', $producto->id_comercio_producto)
@@ -174,7 +185,6 @@ class CarritoController extends Controller
         $carrito = $this->carritoDe($request) ?? abort(404);
         $carrito->items()->findOrFail($id)->delete();
 
-        // Si se quedó vacío, se elimina el carrito
         if (!$carrito->items()->exists()) {
             $carrito->delete();
             return $this->respuesta(null, 'Tu carrito quedó vacío.');
