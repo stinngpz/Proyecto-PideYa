@@ -19,8 +19,24 @@ const ORDENES = [
     { v: 'costo', t: 'Delivery más barato' },
 ];
 
-const claseSelect =
-    'h-11 w-full rounded-xl border border-gray-300 bg-white px-3 text-sm text-gray-800 outline-none focus:border-[#459361] focus:ring-2 focus:ring-[#76BB20]/30 disabled:bg-gray-100 disabled:text-gray-400 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:disabled:bg-gray-800';
+function Selector({ etiqueta, className = '', children, ...props }) {
+    return (
+        <label className={`block ${className}`}>
+            <span className="mb-1.5 block text-xs font-semibold tracking-wide text-gray-500 uppercase dark:text-gray-400">{etiqueta}</span>
+            <span className="relative block">
+                <select
+                    {...props}
+                    className="h-11 w-full cursor-pointer appearance-none rounded-xl border border-gray-200 bg-gray-50 pr-9 pl-3.5 text-sm font-medium text-gray-700 outline-none transition hover:border-[#459361]/60 focus:border-[#459361] focus:bg-white focus:ring-4 focus:ring-[#76BB20]/20 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400 dark:border-gray-700 dark:bg-gray-800 dark:text-white/90 dark:focus:bg-gray-800 dark:disabled:bg-gray-800/60"
+                >
+                    {children}
+                </select>
+                <svg className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="m6 9 6 6 6-6" />
+                </svg>
+            </span>
+        </label>
+    );
+}
 
 function Chip({ activo, onClick, children }) {
     return (
@@ -30,7 +46,7 @@ function Chip({ activo, onClick, children }) {
             aria-pressed={activo}
             className={`shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition ${
                 activo
-                    ? 'border-[#459361] bg-[#459361] text-white'
+                    ? 'border-[#459361] bg-[#459361] text-white shadow-sm'
                     : 'border-gray-300 bg-white text-gray-700 hover:border-[#459361] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300'
             }`}
         >
@@ -129,19 +145,26 @@ export default function Marketplace() {
 
     const q = useDebounced(buscar.trim(), 300);
     const cancelar = useRef(null);
+    const inputBusqueda = useRef(null);
+    const [filtrosAbiertos, setFiltrosAbiertos] = useState(false);
+
+    // Atajo Ctrl/Cmd + K para enfocar el buscador
+    useEffect(() => {
+        const alTeclear = (e) => {
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                inputBusqueda.current?.focus();
+            }
+        };
+        window.addEventListener('keydown', alTeclear);
+        return () => window.removeEventListener('keydown', alTeclear);
+    }, []);
 
     // Catálogos para los filtros
     useEffect(() => {
         http.get('/api/ciudades').then((r) => setCiudades(r.data)).catch(() => {});
         http.get('/api/tipos-comercio').then((r) => setTipos(r.data)).catch(() => {});
         http.get('/api/especialidades').then((r) => setEspecialidades(r.data)).catch(() => {});
-    }, []);
-
-    // El buscador del encabezado también filtra en vivo
-    useEffect(() => {
-        const alEscribir = (e) => setBuscar(e.detail ?? '');
-        window.addEventListener('pideya-buscar', alEscribir);
-        return () => window.removeEventListener('pideya-buscar', alEscribir);
     }, []);
 
     useEffect(() => {
@@ -189,6 +212,12 @@ export default function Marketplace() {
         return () => control.abort();
     }, [pagina, q, ciudad, zona, tipo, especialidad, tiempo, costo, orden]);
 
+    // El subfiltro "tipo de comida" solo aplica a restaurantes
+    const esRestaurante = /restaurante/i.test(tipos.find((t) => String(t.id_tipo_comercio) === String(tipo))?.nombre ?? '');
+    const cambiarTipo = (valor) => {
+        setTipo(valor);
+        setEspecialidad('');
+    };
     const hayFiltros = buscar || ciudad || zona || tipo || especialidad || tiempo || costo !== '';
     const limpiar = () => {
         setBuscar('');
@@ -201,102 +230,138 @@ export default function Marketplace() {
     };
 
     return (
-        <div className="space-y-8">
-            {/* Panel de búsqueda y filtros, flotando sobre la portada */}
+        <div className="space-y-6">
+            {/* Buscador, flotando sobre la portada */}
             <section
                 aria-label="Buscar comercios"
-                className="relative z-10 -mt-24 space-y-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-lg md:p-6 dark:border-gray-800 dark:bg-gray-900"
+                className="relative z-10 mx-auto -mt-24 w-full max-w-3xl rounded-3xl border border-gray-200 bg-white p-3 shadow-xl shadow-black/10 md:p-4 dark:border-gray-800 dark:bg-gray-900"
             >
-                <div className="grid gap-3 md:grid-cols-[2fr_1fr_1fr]">
-                    <label className="relative block">
-                        <span className="sr-only">Buscar comercio o producto</span>
-                        <svg className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24" aria-hidden="true">
-                            <circle cx="11" cy="11" r="7" />
-                            <path strokeLinecap="round" d="m20 20-3.5-3.5" />
-                        </svg>
-                        <input
-                            type="search"
-                            value={buscar}
-                            onChange={(e) => setBuscar(e.target.value)}
-                            placeholder="Buscar comercio, comida o producto..."
-                            className={`${claseSelect} pl-10`}
-                        />
-                    </label>
-
-                    <label className="block">
-                        <span className="sr-only">Ciudad</span>
-                        <select
-                            value={ciudad}
-                            onChange={(e) => {
-                                setCiudad(e.target.value);
-                                setZona('');
+                {/* Buscador principal */}
+                <label className="relative block">
+                    <span className="sr-only">Buscar comercio o producto</span>
+                    <svg className="pointer-events-none absolute top-1/2 left-4 size-6 -translate-y-1/2 text-[#459361]" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7" />
+                        <path strokeLinecap="round" d="m20 20-3.5-3.5" />
+                    </svg>
+                    <input
+                        ref={inputBusqueda}
+                        type="search"
+                        value={buscar}
+                        onChange={(e) => setBuscar(e.target.value)}
+                        placeholder="¿Qué se te antoja hoy? Busca comercios, comida o productos"
+                        className="h-14 w-full rounded-2xl border border-gray-200 bg-gray-50 pr-24 pl-13 text-base text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-[#459361] focus:bg-white focus:ring-4 focus:ring-[#76BB20]/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-500 dark:focus:bg-gray-800 [&::-webkit-search-cancel-button]:appearance-none"
+                    />
+                    {buscar ? (
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setBuscar('');
+                                inputBusqueda.current?.focus();
                             }}
-                            className={claseSelect}
+                            aria-label="Borrar búsqueda"
+                            className="absolute top-1/2 right-3 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-200 dark:text-gray-400 dark:hover:bg-gray-700"
                         >
+                            <svg className="size-4" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                                <path strokeLinecap="round" d="M6 6l12 12M18 6 6 18" />
+                            </svg>
+                        </button>
+                    ) : (
+                        <kbd className="pointer-events-none absolute top-1/2 right-4 hidden -translate-y-1/2 rounded-md border border-gray-300 bg-white px-2 py-0.5 text-xs font-medium text-gray-500 md:block dark:border-gray-600 dark:bg-gray-900 dark:text-gray-400">
+                            Ctrl K
+                        </kbd>
+                    )}
+                </label>
+            </section>
+
+            <div className="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start">
+                {/* Filtros a la izquierda */}
+                <aside aria-label="Filtros" className="lg:sticky lg:top-20">
+                    <button
+                        type="button"
+                        onClick={() => setFiltrosAbiertos((v) => !v)}
+                        aria-expanded={filtrosAbiertos}
+                        className="flex w-full items-center justify-between rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-gray-800 shadow-sm lg:hidden dark:border-gray-800 dark:bg-gray-900 dark:text-white"
+                    >
+                        <span>Filtros{hayFiltros ? ' (activos)' : ''}</span>
+                        <svg className={`size-4 transition ${filtrosAbiertos ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="m6 9 6 6 6-6" />
+                        </svg>
+                    </button>
+
+                    <div className={`${filtrosAbiertos ? 'block' : 'hidden'} mt-3 space-y-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm lg:mt-0 lg:block dark:border-gray-800 dark:bg-gray-900`}>
+                        <div className="hidden items-center justify-between lg:flex">
+                            <h2 className="text-base font-semibold text-gray-900 dark:text-white">Filtros</h2>
+                            {hayFiltros && (
+                                <button type="button" onClick={limpiar} className="text-xs font-semibold text-[#459361] hover:underline">
+                                    Limpiar
+                                </button>
+                            )}
+                        </div>
+
+                        <Selector etiqueta="Ordenar por" value={orden} onChange={(e) => setOrden(e.target.value)}>
+                            {ORDENES.map((o) => <option key={o.v} value={o.v}>{o.t}</option>)}
+                        </Selector>
+
+                        <Selector etiqueta="Ciudad" value={ciudad} onChange={(e) => { setCiudad(e.target.value); setZona(''); }}>
                             <option value="">Todas las ciudades</option>
                             {ciudades.map((c) => (
                                 <option key={c.id_ciudad} value={c.id_ciudad}>{c.nombre}</option>
                             ))}
-                        </select>
-                    </label>
+                        </Selector>
 
-                    <label className="block">
-                        <span className="sr-only">Zona</span>
-                        <select value={zona} onChange={(e) => setZona(e.target.value)} disabled={!ciudad} className={claseSelect}>
+                        <Selector etiqueta="Zona" value={zona} onChange={(e) => setZona(e.target.value)} disabled={!ciudad}>
                             <option value="">{ciudad ? 'Todas las zonas' : 'Elige una ciudad'}</option>
                             {zonas.map((z) => (
                                 <option key={z.id_zona} value={z.id_zona}>{z.nombre}</option>
                             ))}
-                        </select>
-                    </label>
-                </div>
+                        </Selector>
 
-                {especialidades.length > 0 && (
-                    <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Tipo de comida">
-                        <Chip activo={especialidad === ''} onClick={() => setEspecialidad('')}>Todas</Chip>
-                        {especialidades.map((e) => (
-                            <Chip key={e.id} activo={String(especialidad) === String(e.id)} onClick={() => setEspecialidad(String(e.id))}>
-                                {e.nombre}
-                            </Chip>
-                        ))}
-                    </div>
-                )}
-
-                <div className="grid gap-3 sm:grid-cols-3">
-                    <label className="block">
-                        <span className="sr-only">Tiempo estimado</span>
-                        <select value={tiempo} onChange={(e) => setTiempo(e.target.value)} className={claseSelect}>
+                        <Selector etiqueta="Tiempo estimado" value={tiempo} onChange={(e) => setTiempo(e.target.value)}>
                             {TIEMPOS.map((o) => <option key={o.v} value={o.v}>{o.t}</option>)}
-                        </select>
-                    </label>
-                    <label className="block">
-                        <span className="sr-only">Costo de delivery</span>
-                        <select value={costo} onChange={(e) => setCosto(e.target.value)} className={claseSelect}>
-                            {COSTOS.map((o) => <option key={o.v} value={o.v}>{o.t}</option>)}
-                        </select>
-                    </label>
-                    <label className="block">
-                        <span className="sr-only">Ordenar por</span>
-                        <select value={orden} onChange={(e) => setOrden(e.target.value)} className={claseSelect}>
-                            {ORDENES.map((o) => <option key={o.v} value={o.v}>{o.t}</option>)}
-                        </select>
-                    </label>
-                </div>
-            </section>
+                        </Selector>
 
-            {tipos.length > 1 && (
-                <section aria-label="Categorías">
-                    <h2 className="mb-3 text-lg font-semibold text-gray-800 dark:text-white">Categorías</h2>
-                    <div className="flex gap-2 overflow-x-auto pb-1">
-                        <Chip activo={tipo === ''} onClick={() => setTipo('')}>Todo</Chip>
-                        {tipos.map((t) => (
-                            <Chip key={t.id_tipo_comercio} activo={String(tipo) === String(t.id_tipo_comercio)} onClick={() => setTipo(String(t.id_tipo_comercio))}>
-                                {t.nombre}
-                            </Chip>
-                        ))}
+                        <Selector etiqueta="Costo de delivery" value={costo} onChange={(e) => setCosto(e.target.value)}>
+                            {COSTOS.map((o) => <option key={o.v} value={o.v}>{o.t}</option>)}
+                        </Selector>
+
+                        {hayFiltros && (
+                            <button type="button" onClick={limpiar} className="w-full rounded-xl border border-[#459361] px-4 py-2 text-sm font-semibold text-[#459361] transition hover:bg-[#459361] hover:text-white lg:hidden">
+                                Limpiar filtros
+                            </button>
+                        )}
                     </div>
-                </section>
-            )}
+                </aside>
+
+                {/* Contenido */}
+                <div className="min-w-0 space-y-8">
+                    {tipos.length > 1 && (
+                        <section aria-label="Categorías">
+                            <h2 className="mb-3 text-lg font-semibold text-gray-800 dark:text-white">Categorías</h2>
+                            <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+                                <Chip activo={tipo === ''} onClick={() => cambiarTipo('')}>Todo</Chip>
+                                {tipos.map((t) => (
+                                    <Chip key={t.id_tipo_comercio} activo={String(tipo) === String(t.id_tipo_comercio)} onClick={() => cambiarTipo(String(t.id_tipo_comercio))}>
+                                        {t.nombre}
+                                    </Chip>
+                                ))}
+                            </div>
+
+                            {/* Subfiltro: solo aplica a restaurantes */}
+                            {esRestaurante && especialidades.length > 0 && (
+                                <div className="mt-4 rounded-2xl bg-gray-50 p-3 dark:bg-gray-800/50">
+                                    <p className="mb-2 text-xs font-semibold tracking-wide text-gray-500 uppercase dark:text-gray-400">¿Qué tipo de comida?</p>
+                                    <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Tipo de comida">
+                                        <Chip activo={especialidad === ''} onClick={() => setEspecialidad('')}>Todas</Chip>
+                                        {especialidades.map((e) => (
+                                            <Chip key={e.id} activo={String(especialidad) === String(e.id)} onClick={() => setEspecialidad(String(e.id))}>
+                                                {e.nombre}
+                                            </Chip>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </section>
+                    )}
 
             <section aria-label="Comercios" aria-live="polite">
                 <div className="mb-3 flex items-center justify-between">
@@ -316,7 +381,7 @@ export default function Marketplace() {
                     </div>
                 )}
 
-                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                     {comercios.map((c) => <TarjetaComercio key={c.id} c={c} />)}
                     {cargando && Array.from({ length: pagina === 1 ? 8 : 4 }).map((_, i) => <Esqueleto key={i} />)}
                 </div>
@@ -345,6 +410,8 @@ export default function Marketplace() {
                     </div>
                 )}
             </section>
+                </div>
+            </div>
         </div>
     );
 }
