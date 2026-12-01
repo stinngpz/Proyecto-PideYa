@@ -171,6 +171,7 @@ export default function Vitrina({ comercioId, rol = null }) {
                 <ProductoModal
                     comercioId={comercio.id}
                     productoId={abierto}
+                    comercioAbierto={comercio.abierto}
                     rol={rol}
                     onClose={() => setAbierto(null)}
                     onAgregado={setAviso}
