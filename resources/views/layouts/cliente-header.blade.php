@@ -32,27 +32,23 @@
                 </x-ui.button>
 
 
-                <!-- Carrito -->
-                @php
-                    $accionCarrito = match (true) {
-                        auth()->check() && auth()->user()->rol === 'cliente' => "window.dispatchEvent(new CustomEvent('pideya-abrir-carrito'))",
-                        auth()->guest() => "window.location.href = '" . route('login') . "'",
-                        default => '',
-                    };
-                @endphp
-                <x-ui.button variant="outline" size="icon-lg" class="relative border-transparent bg-white/10 text-white shadow-none hover:bg-white/20 hover:text-white" aria-label="Carrito"
-                    x-on:click="{{ $accionCarrito }}">
+                <!-- Carrito: enlace a la página del carrito -->
+                <a href="{{ auth()->check() && auth()->user()->rol === 'cliente' ? route('carrito.pagina') : route('login') }}"
+                    class="relative inline-flex size-11 items-center justify-center rounded-xl border border-transparent bg-white/10 text-white transition hover:bg-white/20"
+                    aria-label="Ir al carrito" title="Carrito">
                     <svg class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l2.4 12.2a1 1 0 0 0 1 .8h9.7a1 1 0 0 0 1-.8L21 7H6" />
                         <circle cx="9" cy="20" r="1.3" />
                         <circle cx="18" cy="20" r="1.3" />
                     </svg>
-                    <span x-data="{ n: 0 }" x-cloak x-show="n > 0" x-text="n"
-                        @if (auth()->check() && auth()->user()->rol === 'cliente') data-url="{{ route('carrito.show') }}" @endif
-                        x-init="if ($el.dataset.url) fetch($el.dataset.url, { headers: { Accept: 'application/json' }, credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).then(d => { n = d?.carrito?.cantidad ?? 0 }).catch(() => {})"
-                        @pideya-carrito.window="n = $event.detail"
-                        class="absolute -top-1.5 -right-1.5 rounded-full bg-[#76BB20] px-1.5 text-xs font-bold text-white"></span>
-                </x-ui.button>
+                    @if (auth()->check() && auth()->user()->rol === 'cliente')
+                        <span x-data="{ n: 0 }" x-cloak x-show="n > 0" x-text="n"
+                            data-url="{{ route('carrito.show') }}"
+                            x-init="fetch($el.dataset.url, { headers: { Accept: 'application/json' }, credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).then(d => { n = d?.carrito?.cantidad ?? 0 }).catch(() => {})"
+                            @pideya-carrito.window="n = $event.detail"
+                            class="absolute -top-1.5 -right-1.5 rounded-full bg-[#76BB20] px-1.5 text-xs font-bold text-white"></span>
+                    @endif
+                </a>
 
             </div>
             @auth
