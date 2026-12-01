@@ -14,7 +14,8 @@
     <title>@yield('titulo', 'PideYa')</title>
 
     <!-- Scripts -->
-    @vite(['resources/css/panel.css', 'resources/js/panel.js'])
+    @viteReactRefresh
+    @vite(['resources/css/panel.css', 'resources/js/panel.js', 'resources/js/app.jsx'])
 
     <!-- Theme Store -->
     <style>
@@ -150,6 +151,10 @@
             </div>
         </div>
     </div>
+
+    @if (auth()->check() && auth()->user()->rol === 'cliente')
+        <div data-react="Carrito"></div>
+    @endif
 </body>
 
 @stack('scripts')
