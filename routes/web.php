@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\PerfilController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DireccionController;
@@ -28,7 +29,7 @@ use App\Http\Controllers\OfertaController;
 use App\Http\Controllers\CarritoController;
 use App\Http\Controllers\RepartidorPanelController;
 use App\Http\Controllers\ClientePedidoController;
-use App\Http\Controllers\ClienteController;
+use App\Http\Controllers\CheckoutController;
 
 Route::get('/', fn () => redirect('/cliente'));
 
@@ -53,8 +54,8 @@ Route::get('/cliente/comercios/{id}', [ClienteController::class, 'comercio'])->w
     Route::view('/soporte', 'cliente.soporte')->name('soporte');
 });
 
-    // Carrito (JSON)
-    Route::middleware(['auth', 'sincache', 'rol:cliente'])->prefix('carrito')->name('carrito.')->group(function () {
+    // Carrito (JSON): también para invitados; la cuenta se pide hasta el checkout
+    Route::middleware(['sincache', 'throttle:60,1'])->prefix('carrito')->name('carrito.')->group(function () {
     Route::get('/', [CarritoController::class, 'show'])->name('show');
     Route::post('/items', [CarritoController::class, 'agregar'])->name('agregar');
     Route::patch('/items/{id}', [CarritoController::class, 'cantidad'])->name('cantidad');
@@ -66,6 +67,14 @@ Route::get('/cliente/comercios/{id}', [ClienteController::class, 'comercio'])->w
     Route::get('/', [ClientePedidoController::class, 'index'])->name('index');
     Route::get('/{id}', [ClientePedidoController::class, 'show'])->name('show');
     Route::get('/{id}/seguimiento', [ClientePedidoController::class, 'seguimiento'])->name('seguimiento');
+});
+
+Route::get('/mi-carrito', [CheckoutController::class, 'carrito'])->middleware('sincache')->name('carrito.pagina');
+
+    Route::middleware(['auth', 'sincache', 'rol:cliente'])->group(function () {
+    Route::get('/checkout', [CheckoutController::class, 'checkout'])->name('checkout');
+    Route::post('/checkout/cotizar', [CheckoutController::class, 'cotizar'])->name('checkout.cotizar');
+    Route::post('/checkout', [CheckoutController::class, 'confirmar'])->name('checkout.confirmar');
 });
 
     Route::middleware(['auth', 'sincache', 'rol:cliente'])->prefix('direcciones')->name('direcciones.')->group(function () {
@@ -122,7 +131,6 @@ Route::middleware(['auth', 'sincache', 'rol:admin'])->prefix('admin')->name('adm
     Route::put('/especialidades/{especialidad}', [EspecialidadController::class, 'update'])->name('especialidades.update');
     Route::delete('/especialidades/{especialidad}', [EspecialidadController::class, 'destroy'])->name('especialidades.destroy');
 
-    // Facturación SAR: CAI y facturas
     Route::get('/facturacion', [CaiController::class, 'index'])->name('facturacion');
     Route::post('/cai', [CaiController::class, 'store'])->name('cai.store');
     Route::patch('/cai/{cai}/activo', [CaiController::class, 'alternar'])->name('cai.alternar');
@@ -189,6 +197,8 @@ Route::middleware(['auth', 'sincache', 'rol:repartidor', 'aprobado'])->group(fun
         Route::prefix('repartidor')->name('repartidor.')->group(function () {
         Route::patch('/conexion', [RepartidorPanelController::class, 'conexion'])->name('conexion');
         Route::post('/ubicacion', [RepartidorPanelController::class, 'ubicacion'])->name('ubicacion');
+        Route::post('/simulacion', [RepartidorPanelController::class, 'simular'])->name('simular');
+        Route::get('/novedades', [RepartidorPanelController::class, 'novedades'])->name('novedades');
         Route::patch('/asignaciones/{id}/aceptar', [RepartidorPanelController::class, 'aceptar'])->name('aceptar');
         Route::patch('/asignaciones/{id}/rechazar', [RepartidorPanelController::class, 'rechazar'])->name('rechazar');
         Route::patch('/asignaciones/{id}/recoger', [RepartidorPanelController::class, 'recoger'])->name('recoger');

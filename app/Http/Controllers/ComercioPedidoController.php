@@ -98,7 +98,17 @@ class ComercioPedidoController extends Controller
             ]);
         });
 
-        return response()->json(['mensaje' => 'Pedido #' . $pedido->id_pedido . ': ' . $nuevo->nombre . '.']);
+        $mensaje = 'Pedido #' . $pedido->id_pedido . ': ' . $nuevo->nombre . '.';
+
+        // Al aceptar se busca repartidor; si no hay, queda el botón "Solicitar repartidor"
+        if ($nuevo->nombre === 'Aceptado' && !$pedido->asignaciones()->whereIn('estado', ['asignada', 'aceptada'])->exists()) {
+            $asignacion = AsignacionPedido::asignar($pedido, $request->user()->id_usuario);
+            $mensaje .= $asignacion
+                ? ' Se le envió a ' . $asignacion->repartidor->usuario->nombre . '.'
+                : ' No hay repartidores libres; solicítalo más tarde.';
+        }
+
+        return response()->json(['mensaje' => $mensaje]);
     }
 
         public function solicitarRepartidor(Request $request, int $id)
@@ -107,8 +117,8 @@ class ComercioPedidoController extends Controller
             ->with('estado')
             ->findOrFail($id);
 
-        if (!in_array($pedido->estado?->nombre, ['En preparación', 'Listo para recoger'], true)) {
-            return response()->json(['message' => 'Solo puedes pedir repartidor cuando el pedido se está preparando o ya está listo.'], 422);
+        if (!in_array($pedido->estado?->nombre, ['Aceptado', 'En preparación', 'Listo para recoger'], true)) {
+            return response()->json(['message' => 'Primero acepta el pedido para pedir repartidor.'], 422);
         }
 
         if ($pedido->asignaciones()->whereIn('estado', ['asignada', 'aceptada'])->exists()) {

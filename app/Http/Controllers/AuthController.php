@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Carrito;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegistroRequest;
 use App\Models\Comercio;
@@ -66,7 +67,7 @@ class AuthController extends Controller
         Auth::login($usuario);
         $request->session()->regenerate();
 
-        return redirect()->route('panel');
+        return $this->despuesDeEntrar($request, $usuario);
     }
 
     public function ingresar(LoginRequest $request)
@@ -103,7 +104,19 @@ class AuthController extends Controller
         RateLimiter::clear($clave);
         $request->session()->regenerate();
 
-        return redirect()->route('panel');
+        return $this->despuesDeEntrar($request, Auth::user());
+    }
+
+    // El cliente conserva el carrito que armó como invitado y vuelve a donde iba (por ejemplo, al checkout)
+    private function despuesDeEntrar(Request $request, User $usuario)
+    {
+        if ($usuario->rol !== 'cliente') {
+            return redirect()->route('panel');
+        }
+
+        Carrito::pasarACuenta($request, $usuario);
+
+        return redirect()->intended(route('panel'));
     }
 
     public function panel()

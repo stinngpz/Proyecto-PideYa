@@ -17,6 +17,12 @@
         <div class="mb-4 rounded-lg bg-blue-50 p-3 text-sm text-blue-800">{{ session('info') }}</div>
     @endif
 
+    @if (str_contains(session('url.intended', ''), '/checkout'))
+        <div class="mb-4 rounded-lg bg-[#F0E7E2] p-3 text-sm text-[#022c22]">
+            Inicia sesión o crea tu cuenta para terminar tu pedido. Tu carrito se guarda.
+        </div>
+    @endif
+
     <div class="mb-5 grid grid-cols-2 rounded-lg bg-gray-100 p-1 text-sm font-semibold">
         <button type="button" @click="tab = 'login'"
                 :class="tab === 'login' ? 'bg-white shadow' : 'text-gray-500'"

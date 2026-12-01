@@ -57,12 +57,39 @@ const Seguimiento = (() => {
     function mapa(id, puntos) {
         const m = L.map(id, { scrollWheelZoom: false });
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(m);
-        m.fitBounds(L.latLngBounds(puntos.map((p) => [p.lat, p.lng])), { padding: [50, 50], maxZoom: 16 });
+        const encuadrar = () => {
+            m.invalidateSize();
+            m.fitBounds(L.latLngBounds(puntos.map((p) => [p.lat, p.lng])), { padding: [50, 50], maxZoom: 16 });
+        };
+        encuadrar();
+        // los estilos pueden cargar después: se encuadra otra vez cuando el mapa ya tiene su tamaño
+        window.addEventListener('load', encuadrar, { once: true });
         return m;
     }
 
     const textoEta = (r) => `${r.km.toFixed(1)} km · ${Math.max(1, Math.round(r.min))} min`;
 
-    return { pin, moto, distanciaKm, ruta, linea, mapa, textoEta };
+    // Punto de la ruta según el avance (0 a 1); igual que AsignacionPedido::simulacion()
+    function interpolar(puntos, avance) {
+        const i = avance * (puntos.length - 1);
+        const a = puntos[Math.floor(i)];
+        const b = puntos[Math.ceil(i)];
+        const t = i - Math.floor(i);
+        return { lat: a.lat + (b.lat - a.lat) * t, lng: a.lng + (b.lng - a.lng) * t };
+    }
+
+    // Mueve el marcador suave hasta el nuevo punto
+    function deslizar(marcador, hacia, ms) {
+        const desde = marcador.getLatLng();
+        const comienzo = performance.now();
+        function paso(ahora) {
+            const t = Math.min(1, (ahora - comienzo) / ms);
+            marcador.setLatLng([desde.lat + (hacia.lat - desde.lat) * t, desde.lng + (hacia.lng - desde.lng) * t]);
+            if (t < 1) requestAnimationFrame(paso);
+        }
+        requestAnimationFrame(paso);
+    }
+
+    return { pin, moto, distanciaKm, ruta, linea, mapa, textoEta, interpolar, deslizar };
 })();
 </script>

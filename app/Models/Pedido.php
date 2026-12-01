@@ -126,6 +126,15 @@ class Pedido extends Model
 
         $asignacion = $this->asignaciones->where('estado', 'aceptada')->first();
         $repartidor = $asignacion?->repartidor;
+        $simulacion = $asignacion?->simulacion();
+
+        if ($simulacion) {
+            $repartidor->update([
+                'latitud_actual'       => $simulacion['posicion']['lat'],
+                'longitud_actual'      => $simulacion['posicion']['lng'],
+                'ultima_actualizacion' => now(),
+            ]);
+        }
 
         return [
             'estado'     => $this->estado?->nombre,
@@ -144,6 +153,9 @@ class Pedido extends Model
                 'lat'    => (float) $repartidor->latitud_actual,
                 'lng'    => (float) $repartidor->longitud_actual,
             ] : null,
+            'simulacion' => $simulacion && !$simulacion['termino']
+                ? ['ruta' => $simulacion['ruta'], 'km' => $simulacion['km'], 'min' => $simulacion['min']]
+                : null,
         ];
     }
 }

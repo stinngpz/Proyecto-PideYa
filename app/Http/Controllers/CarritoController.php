@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 // Responde JSON para React.
-// Un cliente tiene un solo carrito y solo puede tener productos de un comercio a la vez.
+// Un cliente (o invitado sin cuenta) tiene un solo carrito y solo con productos de un comercio a la vez.
 class CarritoController extends Controller
 {
     private const HORAS_VIGENCIA = 2;
@@ -20,7 +20,10 @@ class CarritoController extends Controller
     // si ya vencio se borra
     private function carritoDe(Request $request): ?Carrito
     {
-        $carrito = Carrito::where('id_cliente', $request->user()->id_usuario)->first();
+        // comercio, repartidor y admin no compran
+        abort_if($request->user() && $request->user()->rol !== 'cliente', 403, 'Solo los clientes pueden hacer pedidos.');
+
+        $carrito = Carrito::where(Carrito::dueno($request))->first();
 
         if ($carrito && $carrito->expira_en->isPast()) {
             $carrito->delete();
@@ -170,8 +173,7 @@ class CarritoController extends Controller
         }
 
         $carrito = DB::transaction(function () use ($request, $carrito, $producto, $datos, $opciones) {
-            $carrito ??= Carrito::create([
-                'id_cliente'  => $request->user()->id_usuario,
+            $carrito ??= Carrito::create(Carrito::dueno($request) + [
                 'id_comercio' => $producto->id_comercio,
                 'expira_en'   => now()->addHours(self::HORAS_VIGENCIA),
             ]);

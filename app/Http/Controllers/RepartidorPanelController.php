@@ -63,7 +63,24 @@ class RepartidorPanelController extends Controller
             'gananciaHoy' => $hoy->sum(fn ($a) => $a->pedido->pago_repartidor + $a->pedido->propina),
             'meta'        => $meta,
             'seguimiento' => $actual?->pedido->seguimiento(),
+            'firma'       => $this->firma($repartidor),
         ]);
+    }
+
+    // Resume sus pedidos abiertos; si cambia, el tablero se recarga
+    private function firma(Repartidor $repartidor): string
+    {
+        return $repartidor->asignaciones()
+            ->whereIn('estado', ['asignada', 'aceptada'])
+            ->with('pedido:id_pedido,id_estado')
+            ->get()
+            ->map(fn ($a) => $a->id_asignacion . $a->estado . $a->pedido->id_estado)
+            ->join('|');
+    }
+
+    public function novedades(Request $request)
+    {
+        return response()->json(['firma' => $this->firma($this->repartidorDe($request))]);
     }
 
     public function conexion(Request $request)
@@ -105,6 +122,24 @@ class RepartidorPanelController extends Controller
                 'registrado_en' => now(),
             ]);
         }
+
+        return response()->json(['ok' => true]);
+    }
+
+    public function simular(Request $request)
+    {
+        $datos = $request->validate([
+            'puntos'       => ['required', 'array', 'min:2', 'max:300'],
+            'puntos.*.lat' => ['required', 'numeric', 'between:12.9,16.6'],
+            'puntos.*.lng' => ['required', 'numeric', 'between:-89.5,-83.0'],
+            'segundos'     => ['required', 'integer', 'min:10', 'max:600'],
+            'km'           => ['required', 'numeric', 'min:0'],
+            'min'          => ['required', 'numeric', 'min:0'],
+        ]);
+
+        $asignacion = $this->repartidorDe($request)->asignaciones()->where('estado', 'aceptada')->firstOrFail();
+        $puntos = array_map(fn ($p) => ['lat' => (float) $p['lat'], 'lng' => (float) $p['lng']], $datos['puntos']);
+        $asignacion->iniciarSimulacion($puntos, $datos['segundos'], $datos['km'], $datos['min']);
 
         return response()->json(['ok' => true]);
     }
@@ -152,6 +187,7 @@ class RepartidorPanelController extends Controller
 
         DB::transaction(function () use ($request, $asignacion, $pedido) {
             FlujoPedido::cambiar($pedido, 'En camino', $request->user()->id_usuario);
+            $asignacion->terminarSimulacion();
 
             SeguimientoRepartidor::create([
                 'id_asignacion' => $asignacion->id_asignacion,
@@ -177,6 +213,7 @@ class RepartidorPanelController extends Controller
 
         DB::transaction(function () use ($request, $repartidor, $asignacion, $pedido) {
             FlujoPedido::cambiar($pedido, 'Entregado', $request->user()->id_usuario);
+            $asignacion->terminarSimulacion();
             $pedido->update(['fecha_entrega' => now()]);
             $asignacion->update(['estado' => 'completada']);
             $repartidor->update(['estado' => 'disponible']);

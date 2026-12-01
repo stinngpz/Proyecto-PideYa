@@ -159,6 +159,16 @@
 @push('scripts')
 @include('admin.partials.formularios')
 
+<script>
+const firmaActual = @json($firma);
+const urlNovedades = @json(route('repartidor.novedades'));
+setInterval(async function () {
+    if (typeof simulando !== 'undefined' && simulando) return;
+    const r = await fetch(urlNovedades, { headers: { Accept: 'application/json' } }).then((x) => x.json()).catch(() => null);
+    if (r && r.firma !== firmaActual) location.reload();
+}, 10000);
+</script>
+
 @if ($actual)
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -234,7 +244,11 @@ document.getElementById('btn-gps').addEventListener('click', function () {
     this.disabled = true;
 });
 
-// Demo: la moto recorre la ruta sola y manda cada punto al servidor como si fuera el GPS
+// Demo: la ruta se manda una vez al servidor y él calcula la posición según el tiempo,
+// así el cliente la ve avanzar aunque esta ventana quede en segundo plano
+const urlSimular = @json(route('repartidor.simular'));
+const SEGUNDOS_SIMULACION = 45;
+
 document.getElementById('btn-simular').addEventListener('click', async function () {
     if (simulando) return;
     simulando = true;
@@ -245,23 +259,35 @@ document.getElementById('btn-simular').addEventListener('click', async function 
         ? posicion
         : (enCamino ? datos.comercio : { lat: destino.lat + 0.012, lng: destino.lng - 0.012 });
     const r = await Seguimiento.ruta(inicio, destino);
-    const salto = Math.max(1, Math.floor(r.puntos.length / 40));
+    const salto = Math.max(1, Math.floor(r.puntos.length / 80));
     const puntos = r.puntos.filter((_, i) => i % salto === 0).concat([destino]);
 
-    for (let i = 0; i < puntos.length; i++) {
-        moverMoto(puntos[i].lat, puntos[i].lng);
-        lineaRuta = Seguimiento.linea(mapa, puntos.slice(i), lineaRuta, r.porCalle);
-        const falta = 1 - i / (puntos.length - 1);
-        textoEta.textContent = Seguimiento.textoEta({ km: r.km * falta, min: r.min * falta });
-        await enviarUbicacion(true);
-        await new Promise((listo) => setTimeout(listo, 1000));
-    }
+    await fetch(urlSimular, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': tokenCsrf },
+        body: JSON.stringify({ puntos, segundos: SEGUNDOS_SIMULACION, km: r.km, min: r.min }),
+    }).catch(() => {});
 
-    origenRuta = posicion;
-    textoEta.textContent = enCamino ? 'Llegaste con el cliente' : 'Llegaste al comercio';
-    textoGps.textContent = '';
-    simulando = false;
-    this.disabled = false;
+    const comienzo = Date.now();
+    const boton = this;
+    const reloj = setInterval(function () {
+        const avance = Math.min(1, (Date.now() - comienzo) / (SEGUNDOS_SIMULACION * 1000));
+        const p = Seguimiento.interpolar(puntos, avance);
+        moverMoto(p.lat, p.lng);
+        lineaRuta = Seguimiento.linea(mapa, [p].concat(puntos.slice(Math.ceil(avance * (puntos.length - 1)))), lineaRuta, r.porCalle);
+        textoEta.textContent = Seguimiento.textoEta({ km: r.km * (1 - avance), min: r.min * (1 - avance) });
+
+        if (avance >= 1) {
+            clearInterval(reloj);
+            origenRuta = posicion;
+            textoEta.textContent = enCamino ? 'Llegaste con el cliente' : 'Llegaste al comercio';
+            textoGps.textContent = !enCamino && datos.estado !== 'Listo para recoger'
+                ? 'Esperando que el comercio marque el pedido como listo...'
+                : '';
+            simulando = false;
+            boton.disabled = false;
+        }
+    }, 500);
 });
 </script>
 @endif

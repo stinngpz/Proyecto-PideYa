@@ -106,7 +106,8 @@ export default function ProductoModal({ comercioId, productoId, comercioAbierto 
         }
     };
 
-    const puedePedir = rol === 'cliente';
+    // los invitados (sin rol) también arman su carrito; la cuenta se pide al pagar
+    const puedePedir = !rol || rol === 'cliente';
     const deshabilitado = !comercioAbierto || !producto?.disponible || faltantes.length > 0 || enviando;
 
     return (
@@ -242,21 +243,15 @@ export default function ProductoModal({ comercioId, productoId, comercioAbierto 
                                     <button type="button" aria-label="Más" onClick={() => setCantidad((c) => Math.min(50, c + 1))} disabled={cantidad >= 50} className="size-11 text-lg font-semibold text-gray-700 disabled:opacity-30 dark:text-gray-200">+</button>
                                 </div>
 
-                                {rol === null || rol === undefined ? (
-                                    <a href="/login" className="flex h-11 flex-1 items-center justify-center rounded-xl bg-[#459361] px-4 text-sm font-semibold text-white hover:bg-[#3a7f53]">
-                                        Inicia sesión para pedir
-                                    </a>
-                                ) : (
-                                    <button
-                                        type="button"
-                                        onClick={() => agregar()}
-                                        disabled={!puedePedir || deshabilitado}
-                                        className="flex h-11 flex-1 items-center justify-between rounded-xl bg-[#459361] px-4 text-sm font-semibold text-white hover:bg-[#3a7f53] disabled:cursor-not-allowed disabled:opacity-50"
-                                    >
-                                        <span>{enviando ? 'Agregando...' : !puedePedir ? 'Solo para clientes' : !comercioAbierto ? 'Comercio cerrado' : 'Agregar al carrito'}</span>
-                                        <span>{dinero(total)}</span>
-                                    </button>
-                                )}
+                                <button
+                                    type="button"
+                                    onClick={() => agregar()}
+                                    disabled={!puedePedir || deshabilitado}
+                                    className="flex h-11 flex-1 items-center justify-between rounded-xl bg-[#459361] px-4 text-sm font-semibold text-white hover:bg-[#3a7f53] disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                    <span>{enviando ? 'Agregando...' : !puedePedir ? 'Solo para clientes' : !comercioAbierto ? 'Comercio cerrado' : 'Agregar al carrito'}</span>
+                                    <span>{dinero(total)}</span>
+                                </button>
                             </div>
                         </div>
                     </>

@@ -109,10 +109,18 @@ async function dibujar() {
 
     if (moto) {
         if (marcaMoto) {
-            marcaMoto.setLatLng([moto.lat, moto.lng]);
+            Seguimiento.deslizar(marcaMoto, moto, 1800);
         } else {
             marcaMoto = L.marker([moto.lat, moto.lng], { icon: Seguimiento.moto, zIndexOffset: 1000 }).addTo(mapa);
         }
+    }
+
+    // Si hay una simulación, el servidor ya manda la ruta que falta
+    if (datos.simulacion) {
+        lineaRuta = Seguimiento.linea(mapa, datos.simulacion.ruta, lineaRuta, true);
+        mostrarEta({ km: datos.simulacion.km, min: datos.simulacion.min }, enCamino);
+        origenRuta = null;
+        return;
     }
 
     // OSRM solo si la moto avanzó 100 m o pasaron 30 s
@@ -125,11 +133,12 @@ async function dibujar() {
     const hacia = moto && !enCamino ? datos.comercio : datos.destino;
     const r = await Seguimiento.ruta(desde, hacia);
     lineaRuta = Seguimiento.linea(mapa, r.puntos, lineaRuta, r.porCalle);
+    if (moto) mostrarEta(r, enCamino);
+}
 
-    if (moto) {
-        textoEta.textContent = enCamino ? `Llega en ${Math.max(1, Math.round(r.min))} min · ${r.km.toFixed(1)} km` : `A ${r.km.toFixed(1)} km del comercio`;
-        textoEta.classList.remove('hidden');
-    }
+function mostrarEta(r, enCamino) {
+    textoEta.textContent = enCamino ? `Llega en ${Math.max(1, Math.round(r.min))} min · ${r.km.toFixed(1)} km` : `A ${r.km.toFixed(1)} km del comercio`;
+    textoEta.classList.remove('hidden');
 }
 
 dibujar();
@@ -144,7 +153,7 @@ if (!['Entregado', 'Cancelado'].includes(datos.estado)) {
         }
         datos = nuevos;
         dibujar();
-    }, 5000);
+    }, 2000);
 }
 </script>
 @endpush
