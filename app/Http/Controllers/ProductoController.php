@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\ArchivoHelper;
 use App\Http\Requests\ProductoRequest;
 use App\Models\Departamento;
 use App\Models\Producto;
@@ -27,9 +28,22 @@ class ProductoController extends Controller
         return view('admin.productos', compact('productos', 'departamentos'));
     }
 
+    public function store(ProductoRequest $request)
+    {
+        $datos = $request->safe()->except('foto');
+
+        if ($request->hasFile('foto')) {
+            $datos['foto'] = ArchivoHelper::guardar($request->file('foto'), 'productos', 'public');
+        }
+
+        Producto::create($datos + ['activo' => true]);
+
+        return response()->json(['mensaje' => 'Producto agregado. Ya lo pueden elegir los comercios en su menú.']);
+    }
+
     public function update(ProductoRequest $request, Producto $producto)
     {
-        $producto->update($request->validated());
+        $producto->update($request->safe()->except('foto'));
 
         return response()->json(['mensaje' => 'Producto actualizado correctamente.']);
     }

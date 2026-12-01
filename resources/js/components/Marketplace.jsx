@@ -142,6 +142,7 @@ export default function Marketplace() {
     const [ultima, setUltima] = useState(1);
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState(null);
+    const [sugerencias, setSugerencias] = useState(null);
 
     const q = useDebounced(buscar.trim(), 300);
     const cancelar = useRef(null);
@@ -197,6 +198,7 @@ export default function Marketplace() {
             .then((r) => {
                 setComercios((previos) => (pagina === 1 ? r.data.data : [...previos, ...r.data.data]));
                 setTotal(r.data.total);
+                setSugerencias(r.data.sugerencias ?? null);
                 setUltima(r.data.last_page);
                 setCargando(false);
             })
@@ -383,13 +385,28 @@ export default function Marketplace() {
                 </div>
 
                 {!cargando && !error && comercios.length === 0 && (
-                    <div className="rounded-2xl border border-dashed border-gray-300 p-10 text-center dark:border-gray-700">
-                        <p className="font-semibold text-gray-800 dark:text-white">No encontramos comercios con esos filtros</p>
-                        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Prueba con otra zona o quita algún filtro.</p>
-                        {hayFiltros && (
-                            <button type="button" onClick={limpiar} className="mt-4 rounded-lg bg-[#459361] px-4 py-2 text-sm font-semibold text-white">
-                                Limpiar filtros
-                            </button>
+                    <div className="space-y-5">
+                        <div className="rounded-2xl border border-dashed border-gray-300 p-8 text-center dark:border-gray-700">
+                            <p className="font-semibold text-gray-800 dark:text-white">
+                                {buscar.trim() ? `No encontramos "${buscar.trim()}"` : 'No encontramos comercios con esos filtros'}
+                            </p>
+                            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Revisa cómo se escribe o quita algún filtro.</p>
+                            {hayFiltros && (
+                                <button type="button" onClick={limpiar} className="mt-4 rounded-lg bg-[#459361] px-4 py-2 text-sm font-semibold text-white">
+                                    Limpiar filtros
+                                </button>
+                            )}
+                        </div>
+
+                        {sugerencias?.comercios?.length > 0 && (
+                            <div>
+                                <h3 className="mb-3 text-lg font-semibold text-gray-800 dark:text-white">
+                                    {sugerencias.motivo === 'parecidos' ? '¿Quisiste decir…?' : 'Comercios que te pueden interesar'}
+                                </h3>
+                                <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                                    {sugerencias.comercios.map((c) => <TarjetaComercio key={c.id} c={c} />)}
+                                </div>
+                            </div>
                         )}
                     </div>
                 )}

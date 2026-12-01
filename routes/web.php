@@ -122,6 +122,7 @@ Route::middleware(['auth', 'sincache', 'rol:admin'])->prefix('admin')->name('adm
     Route::put('/tipos-comercio/{tipo}', [TipoComercioController::class, 'update'])->name('tipos.update');
     Route::delete('/tipos-comercio/{tipo}', [TipoComercioController::class, 'destroy'])->name('tipos.destroy');
     Route::get('/productos', [ProductoController::class, 'index'])->name('productos.index');
+    Route::post('/productos', [ProductoController::class, 'store'])->name('productos.store');
     Route::put('/productos/{producto}', [ProductoController::class, 'update'])->name('productos.update');
     Route::patch('/productos/{producto}/activo', [ProductoController::class, 'alternar'])->name('productos.alternar');
     Route::delete('/productos/{producto}', [ProductoController::class, 'destroy'])->name('productos.destroy');

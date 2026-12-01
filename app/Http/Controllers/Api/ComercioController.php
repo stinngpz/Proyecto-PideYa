@@ -7,6 +7,7 @@ use App\Models\Comercio;
 use App\Models\ComercioProducto;
 use App\Models\HorarioSucursal;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class ComercioController extends Controller
 {
@@ -122,9 +123,69 @@ class ComercioController extends Controller
             default  => $consulta->orderByDesc('calificacion'),
         };
 
-        return $consulta->orderBy('nombre')
+        $pagina = $consulta->orderBy('nombre')
             ->paginate(self::POR_PAGINA)
             ->through(fn (Comercio $c) => $this->formato($c));
+
+        // Si la búsqueda no encontró nada, se sugieren comercios relacionados
+        if ($pagina->total() === 0 && $request->filled('buscar')) {
+            return $pagina->toArray() + ['sugerencias' => $this->sugerencias($request->input('buscar'))];
+        }
+
+        return $pagina;
+    }
+
+    // "furo" -> Furiwa: se compara lo escrito con el nombre, las categorías y los productos de cada comercio.
+    // similar_text da qué tanto se parecen dos textos (0 a 100 %). El nombre pesa más que los productos
+    // y suma si empieza igual (las primeras 3 letras), que es el error más común al escribir.
+    private function sugerencias(string $texto): array
+    {
+        $buscado = $this->normalizar($texto);
+        $comercios = $this->conRelaciones()->with('productos.producto:id_producto,nombre')->get();
+
+        $parecidos = $comercios
+            ->map(function (Comercio $c) use ($buscado) {
+                $grupos = [
+                    [1.0, [$c->nombre]],
+                    [0.9, array_merge([$c->tipo?->nombre], $c->especialidades->pluck('nombre')->all())],
+                    [0.8, $c->productos->pluck('producto.nombre')->all()],
+                ];
+
+                $mejor = 0;
+                foreach ($grupos as [$peso, $frases]) {
+                    foreach (array_filter($frases) as $frase) {
+                        foreach (array_merge([$frase], explode(' ', $frase)) as $palabra) {
+                            $palabra = $this->normalizar($palabra);
+                            if (strlen($palabra) < 3) {
+                                continue;
+                            }
+                            similar_text($buscado, $palabra, $porcentaje);
+                            $prefijo = substr($palabra, 0, 3) === substr($buscado, 0, 3) ? 15 : 0;
+                            $mejor = max($mejor, ($porcentaje + $prefijo) * $peso);
+                        }
+                    }
+                }
+
+                return ['comercio' => $c, 'parecido' => $mejor];
+            })
+            ->filter(fn ($r) => $r['parecido'] >= 60)
+            ->sortByDesc('parecido')
+            ->take(4);
+
+        if ($parecidos->isNotEmpty()) {
+            return ['motivo' => 'parecidos', 'comercios' => $parecidos->map(fn ($r) => $this->formato($r['comercio']))->values()];
+        }
+
+        // Nada parecido: los mejor calificados
+        return [
+            'motivo'    => 'populares',
+            'comercios' => $comercios->sortByDesc('calificacion')->take(4)->map(fn ($c) => $this->formato($c))->values(),
+        ];
+    }
+
+    private function normalizar(string $texto): string
+    {
+        return Str::lower(Str::ascii(trim($texto)));
     }
 
     public function show(string $id)
