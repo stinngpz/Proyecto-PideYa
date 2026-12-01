@@ -45,7 +45,7 @@ class CheckoutController extends Controller
         }
 
         try {
-            $cotizacion = Cotizacion::calcular($carrito, $direccion, (float) ($datos['propina'] ?? 0));
+            $cotizacion = Cotizacion::calcular($carrito, $direccion, (float) ($datos['propina'] ?? 0), $request->user());
         } catch (\DomainException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
         }
@@ -85,7 +85,7 @@ class CheckoutController extends Controller
         }
 
         try {
-            $cotizacion = Cotizacion::calcular($carrito, $direccion, (float) ($datos['propina'] ?? 0));
+            $cotizacion = Cotizacion::calcular($carrito, $direccion, (float) ($datos['propina'] ?? 0), $request->user());
         } catch (\DomainException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
         }
@@ -125,6 +125,7 @@ class CheckoutController extends Controller
                     'tarifa_envio'          => $cotizacion['tarifa_envio'],
                     'pago_repartidor'       => $cotizacion['pago_repartidor'],
                     'descuento'             => $cotizacion['descuento'],
+                    'descuento_tercera_edad' => $cotizacion['descuento_tercera_edad'],
                     'base_gravada'          => $cotizacion['base_gravada'],
                     'isv'                   => $cotizacion['isv'],
                     'propina'               => $cotizacion['propina'],

@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\Carrito;
 use App\Models\ConfiguracionTarifa;
 use App\Models\Direccion;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 class Cotizacion
@@ -56,9 +57,9 @@ class Cotizacion
         })->values()->all();
     }
 
-    public static function calcular(Carrito $carrito, Direccion $direccion, float $propina = 0): array
+    public static function calcular(Carrito $carrito, Direccion $direccion, float $propina = 0, ?User $cliente = null): array
     {
-        $carrito->loadMissing('comercio');
+        $carrito->loadMissing('comercio.tipo');
         $lineas = self::lineas($carrito);
 
         if (empty($lineas)) {
@@ -96,8 +97,14 @@ class Cotizacion
         $envio = $tarifa ? $tarifa->costoEnvio($km) : (float) $carrito->comercio->costo_delivery_base;
 
         $subtotal = round(array_sum(array_column($lineas, 'subtotal')), 2);
-        $base = round($subtotal / self::FACTOR_ISV, 2);
-        $isv = round($subtotal - $base, 2);
+
+        // Ley del Adulto Mayor: solo en restaurantes y cafeterías, sobre la comida (no el envío ni la propina)
+        $porcentajeEdad = $cliente && $carrito->comercio->tipo?->grupo === 'restaurante' ? $cliente->porcentajeTerceraEdad() : 0;
+        $descuentoEdad = round($subtotal * $porcentajeEdad / 100, 2);
+        $neto = $subtotal - $descuentoEdad;
+
+        $base = round($neto / self::FACTOR_ISV, 2);
+        $isv = round($neto - $base, 2);
         $propina = round(max(0, $propina), 2);
 
         return [
@@ -106,9 +113,11 @@ class Cotizacion
             'base_gravada'    => $base,
             'isv'             => $isv,
             'descuento'       => 0.0,
+            'descuento_tercera_edad'  => $descuentoEdad,
+            'porcentaje_tercera_edad' => $porcentajeEdad,
             'tarifa_envio'    => $envio,
             'propina'         => $propina,
-            'total'           => round($subtotal + $envio + $propina, 2),
+            'total'           => round($neto + $envio + $propina, 2),
             'distancia_km'    => $km,
             'pago_repartidor' => $tarifa ? $tarifa->pagoRepartidor($km) : 0.0,
             'eta_minutos'     => (int) $carrito->comercio->tiempo_promedio_min + (int) round($km * self::MIN_POR_KM),

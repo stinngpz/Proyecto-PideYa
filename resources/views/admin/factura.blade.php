@@ -77,6 +77,9 @@
         <tr><td>Subtotal productos</td><td class="num">L {{ number_format((float) $factura->importe_comida, 2) }}</td></tr>
         <tr><td>Envío</td><td class="num">L {{ number_format((float) $factura->importe_envio, 2) }}</td></tr>
         <tr><td>Descuento</td><td class="num">- L {{ number_format((float) $factura->descuento, 2) }}</td></tr>
+        @if ($factura->descuento_tercera_edad > 0)
+            <tr><td>Descuento tercera edad</td><td class="num">- L {{ number_format((float) $factura->descuento_tercera_edad, 2) }}</td></tr>
+        @endif
         <tr><td>Importe exento</td><td class="num">L {{ number_format((float) $factura->importe_exento, 2) }}</td></tr>
         <tr><td>Importe exonerado</td><td class="num">L {{ number_format((float) $factura->importe_exonerado, 2) }}</td></tr>
         <tr><td>Importe gravado 15%</td><td class="num">L {{ number_format((float) $factura->importe_gravado_15, 2) }}</td></tr>

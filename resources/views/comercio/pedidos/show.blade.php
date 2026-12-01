@@ -51,6 +51,9 @@
                 @if ($pedido->descuento > 0)
                     <div class="flex justify-between text-green-700"><dt>Descuento</dt><dd>- L {{ number_format($pedido->descuento, 2) }}</dd></div>
                 @endif
+                @if ($pedido->descuento_tercera_edad > 0)
+                    <div class="flex justify-between text-green-700"><dt>Descuento tercera edad</dt><dd>- L {{ number_format($pedido->descuento_tercera_edad, 2) }}</dd></div>
+                @endif
                 <div class="flex justify-between"><dt class="text-gray-500">Envío</dt><dd>L {{ number_format($pedido->tarifa_envio, 2) }}</dd></div>
                 <div class="flex justify-between"><dt class="text-gray-500">ISV</dt><dd>L {{ number_format($pedido->isv, 2) }}</dd></div>
                 @if ($pedido->propina > 0)

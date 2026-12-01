@@ -108,6 +108,12 @@
                 </div>
             </div>
 
+            @if ($pedido->descuento_tercera_edad > 0)
+                <p class="rounded-lg bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
+                    Al entregar, pide la identidad del cliente: tiene descuento de tercera edad.
+                </p>
+            @endif
+
             @if ($pedido->estado?->nombre === 'Listo para recoger')
                 <form data-fetch data-metodo="PATCH" action="{{ route('repartidor.recoger', $actual->id_asignacion) }}">
                     <button class="w-full rounded-lg bg-[#459361] px-4 py-3 font-semibold text-white">Ya recogí el pedido</button>

@@ -23,6 +23,7 @@ class Factura extends Model
         'importe_comida',
         'importe_envio',
         'descuento',
+        'descuento_tercera_edad',
         'importe_gravado_15',
         'importe_exento',
         'importe_exonerado',
@@ -39,6 +40,7 @@ class Factura extends Model
             'importe_comida'     => 'decimal:2',
             'importe_envio'      => 'decimal:2',
             'descuento'          => 'decimal:2',
+            'descuento_tercera_edad' => 'decimal:2',
             'importe_gravado_15' => 'decimal:2',
             'importe_exento'     => 'decimal:2',
             'importe_exonerado'  => 'decimal:2',
@@ -110,6 +112,7 @@ class Factura extends Model
                 'importe_comida'     => $pedido->subtotal,
                 'importe_envio'      => $pedido->tarifa_envio,
                 'descuento'          => $pedido->descuento ?? 0,
+                'descuento_tercera_edad' => $pedido->descuento_tercera_edad ?? 0,
                 // el envio va exento
                 'importe_exento'     => $pedido->tarifa_envio,
                 'importe_gravado_15' => $pedido->base_gravada,

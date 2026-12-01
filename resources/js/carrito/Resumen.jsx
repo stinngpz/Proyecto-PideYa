@@ -26,6 +26,10 @@ export default function Resumen({ subtotal, cotizacion, cargando, error, hayDire
         <div className={`space-y-3 transition-opacity ${cargando ? 'opacity-60' : ''}`} aria-live="polite">
             <Fila etiqueta="Subtotal" detalle="Precios con ISV incluido" valor={dinero(subtotal)} />
 
+            {cotizacion?.descuento_tercera_edad > 0 && (
+                <Fila etiqueta={`Descuento tercera edad (${cotizacion.porcentaje_tercera_edad} %)`} detalle="Ley del Adulto Mayor" valor={`- ${dinero(cotizacion.descuento_tercera_edad)}`} />
+            )}
+
             {cotizacion && (
                 <>
                     <Fila sangria tenue etiqueta="Base gravada" valor={dinero(cotizacion.base_gravada)} />

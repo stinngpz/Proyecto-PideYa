@@ -190,4 +190,46 @@ class AdminController extends Controller
             'porcentaje' => number_format((float) $comercio->porcentaje_comision, 2, '.', ''),
         ]);
     }
+
+    // Solicitudes de descuento de tercera edad: primero las pendientes
+    public function terceraEdad(Request $request)
+    {
+        $clientes = User::where('rol', 'cliente')
+            ->where('tercera_edad_estado', $request->input('estado', 'pendiente'))
+            ->orderByDesc('updated_at')
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('admin.tercera-edad', ['clientes' => $clientes]);
+    }
+
+    // La foto de la identidad está en el disco privado: solo se ve por esta ruta del admin
+    public function identidadTerceraEdad(int $id)
+    {
+        $ruta = User::where('rol', 'cliente')->findOrFail($id)->foto_dni;
+
+        if (!$ruta || !Storage::disk('local')->exists($ruta)) {
+            abort(404);
+        }
+
+        return response()->file(Storage::disk('local')->path($ruta));
+    }
+
+    public function resolverTerceraEdad(Request $request, int $id)
+    {
+        $datos = $request->validate([
+            'estado' => ['required', Rule::in(['aprobado', 'rechazado'])],
+            'motivo' => ['required_if:estado,rechazado', 'nullable', 'string', 'max:255'],
+        ], ['motivo.required_if' => 'Escribe el motivo del rechazo para que el cliente sepa qué corregir.']);
+
+        $cliente = User::where('rol', 'cliente')->where('tercera_edad_estado', 'pendiente')->findOrFail($id);
+        $cliente->update([
+            'tercera_edad_estado' => $datos['estado'],
+            'tercera_edad_motivo' => $datos['estado'] === 'rechazado' ? $datos['motivo'] : null,
+        ]);
+
+        return response()->json(['mensaje' => $datos['estado'] === 'aprobado'
+            ? $cliente->nombre . ' ya tiene el descuento de ' . $cliente->porcentajeTerceraEdad() . ' %.'
+            : 'Solicitud rechazada.']);
+    }
 }

@@ -51,6 +51,7 @@ Route::get('/cliente/comercios/{id}', [ClienteController::class, 'comercio'])->w
     Route::get('/perfil', [PerfilController::class, 'editar'])->name('perfil');
     Route::put('/perfil', [PerfilController::class, 'actualizar'])->name('perfil.actualizar');
     Route::put('/perfil/password', [PerfilController::class, 'cambiarPassword'])->name('perfil.password');
+    Route::post('/perfil/tercera-edad', [PerfilController::class, 'solicitarTerceraEdad'])->name('perfil.tercera_edad');
     Route::view('/soporte', 'cliente.soporte')->name('soporte');
 });
 
@@ -102,6 +103,10 @@ Route::middleware(['auth', 'sincache', 'rol:admin'])->prefix('admin')->name('adm
     Route::patch('/repartidores/{id}/estado', [AdminController::class, 'estadoRepartidor'])->name('repartidores.estado');
     Route::get('/repartidores/{id}/documento/{tipo}', [AdminController::class, 'documentoRepartidor'])
         ->whereIn('tipo', ['dni', 'licencia'])->name('repartidores.documento');
+
+    Route::get('/tercera-edad', [AdminController::class, 'terceraEdad'])->name('tercera_edad');
+    Route::get('/tercera-edad/{id}/identidad', [AdminController::class, 'identidadTerceraEdad'])->name('tercera_edad.identidad');
+    Route::patch('/tercera-edad/{id}', [AdminController::class, 'resolverTerceraEdad'])->name('tercera_edad.resolver');
 
     Route::get('/comisiones', [AdminController::class, 'comisiones'])->name('comisiones');
     Route::patch('/comisiones/{id}', [AdminController::class, 'actualizarComision'])->name('comisiones.actualizar');

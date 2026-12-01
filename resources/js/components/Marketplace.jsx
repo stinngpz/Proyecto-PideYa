@@ -385,7 +385,22 @@ export default function Marketplace() {
                 </div>
 
                 {!cargando && !error && comercios.length === 0 && (
-                    <div className="space-y-5">
+                    sugerencias?.comercios?.length > 0 ? (
+                        <div>
+                            <h3 className="text-lg font-semibold text-gray-800 dark:text-white">
+                                {buscar.trim() ? `No encontramos "${buscar.trim()}". ` : ''}
+                                {sugerencias.motivo === 'parecidos' ? '¿Quisiste decir…?' : 'Estos comercios te pueden interesar'}
+                            </h3>
+                            {hayFiltros && (
+                                <button type="button" onClick={limpiar} className="mt-1 text-sm font-semibold text-[#459361] hover:underline">
+                                    Limpiar búsqueda
+                                </button>
+                            )}
+                            <div className="mt-4 grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                                {sugerencias.comercios.map((c) => <TarjetaComercio key={c.id} c={c} />)}
+                            </div>
+                        </div>
+                    ) : (
                         <div className="rounded-2xl border border-dashed border-gray-300 p-8 text-center dark:border-gray-700">
                             <p className="font-semibold text-gray-800 dark:text-white">
                                 {buscar.trim() ? `No encontramos "${buscar.trim()}"` : 'No encontramos comercios con esos filtros'}
@@ -397,18 +412,7 @@ export default function Marketplace() {
                                 </button>
                             )}
                         </div>
-
-                        {sugerencias?.comercios?.length > 0 && (
-                            <div>
-                                <h3 className="mb-3 text-lg font-semibold text-gray-800 dark:text-white">
-                                    {sugerencias.motivo === 'parecidos' ? '¿Quisiste decir…?' : 'Comercios que te pueden interesar'}
-                                </h3>
-                                <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-                                    {sugerencias.comercios.map((c) => <TarjetaComercio key={c.id} c={c} />)}
-                                </div>
-                            </div>
-                        )}
-                    </div>
+                    )
                 )}
 
                 {!cargando && pagina < ultima && (

@@ -63,6 +63,7 @@ class MenuHelper
                         'subItems' => [
                             ['name' => 'Comercios', 'path' => '/admin/comercios'],
                             ['name' => 'Repartidores', 'path' => '/admin/repartidores'],
+                            ['name' => 'Tercera edad', 'path' => '/admin/tercera-edad'],
                         ],
                     ],
                     [
