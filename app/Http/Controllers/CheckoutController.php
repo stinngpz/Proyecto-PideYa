@@ -1,0 +1,217 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Carrito;
+use App\Models\DetallePedido;
+use App\Models\Direccion;
+use App\Models\EstadoPedido;
+use App\Models\HistorialEstado;
+use App\Models\Pago;
+use App\Models\Pedido;
+use App\Support\Cotizacion;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+
+class CheckoutController extends Controller
+{
+    public function carrito()
+    {
+        return view('cliente.carrito');
+    }
+
+    public function checkout()
+    {
+        return view('cliente.checkout');
+    }
+
+    public function cotizar(Request $request)
+    {
+        $datos = $request->validate([
+            'id_direccion' => ['required', 'integer'],
+            'propina'      => ['nullable', 'numeric', 'min:0', 'max:500'],
+        ]);
+
+        $carrito = $this->carritoVigente($request);
+        if (!$carrito) {
+            return response()->json(['message' => 'Tu carrito está vacío.'], 404);
+        }
+
+        $direccion = $this->direccionDe($request, (int) $datos['id_direccion']);
+        if (!$direccion) {
+            return response()->json(['message' => 'Elige una de tus direcciones guardadas.'], 404);
+        }
+
+        try {
+            $cotizacion = Cotizacion::calcular($carrito, $direccion, (float) ($datos['propina'] ?? 0));
+        } catch (\DomainException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        unset($cotizacion['lineas']);
+
+        return response()->json($cotizacion);
+    }
+
+    public function confirmar(Request $request)
+    {
+        $datos = $request->validate([
+            'id_direccion'  => ['required', 'integer'],
+            'instrucciones' => ['nullable', 'string', 'max:255'],
+            'metodo_pago'   => ['required', Rule::in(['simulado'])],
+            'propina'       => ['nullable', 'numeric', 'min:0', 'max:500'],
+        ], [
+            'instrucciones.max' => 'Las instrucciones de entrega pueden tener hasta 255 caracteres.',
+            'propina.max'       => 'La propina máxima es de L 500.00.',
+        ]);
+
+        $usuario = $request->user();
+        $carrito = $this->carritoVigente($request);
+
+        if (!$carrito || !$carrito->items()->exists()) {
+            return response()->json(['message' => 'Tu carrito está vacío o venció. Agrega productos para continuar.'], 422);
+        }
+
+        $direccion = $this->direccionDe($request, (int) $datos['id_direccion']);
+        if (!$direccion) {
+            return response()->json(['message' => 'Elige una de tus direcciones guardadas.'], 422);
+        }
+
+        $carrito->load('comercio');
+        if ($carrito->comercio->estado_aprobacion !== 'aprobado' || !$carrito->comercio->esta_activado) {
+            return response()->json(['message' => $carrito->comercio->nombre . ' no está recibiendo pedidos en este momento.'], 422);
+        }
+
+        try {
+            $cotizacion = Cotizacion::calcular($carrito, $direccion, (float) ($datos['propina'] ?? 0));
+        } catch (\DomainException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        foreach ($cotizacion['lineas'] as $linea) {
+            if (!$linea['disponible']) {
+                return response()->json(['message' => $linea['nombre'] . ' ya no está disponible. Quítalo del carrito para continuar.'], 422);
+            }
+        }
+
+        $instrucciones = Str::limit(
+            trim(($datos['instrucciones'] ?? '') !== '' ? $datos['instrucciones'] . ' | Ref: ' . $direccion->referencia : $direccion->referencia),
+            255,
+            ''
+        );
+
+        try {
+            $pedido = DB::transaction(function () use ($carrito, $usuario, $direccion, $cotizacion, $instrucciones) {
+                if (!Carrito::lockForUpdate()->find($carrito->id_carrito)) {
+                    throw new \DomainException('Este pedido ya fue confirmado.');
+                }
+
+                $pendiente = EstadoPedido::where('nombre', 'Pendiente')->firstOrFail();
+
+                $pedido = Pedido::create([
+                    'id_cliente'            => $usuario->id_usuario,
+                    'id_comercio'           => $carrito->id_comercio,
+                    'id_sucursal'           => $cotizacion['sucursal']['id'],
+                    'id_direccion'          => $direccion->id_direccion,
+                    'id_estado'             => $pendiente->id_estado,
+                    'latitud_entrega'       => $direccion->latitud_envio,
+                    'longitud_entrega'      => $direccion->longitud_envio,
+                    'direccion_entrega'     => Str::limit($direccion->detalle_calle, 255, ''),
+                    'instrucciones_entrega' => $instrucciones,
+                    'distancia_km'          => $cotizacion['distancia_km'],
+                    'subtotal'              => $cotizacion['subtotal'],
+                    'tarifa_envio'          => $cotizacion['tarifa_envio'],
+                    'pago_repartidor'       => $cotizacion['pago_repartidor'],
+                    'descuento'             => $cotizacion['descuento'],
+                    'base_gravada'          => $cotizacion['base_gravada'],
+                    'isv'                   => $cotizacion['isv'],
+                    'propina'               => $cotizacion['propina'],
+                    'total'                 => $cotizacion['total'],
+                    'eta_minutos'           => $cotizacion['eta_minutos'],
+                    'fecha_creacion'        => now(),
+                ]);
+
+                foreach ($cotizacion['lineas'] as $linea) {
+                    $detalle = DetallePedido::create([
+                        'id_pedido'            => $pedido->id_pedido,
+                        'id_comercio'          => $carrito->id_comercio,
+                        'id_comercio_producto' => $linea['id_comercio_producto'],
+                        'nombre_producto'      => $linea['nombre'],
+                        'cantidad'             => $linea['cantidad'],
+                        'precio_normal'        => $linea['precio_base'],
+                        'subtotal_linea'       => $linea['subtotal'],
+                        'notas_comercio'       => $linea['notas'],
+                    ]);
+
+                    foreach ($linea['opciones'] as $opcion) {
+                        DB::table('detalle_pedido_opciones')->insert([
+                            'id_detalle'       => $detalle->id_detalle,
+                            'id_opcion'        => $opcion['id'],
+                            'nombre_opcion'    => $opcion['nombre'],
+                            'precio_adicional' => $opcion['precio'],
+                            'created_at'       => now(),
+                            'updated_at'       => now(),
+                        ]);
+                    }
+                }
+
+                HistorialEstado::create([
+                    'id_pedido'       => $pedido->id_pedido,
+                    'estado_anterior' => null,
+                    'nuevo_estado'    => $pendiente->id_estado,
+                    'id_usuario'      => $usuario->id_usuario,
+                    'fecha_cambio'    => now(),
+                ]);
+
+                Pago::create([
+                    'id_pedido'      => $pedido->id_pedido,
+                    'metodo'         => 'simulado',
+                    'monto'          => $cotizacion['total'],
+                    'transaccion_id' => 'SIM-' . strtoupper(Str::random(10)),
+                    'estado'         => 'pagado',
+                    'fecha_pago'     => now(),
+                ]);
+
+                $carrito->delete();
+
+                return $pedido;
+            });
+        } catch (\DomainException $e) {
+            return response()->json(['message' => $e->getMessage()], 409);
+        }
+
+        $pago = $pedido->pagos()->first();
+
+        return response()->json([
+            'pedido' => [
+                'id'           => $pedido->id_pedido,
+                'comercio'     => $carrito->comercio->nombre,
+                'estado'       => 'Pendiente',
+                'total'        => (float) $pedido->total,
+                'eta_minutos'  => $pedido->eta_minutos,
+                'direccion'    => $direccion->nombre . ': ' . $direccion->detalle_calle,
+                'instrucciones' => $pedido->instrucciones_entrega,
+                'transaccion'  => $pago?->transaccion_id,
+            ],
+        ], 201);
+    }
+
+    private function carritoVigente(Request $request): ?Carrito
+    {
+        $carrito = Carrito::where('id_cliente', $request->user()->id_usuario)->first();
+
+        if ($carrito && $carrito->expira_en->isPast()) {
+            $carrito->delete();
+            return null;
+        }
+
+        return $carrito;
+    }
+
+    private function direccionDe(Request $request, int $id): ?Direccion
+    {
+        return $request->user()->direcciones()->where('id_direccion', $id)->first();
+    }
+}

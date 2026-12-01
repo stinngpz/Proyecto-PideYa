@@ -148,7 +148,6 @@ export default function Marketplace() {
     const inputBusqueda = useRef(null);
     const [filtrosAbiertos, setFiltrosAbiertos] = useState(false);
 
-    // Atajo Ctrl/Cmd + K para enfocar el buscador
     useEffect(() => {
         const alTeclear = (e) => {
             if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -160,7 +159,6 @@ export default function Marketplace() {
         return () => window.removeEventListener('keydown', alTeclear);
     }, []);
 
-    // Catálogos para los filtros
     useEffect(() => {
         http.get('/api/ciudades').then((r) => setCiudades(r.data)).catch(() => {});
         http.get('/api/tipos-comercio').then((r) => setTipos(r.data)).catch(() => {});
@@ -173,7 +171,6 @@ export default function Marketplace() {
 
     const zonas = ciudades.find((c) => String(c.id_ciudad) === String(ciudad))?.zonas ?? [];
 
-    // Cada cambio de filtro vuelve a la primera página
     useEffect(() => setPagina(1), [q, ciudad, zona, tipo, especialidad, tiempo, costo, orden]);
 
     useEffect(() => {
@@ -212,7 +209,6 @@ export default function Marketplace() {
         return () => control.abort();
     }, [pagina, q, ciudad, zona, tipo, especialidad, tiempo, costo, orden]);
 
-    // El subfiltro "tipo de comida" solo aplica a restaurantes
     const esRestaurante = /restaurante/i.test(tipos.find((t) => String(t.id_tipo_comercio) === String(tipo))?.nombre ?? '');
     const cambiarTipo = (valor) => {
         setTipo(valor);
