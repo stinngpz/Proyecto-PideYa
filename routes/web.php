@@ -33,8 +33,8 @@ use App\Http\Controllers\CheckoutController;
 
 Route::get('/', fn () => redirect('/cliente'));
 
-Route::get('/cliente', [ClienteController::class, 'inicio'])->name('cliente.inicio');
-Route::get('/cliente/comercios/{id}', [ClienteController::class, 'comercio'])->whereNumber('id')->name('cliente.comercio');
+Route::get('/cliente', [ClienteController::class, 'inicio'])->middleware('sincache')->name('cliente.inicio');
+Route::get('/cliente/comercios/{id}', [ClienteController::class, 'comercio'])->whereNumber('id')->middleware('sincache')->name('cliente.comercio');
 
     Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'formulario'])->name('login');
