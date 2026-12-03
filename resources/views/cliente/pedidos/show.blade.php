@@ -7,16 +7,16 @@
 @php
     $tarjeta = 'rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800';
     $estado = $seguimiento['estado'];
-    $pasos = ['Pendiente', 'Aceptado', 'En preparación', 'Listo para recoger', 'En camino', 'Entregado'];
+    $pasos = ['Recibido', 'En Cocina', 'Asignado a Repartidor', 'En Ruta', 'Entregado'];
     $actual = array_search($estado, $pasos, true);
     $repartidor = $seguimiento['repartidor']['nombre'] ?? 'El repartidor';
     $mensaje = match ($estado) {
-        'Pendiente'          => 'Esperando que el comercio acepte tu pedido',
-        'Aceptado', 'En preparación' => 'El comercio está preparando tu pedido',
-        'Listo para recoger' => $seguimiento['repartidor'] ? "$repartidor va por tu pedido" : 'Tu pedido está listo, buscando repartidor',
-        'En camino'          => "$repartidor va en camino a tu casa",
-        'Entregado'          => 'Tu pedido fue entregado. ¡Buen provecho!',
-        default              => 'Este pedido fue cancelado',
+        'Recibido'              => 'Esperando que el comercio acepte tu pedido',
+        'En Cocina'             => 'El comercio está preparando tu pedido y buscando repartidor',
+        'Asignado a Repartidor' => "$repartidor va por tu pedido al comercio",
+        'En Ruta'               => "$repartidor va en camino a tu casa",
+        'Entregado'             => 'Tu pedido fue entregado. ¡Buen provecho!',
+        default                 => 'Este pedido fue cancelado',
     };
 @endphp
 
@@ -114,7 +114,7 @@ let ultimaRuta = 0;
 
 async function dibujar() {
     const moto = datos.repartidor;
-    const enCamino = datos.estado === 'En camino';
+    const enCamino = datos.estado === 'En Ruta';
 
     if (moto) {
         if (marcaMoto) {

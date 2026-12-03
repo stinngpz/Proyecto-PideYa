@@ -124,7 +124,7 @@ class CheckoutController extends Controller
                     $producto->decrement('stock', $cantidad);
                 }
 
-                $pendiente = EstadoPedido::where('nombre', 'Pendiente')->firstOrFail();
+                $pendiente = EstadoPedido::where('nombre', 'Recibido')->firstOrFail();
 
                 $pedido = Pedido::create([
                     'id_cliente'            => $usuario->id_usuario,
@@ -205,7 +205,7 @@ class CheckoutController extends Controller
             'pedido' => [
                 'id'           => $pedido->id_pedido,
                 'comercio'     => $carrito->comercio->nombre,
-                'estado'       => 'Pendiente',
+                'estado'       => 'Recibido',
                 'total'        => (float) $pedido->total,
                 'eta_minutos'  => $pedido->eta_minutos,
                 'direccion'    => $direccion->nombre . ': ' . $direccion->detalle_calle,

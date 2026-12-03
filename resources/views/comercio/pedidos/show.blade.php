@@ -91,7 +91,7 @@
             @endif
 
             {{-- Repartidor --}}
-            @if (in_array($pedido->estado?->nombre, ['Aceptado', 'En preparación', 'Listo para recoger', 'En camino', 'Entregado'], true))
+            @if (in_array($pedido->estado?->nombre, ['En Cocina', 'Asignado a Repartidor', 'En Ruta', 'Entregado'], true))
                 <div class="{{ $tarjeta }} space-y-2 text-sm">
                     <h2 class="font-semibold text-gray-800 dark:text-white">Repartidor</h2>
                     @if ($asignacion)

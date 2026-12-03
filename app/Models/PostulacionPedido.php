@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Helpers\FlujoPedido;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
@@ -34,7 +35,7 @@ class PostulacionPedido extends Model
         return $this->belongsTo(Repartidor::class, 'id_repartidor', 'id_repartidor');
     }
 
-    // Cierra la ventana: si ya pasaron los 5 segundos, gana el postulado más cercano a la sucursal.
+    // Cierra la ventana: si ya pasó el tiempo, gana el postulado más cercano a la sucursal.
     // lockForUpdate sobre el pedido hace que, si dos repartidores consultan a la vez, uno espere al otro.
     public static function resolver(int $idPedido): void
     {
@@ -69,6 +70,7 @@ class PostulacionPedido extends Model
                 'fecha_respuesta'  => now(),
             ]);
             $ganador->repartidor->update(['estado' => 'ocupado']);
+            FlujoPedido::cambiar($pedido, 'Asignado a Repartidor', $ganador->repartidor->id_usuario);
             $ganador->update(['estado' => 'ganador']);
             self::where('id_pedido', $idPedido)->where('id_postulacion', '!=', $ganador->id_postulacion)->update(['estado' => 'descartado']);
         });

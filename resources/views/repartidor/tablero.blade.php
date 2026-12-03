@@ -71,7 +71,7 @@
             <div class="relative">
                 <div id="mapa-entrega" class="relative z-0 h-80 w-full rounded-xl border border-gray-200 dark:border-gray-700"></div>
                 <p class="pointer-events-none absolute top-3 left-3 z-[400] rounded-lg bg-white/90 px-3 py-1.5 text-xs font-semibold text-gray-800 shadow">
-                    {{ $pedido->estado?->nombre === 'En camino' ? 'Vas hacia el cliente (2)' : 'Vas hacia el comercio (1)' }}
+                    {{ $pedido->estado?->nombre === 'En Ruta' ? 'Vas hacia el cliente (2)' : 'Vas hacia el comercio (1)' }}
                 </p>
             </div>
 
@@ -114,17 +114,15 @@
                 </p>
             @endif
 
-            @if ($pedido->estado?->nombre === 'Listo para recoger')
+            @if ($pedido->estado?->nombre === 'Asignado a Repartidor')
                 <form data-fetch data-metodo="PATCH" action="{{ route('repartidor.recoger', $actual->id_asignacion) }}">
                     <button class="w-full rounded-lg bg-[#459361] px-4 py-3 font-semibold text-white">Ya recogí el pedido</button>
                 </form>
-            @elseif ($pedido->estado?->nombre === 'En camino')
+            @elseif ($pedido->estado?->nombre === 'En Ruta')
                 <form data-fetch data-metodo="PATCH" data-confirmar="¿Confirmas que entregaste el pedido #{{ $pedido->id_pedido }}?"
                       action="{{ route('repartidor.entregar', $actual->id_asignacion) }}">
                     <button class="w-full rounded-lg bg-[#022c22] px-4 py-3 font-semibold text-white">Entregué el pedido</button>
                 </form>
-            @else
-                <p class="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">El comercio está preparando el pedido. Puedes ir avanzando hacia el comercio.</p>
             @endif
         </div>
     @endif
@@ -272,7 +270,7 @@ document.querySelectorAll('[data-postular]').forEach(function (boton) {
 <script>
 const datos = @json($seguimiento);
 const urlUbicacion = @json(route('repartidor.ubicacion'));
-const enCamino = datos.estado === 'En camino';
+const enCamino = datos.estado === 'En Ruta';
 const destino = enCamino ? datos.destino : datos.comercio;
 
 const mapa = Seguimiento.mapa('mapa-entrega', [datos.comercio, datos.destino, datos.repartidor].filter(Boolean));
@@ -377,9 +375,7 @@ document.getElementById('btn-simular').addEventListener('click', async function 
             clearInterval(reloj);
             origenRuta = posicion;
             textoEta.textContent = enCamino ? 'Llegaste con el cliente' : 'Llegaste al comercio';
-            textoGps.textContent = !enCamino && datos.estado !== 'Listo para recoger'
-                ? 'Esperando que el comercio marque el pedido como listo...'
-                : '';
+            textoGps.textContent = enCamino ? '' : 'Recoge el pedido en el comercio y toca "Ya recogí el pedido".';
             simulando = false;
             boton.disabled = false;
         }

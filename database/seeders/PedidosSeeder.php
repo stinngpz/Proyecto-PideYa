@@ -21,7 +21,7 @@ class PedidosSeeder extends Seeder
     private const TOTAL = 35;
 
     // Recorrido normal de un pedido
-    private const RECORRIDO = ['Pendiente', 'Aceptado', 'En preparación', 'Listo para recoger', 'En camino', 'Entregado'];
+    private const RECORRIDO = ['Recibido', 'En Cocina', 'Asignado a Repartidor', 'En Ruta', 'Entregado'];
 
     public function run(): void
     {
@@ -114,7 +114,7 @@ class PedidosSeeder extends Seeder
         $pasos = $final === 'Cancelado'
             ? ['Cancelado']
             : array_slice(self::RECORRIDO, 1, array_search($final, self::RECORRIDO, true));
-        $anterior = $estados['Pendiente'];
+        $anterior = $estados['Recibido'];
         $momento = $creado->copy();
 
         foreach ($pasos as $paso) {
@@ -123,7 +123,7 @@ class PedidosSeeder extends Seeder
                 'id_pedido'       => $pedido->id_pedido,
                 'estado_anterior' => $anterior,
                 'nuevo_estado'    => $estados[$paso],
-                'id_usuario'      => in_array($paso, ['En camino', 'Entregado'], true) ? $repartidor->id_usuario : $comercio->id_usuario,
+                'id_usuario'      => in_array($paso, ['Asignado a Repartidor', 'En Ruta', 'Entregado'], true) ? $repartidor->id_usuario : $comercio->id_usuario,
                 'fecha_cambio'    => $momento,
             ]);
             $anterior = $estados[$paso];
@@ -138,17 +138,13 @@ class PedidosSeeder extends Seeder
             'fecha_pago'     => $creado,
         ]);
 
-        if (in_array($final, ['Listo para recoger', 'En camino', 'Entregado'], true)) {
+        if (in_array($final, ['Asignado a Repartidor', 'En Ruta', 'Entregado'], true)) {
             AsignacionPedido::create([
                 'id_pedido'        => $pedido->id_pedido,
                 'id_repartidor'    => $repartidor->id_repartidor,
-                'estado'           => match ($final) {
-                    'Entregado' => 'completada',
-                    'En camino' => 'aceptada',
-                    default     => 'asignada',
-                },
+                'estado'           => $final === 'Entregado' ? 'completada' : 'aceptada',
                 'fecha_asignacion' => $creado->copy()->addMinutes(20),
-                'fecha_respuesta'  => $final === 'Listo para recoger' ? null : $creado->copy()->addMinutes(22),
+                'fecha_respuesta'  => $creado->copy()->addMinutes(20),
             ]);
 
             if ($final !== 'Entregado') {

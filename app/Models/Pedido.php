@@ -127,7 +127,7 @@ class Pedido extends Model
     }
 
     // Estados en los que el pedido ya puede salir a buscar repartidor
-    public const BUSCAN_REPARTIDOR = ['Aceptado', 'En preparación', 'Listo para recoger'];
+    public const BUSCAN_REPARTIDOR = ['En Cocina'];
 
     // A quiénes les sale el pedido: los repartidores disponibles de la zona de la sucursal;
     // si en la zona no hay nadie, los de toda la ciudad (para que el pedido no se quede sin repartidor)

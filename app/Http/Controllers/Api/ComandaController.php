@@ -28,7 +28,7 @@ class ComandaController extends Controller
             ->with(['estado', 'cliente', 'sucursal', 'detalles.opciones']);
     }
 
-    // GET /api/comandas?estado=Pendiente  (sin filtro: las que el comercio todavía tiene que atender)
+    // GET /api/comandas?estado=Recibido  (sin filtro: las que el comercio todavía tiene que atender)
     public function index(Request $request)
     {
         $nombres = $request->filled('estado') ? [$request->input('estado')] : FlujoPedido::ACTIVOS;
@@ -47,11 +47,11 @@ class ComandaController extends Controller
         return new ComandaResource($this->consulta($request)->findOrFail($id));
     }
 
-    // PATCH /api/comandas/{id}  {"estado": "Aceptado"}  o  {"estado": "Cancelado", "motivo": "..."}
+    // PATCH /api/comandas/{id}  {"estado": "En Cocina"}  o  {"estado": "Cancelado", "motivo": "..."}
     public function update(Request $request, int $id)
     {
         $datos = $request->validate([
-            'estado' => ['required', Rule::in(['Aceptado', 'En preparación', 'Listo para recoger', 'Cancelado'])],
+            'estado' => ['required', Rule::in(['En Cocina', 'Cancelado'])],
             'motivo' => ['required_if:estado,Cancelado', 'nullable', 'string', 'max:255'],
         ]);
 

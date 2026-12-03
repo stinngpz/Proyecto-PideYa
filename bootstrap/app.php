@@ -19,6 +19,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'comercio.aprobado' => \App\Http\Middleware\ComercioAprobado::class,
     ]);
         $middleware->append(\App\Http\Middleware\CabecerasSeguridad::class);
+        // En Railway el https llega por un proxy; sin esto los enlaces y la sesión salen con http
+        $middleware->trustProxies(at: '*');
 
         $middleware->redirectUsersTo(fn() => route('panel'));
     })

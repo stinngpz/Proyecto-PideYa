@@ -10,7 +10,7 @@ class EstadoPedidoSeeder extends Seeder
 {
     public function run(): void
     {
-        // Pendiente tiene que quedar con id 1
+        // Recibido (el primero) tiene que quedar con id 1
         foreach (array_keys(FlujoPedido::ESTADOS) as $indice => $nombre) {
             EstadoPedido::firstOrCreate(['nombre' => $nombre], ['orden' => $indice + 1]);
         }

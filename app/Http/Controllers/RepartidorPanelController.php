@@ -225,7 +225,13 @@ class RepartidorPanelController extends Controller
     public function aceptar(Request $request, int $id)
     {
         $asignacion = $this->asignacionDe($this->repartidorDe($request), $id, 'asignada');
-        $asignacion->update(['estado' => 'aceptada', 'fecha_respuesta' => now()]);
+
+        DB::transaction(function () use ($asignacion, $request) {
+            $asignacion->update(['estado' => 'aceptada', 'fecha_respuesta' => now()]);
+            if ($asignacion->pedido->estado?->nombre === 'En Cocina') {
+                FlujoPedido::cambiar($asignacion->pedido, 'Asignado a Repartidor', $request->user()->id_usuario);
+            }
+        });
 
         return response()->json(['mensaje' => 'Aceptaste el pedido #' . $asignacion->id_pedido . '.']);
     }
@@ -246,12 +252,8 @@ class RepartidorPanelController extends Controller
             $repartidor->update(['estado' => 'disponible']);
         });
 
-        // pasa al siguiente repartidor disponible
-        $siguiente = AsignacionPedido::asignar($asignacion->pedido);
-
-        return response()->json(['mensaje' => $siguiente
-            ? 'Rechazado. El pedido pasó a otro repartidor.'
-            : 'Rechazado. No hay otro repartidor libre, el comercio tendrá que volver a solicitar.']);
+        // al no tener repartidor, el pedido vuelve a aparecerles a los repartidores de la zona
+        return response()->json(['mensaje' => 'Rechazado. El pedido vuelve a la lista de la zona.']);
     }
 
     public function recoger(Request $request, int $id)
@@ -259,12 +261,12 @@ class RepartidorPanelController extends Controller
         $asignacion = $this->asignacionDe($this->repartidorDe($request), $id, 'aceptada');
         $pedido = $asignacion->pedido;
 
-        if ($pedido->estado?->nombre !== 'Listo para recoger') {
-            return response()->json(['message' => 'El comercio todavía no marca el pedido como listo.'], 422);
+        if ($pedido->estado?->nombre !== 'Asignado a Repartidor') {
+            return response()->json(['message' => 'Este pedido ya no está por recoger.'], 422);
         }
 
         DB::transaction(function () use ($request, $asignacion, $pedido) {
-            FlujoPedido::cambiar($pedido, 'En camino', $request->user()->id_usuario);
+            FlujoPedido::cambiar($pedido, 'En Ruta', $request->user()->id_usuario);
             $asignacion->terminarSimulacion();
 
             SeguimientoRepartidor::create([
@@ -285,7 +287,7 @@ class RepartidorPanelController extends Controller
         $asignacion = $this->asignacionDe($repartidor, $id, 'aceptada');
         $pedido = $asignacion->pedido;
 
-        if ($pedido->estado?->nombre !== 'En camino') {
+        if ($pedido->estado?->nombre !== 'En Ruta') {
             return response()->json(['message' => 'Primero marca que recogiste el pedido.'], 422);
         }
 
