@@ -100,9 +100,13 @@
                             {{ match ($asignacion->estado) { 'asignada' => 'Esperando que acepte', 'aceptada' => 'Aceptó el pedido', default => 'Entregó el pedido' } }}
                         </p>
                     @else
-                        <form data-fetch action="{{ route('comercio.pedidos.repartidor', $pedido->id_pedido) }}">
-                            <button class="w-full rounded-lg bg-[#022c22] px-4 py-2.5 font-semibold text-white">Solicitar repartidor</button>
-                        </form>
+                        @php $avisados = $pedido->repartidoresElegibles()->count(); @endphp
+                        <p class="font-medium text-amber-700">Esperando que un repartidor acepte</p>
+                        <p class="text-gray-500">
+                            {{ $avisados > 0
+                                ? 'Se avisó a ' . $avisados . ' ' . ($avisados === 1 ? 'repartidor' : 'repartidores') . ' de la zona. El primero que acepte se lo lleva; si aceptan al mismo tiempo, gana el más cercano.'
+                                : 'No hay repartidores disponibles en la zona ahora. En cuanto uno se conecte, le aparecerá el pedido.' }}
+                        </p>
                     @endif
                 </div>
             @endif

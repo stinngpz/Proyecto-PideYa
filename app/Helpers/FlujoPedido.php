@@ -4,6 +4,7 @@ namespace App\Helpers;
 use App\Models\EstadoPedido;
 use App\Models\HistorialEstado;
 use App\Models\Pedido;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 // Deben coincidir con EstadoPedidoSeeder
@@ -61,5 +62,35 @@ class FlujoPedido
 
             $pedido->update(['id_estado' => $nuevo->id_estado]);
         });
+    }
+
+    // Paso que da el comercio (desde su panel o desde la API): valida que el paso le toque,
+    // devuelve el stock si se cancela y busca repartidor al aceptar
+    public static function avanzarPorComercio(Pedido $pedido, string $destino, User $usuario, ?string $motivo = null): string
+    {
+        if (!in_array($destino, self::siguientes($pedido->estado?->nombre), true)) {
+            throw new \DomainException('Este pedido ya no se puede pasar a "' . $destino . '".');
+        }
+
+        DB::transaction(function () use ($pedido, $destino, $usuario, $motivo) {
+            self::cambiar($pedido, $destino, $usuario->id_usuario);
+
+            if ($destino === 'Cancelado') {
+                $pedido->update(['motivo_cancelacion' => $motivo]);
+                $pedido->devolverStock();
+            }
+        });
+
+        $mensaje = 'Pedido #' . $pedido->id_pedido . ': ' . $destino . '.';
+
+        // Al aceptar, el pedido les aparece a todos los repartidores disponibles de la zona
+        if ($destino === 'Aceptado') {
+            $avisados = $pedido->repartidoresElegibles()->count();
+            $mensaje .= $avisados > 0
+                ? ' Se avisó a ' . $avisados . ' ' . ($avisados === 1 ? 'repartidor' : 'repartidores') . ' de la zona.'
+                : ' No hay repartidores libres ahora; puedes asignarlo más tarde.';
+        }
+
+        return $mensaje;
     }
 }

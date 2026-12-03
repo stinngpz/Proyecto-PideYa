@@ -121,6 +121,39 @@ class Pedido extends Model
         return $this->hasMany(AsignacionPedido::class, 'id_pedido', 'id_pedido');
     }
 
+    public function postulaciones()
+    {
+        return $this->hasMany(PostulacionPedido::class, 'id_pedido', 'id_pedido');
+    }
+
+    // Estados en los que el pedido ya puede salir a buscar repartidor
+    public const BUSCAN_REPARTIDOR = ['Aceptado', 'En preparación', 'Listo para recoger'];
+
+    // A quiénes les sale el pedido: los repartidores disponibles de la zona de la sucursal;
+    // si en la zona no hay nadie, los de toda la ciudad (para que el pedido no se quede sin repartidor)
+    public function repartidoresElegibles()
+    {
+        $this->loadMissing('sucursal.zona');
+
+        $disponibles = fn () => Repartidor::where('estado', 'disponible')->where('estado_aprobacion', 'aprobado');
+
+        $deLaZona = $disponibles()->where('id_zona', $this->sucursal->id_zona)->get();
+
+        return $deLaZona->isNotEmpty()
+            ? $deLaZona
+            : $disponibles()->whereHas('zona', fn ($q) => $q->where('id_ciudad', $this->sucursal->zona?->id_ciudad))->get();
+    }
+
+    // Si el pedido se cancela, las unidades vuelven al inventario de la tienda
+    public function devolverStock(): void
+    {
+        foreach ($this->detalles()->get()->groupBy('id_comercio_producto') as $idProducto => $lineas) {
+            ComercioProducto::where('id_comercio_producto', $idProducto)
+                ->whereNotNull('stock')
+                ->increment('stock', $lineas->sum('cantidad'));
+        }
+    }
+
     // Datos para los mapas de seguimiento (cliente y repartidor)
     public function seguimiento(): array
     {

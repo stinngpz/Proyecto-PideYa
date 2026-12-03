@@ -68,6 +68,7 @@ Route::get('/cliente/comercios/{id}', [ClienteController::class, 'comercio'])->w
     Route::get('/', [ClientePedidoController::class, 'index'])->name('index');
     Route::get('/{id}', [ClientePedidoController::class, 'show'])->name('show');
     Route::get('/{id}/seguimiento', [ClientePedidoController::class, 'seguimiento'])->name('seguimiento');
+    Route::get('/{id}/factura', [ClientePedidoController::class, 'factura'])->name('factura');
 });
 
 Route::get('/mi-carrito', [CheckoutController::class, 'carrito'])->middleware('sincache')->name('carrito.pagina');
@@ -170,6 +171,7 @@ Route::middleware(['auth', 'sincache', 'rol:comercio'])->group(function () {
     // Solo comercios aprobados
     Route::middleware('comercio.aprobado')->prefix('comercio')->name('comercio.')->group(function () {
         Route::get('/pedidos', [ComercioPedidoController::class, 'index'])->name('pedidos.index');
+        Route::get('/pedidos/novedades', [ComercioPedidoController::class, 'novedades'])->name('pedidos.novedades');
         Route::get('/pedidos/{id}', [ComercioPedidoController::class, 'show'])->name('pedidos.show');
         Route::patch('/pedidos/{id}/estado', [ComercioPedidoController::class, 'cambiarEstado'])->name('pedidos.estado');
         Route::post('/pedidos/{id}/repartidor', [ComercioPedidoController::class, 'solicitarRepartidor'])->name('pedidos.repartidor');
@@ -205,6 +207,8 @@ Route::middleware(['auth', 'sincache', 'rol:repartidor', 'aprobado'])->group(fun
         Route::post('/ubicacion', [RepartidorPanelController::class, 'ubicacion'])->name('ubicacion');
         Route::post('/simulacion', [RepartidorPanelController::class, 'simular'])->name('simular');
         Route::get('/novedades', [RepartidorPanelController::class, 'novedades'])->name('novedades');
+        Route::post('/pedidos/{id}/postular', [RepartidorPanelController::class, 'postular'])->name('postular');
+        Route::get('/pedidos/{id}/resultado', [RepartidorPanelController::class, 'resultado'])->name('resultado');
         Route::patch('/asignaciones/{id}/aceptar', [RepartidorPanelController::class, 'aceptar'])->name('aceptar');
         Route::patch('/asignaciones/{id}/rechazar', [RepartidorPanelController::class, 'rechazar'])->name('rechazar');
         Route::patch('/asignaciones/{id}/recoger', [RepartidorPanelController::class, 'recoger'])->name('recoger');

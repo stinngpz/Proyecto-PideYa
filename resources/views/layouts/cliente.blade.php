@@ -138,6 +138,9 @@
 </head>
 
 <body>
+    @if (request()->routeIs('cliente.inicio'))
+        @include('partials.splash')
+    @endif
     <div class="flex min-h-screen flex-col bg-[#022c22] dark:bg-gray-950" x-data>
         @include('layouts.cliente-header')
 

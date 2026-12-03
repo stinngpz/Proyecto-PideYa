@@ -5,9 +5,13 @@ namespace App\Http\Controllers;
 use App\Helpers\FlujoPedido;
 use App\Models\AsignacionPedido;
 use App\Models\Comision;
+use App\Models\EstadoPedido;
 use App\Models\Factura;
+use App\Models\Pedido;
+use App\Models\PostulacionPedido;
 use App\Models\Repartidor;
 use App\Models\SeguimientoRepartidor;
+use App\Support\Cotizacion;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -27,6 +31,74 @@ class RepartidorPanelController extends Controller
             ->where('estado', $estado)
             ->with(['pedido.estado', 'pedido.sucursal'])
             ->findOrFail($id);
+    }
+
+    // Pedidos que buscan repartidor y le aparecen a este (los de su zona, o de su ciudad si en la zona no hay nadie)
+    private function disponiblesPara(Repartidor $repartidor)
+    {
+        if ($repartidor->estado !== 'disponible') {
+            return collect();
+        }
+
+        $repartidor->loadMissing('zona');
+
+        return Pedido::whereIn('id_estado', EstadoPedido::whereIn('nombre', Pedido::BUSCAN_REPARTIDOR)->pluck('id_estado'))
+            ->whereDoesntHave('asignaciones', fn ($q) => $q->whereIn('estado', ['asignada', 'aceptada', 'completada']))
+            ->whereDoesntHave('postulaciones', fn ($q) => $q->where('id_repartidor', $repartidor->id_repartidor)->where('estado', 'descartado'))
+            ->whereHas('sucursal.zona', fn ($q) => $q->where('id_ciudad', $repartidor->zona?->id_ciudad))
+            ->with(['comercio', 'sucursal.zona'])
+            ->orderBy('fecha_creacion')
+            ->get()
+            ->filter(fn (Pedido $p) => $p->repartidoresElegibles()->contains('id_repartidor', $repartidor->id_repartidor))
+            ->values();
+    }
+
+    private function distanciaA(Repartidor $repartidor, Pedido $pedido): float
+    {
+        if ($repartidor->latitud_actual === null) {
+            return 999;
+        }
+
+        return round(Cotizacion::distanciaKm(
+            (float) $repartidor->latitud_actual, (float) $repartidor->longitud_actual,
+            (float) $pedido->sucursal->latitud, (float) $pedido->sucursal->longitud
+        ), 2);
+    }
+
+    // "Aceptar" un pedido de la zona: queda postulado y al cerrar la ventana gana el más cercano
+    public function postular(Request $request, int $id)
+    {
+        $repartidor = $this->repartidorDe($request);
+        $pedido = $this->disponiblesPara($repartidor)->firstWhere('id_pedido', $id);
+
+        if (!$pedido) {
+            return response()->json(['message' => 'Este pedido ya no está disponible.'], 422);
+        }
+
+        PostulacionPedido::firstOrCreate(
+            ['id_pedido' => $id, 'id_repartidor' => $repartidor->id_repartidor],
+            ['distancia_km' => $this->distanciaA($repartidor, $pedido), 'postulado_en' => now()]
+        );
+
+        return $this->resultado($request, $id);
+    }
+
+    public function resultado(Request $request, int $id)
+    {
+        PostulacionPedido::resolver($id);
+
+        $postulacion = PostulacionPedido::where('id_pedido', $id)
+            ->where('id_repartidor', $this->repartidorDe($request)->id_repartidor)
+            ->firstOrFail();
+
+        if ($postulacion->estado === 'postulado') {
+            $primero = PostulacionPedido::where('id_pedido', $id)->min('postulado_en');
+            $faltan = max(0, PostulacionPedido::VENTANA_SEGUNDOS - now()->diffInSeconds($primero, true));
+
+            return response()->json(['estado' => 'esperando', 'segundos' => (int) ceil($faltan)]);
+        }
+
+        return response()->json(['estado' => $postulacion->estado === 'ganador' ? 'ganaste' : 'perdiste']);
     }
 
     public function tablero(Request $request)
@@ -64,13 +136,14 @@ class RepartidorPanelController extends Controller
             'meta'        => $meta,
             'seguimiento' => $actual?->pedido->seguimiento(),
             'firma'       => $this->firma($repartidor),
+            'disponibles' => $this->disponiblesPara($repartidor)->each(fn ($p) => $p->distancia_repartidor = $this->distanciaA($repartidor, $p)),
         ]);
     }
 
     // Resume sus pedidos abiertos; si cambia, el tablero se recarga
     private function firma(Repartidor $repartidor): string
     {
-        return $repartidor->asignaciones()
+        return $this->disponiblesPara($repartidor)->pluck('id_pedido')->join(',') . '#' . $repartidor->asignaciones()
             ->whereIn('estado', ['asignada', 'aceptada'])
             ->with('pedido:id_pedido,id_estado')
             ->get()
@@ -80,7 +153,12 @@ class RepartidorPanelController extends Controller
 
     public function novedades(Request $request)
     {
-        return response()->json(['firma' => $this->firma($this->repartidorDe($request))]);
+        $repartidor = $this->repartidorDe($request);
+
+        return response()->json([
+            'firma'       => $this->firma($repartidor),
+            'disponibles' => $this->disponiblesPara($repartidor)->pluck('id_pedido'),
+        ]);
     }
 
     public function conexion(Request $request)

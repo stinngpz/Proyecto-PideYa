@@ -129,6 +129,34 @@
         </div>
     @endif
 
+    {{-- Pedidos de la zona que buscan repartidor: le salen a todos y lo toma el más cercano que acepte --}}
+    @if ($repartidor->estado === 'disponible')
+        <div class="{{ $tarjeta }} border-[#76BB20]">
+            <h2 class="font-semibold text-gray-800 dark:text-white">Pedidos disponibles en tu zona</h2>
+            <p class="text-xs text-gray-500">El primero que acepte se lo lleva. Si varios aceptan al mismo tiempo, gana el más cercano al comercio.</p>
+
+            @forelse ($disponibles as $pedido)
+                <div class="mt-3 rounded-xl border border-gray-200 p-4 text-sm dark:border-gray-700" data-disponible="{{ $pedido->id_pedido }}">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                            <p class="font-semibold text-gray-800 dark:text-white">Pedido #{{ $pedido->id_pedido }} · {{ $pedido->comercio?->nombre }}</p>
+                            <p class="text-gray-500">Recoger en: {{ $pedido->sucursal?->direccion }}</p>
+                            <p class="text-gray-500">
+                                {{ $pedido->distancia_repartidor < 999 ? 'Estás a ' . number_format($pedido->distancia_repartidor, 1) . ' km del comercio · ' : '' }}
+                                Entrega de {{ number_format($pedido->distancia_km, 1) }} km · Ganas L {{ number_format($pedido->pago_repartidor + $pedido->propina, 2) }}
+                            </p>
+                        </div>
+                        <button type="button" data-postular="{{ $pedido->id_pedido }}"
+                                class="rounded-lg bg-[#459361] px-5 py-2 font-semibold text-white disabled:opacity-60">Aceptar</button>
+                    </div>
+                    <p data-resultado class="mt-2 hidden rounded-lg px-3 py-2 font-semibold"></p>
+                </div>
+            @empty
+                <p class="mt-2 text-sm text-gray-500">No hay pedidos buscando repartidor en tu zona ahora.</p>
+            @endforelse
+        </div>
+    @endif
+
     {{-- Pedidos que le llegaron --}}
     <div class="{{ $tarjeta }}">
         <h2 class="font-semibold text-gray-800 dark:text-white">Pedidos por aceptar</h2>
@@ -168,11 +196,73 @@
 <script>
 const firmaActual = @json($firma);
 const urlNovedades = @json(route('repartidor.novedades'));
-setInterval(async function () {
-    if (typeof simulando !== 'undefined' && simulando) return;
+const disponiblesAlCargar = @json($disponibles->pluck('id_pedido'));
+let postulando = false;
+
+// Sonido de pedido nuevo (el navegador lo permite después del primer clic en la página)
+let audio = null;
+document.addEventListener('click', () => { audio ??= new (window.AudioContext || window.webkitAudioContext)(); }, { once: true });
+function sonar() {
+    if (!audio) return;
+    [0, 0.3].forEach((retraso) => {
+        const tono = audio.createOscillator();
+        const volumen = audio.createGain();
+        tono.frequency.value = 660;
+        volumen.gain.value = 0.25;
+        tono.connect(volumen).connect(audio.destination);
+        tono.start(audio.currentTime + retraso);
+        tono.stop(audio.currentTime + retraso + 0.18);
+    });
+}
+
+async function revisarNovedades() {
+    if ((typeof simulando !== 'undefined' && simulando) || postulando) return;
     const r = await fetch(urlNovedades, { headers: { Accept: 'application/json' } }).then((x) => x.json()).catch(() => null);
-    if (r && r.firma !== firmaActual) location.reload();
-}, 10000);
+    if (!r || r.firma === firmaActual) return;
+    const hayNuevo = r.disponibles.some((id) => !disponiblesAlCargar.includes(id));
+    if (hayNuevo) sonar();
+    setTimeout(() => location.reload(), hayNuevo ? 1200 : 0);
+}
+
+setInterval(revisarNovedades, 5000);
+// si la ventana estaba minimizada o atrás, el navegador frena el intervalo: al volver se revisa de una vez
+document.addEventListener('visibilitychange', () => { if (!document.hidden) revisarNovedades(); });
+
+// Aceptar: se postula y se pregunta cada segundo quién ganó al cerrar la ventana
+document.querySelectorAll('[data-postular]').forEach(function (boton) {
+    boton.addEventListener('click', async function () {
+        const id = boton.dataset.postular;
+        const tarjeta = boton.closest('[data-disponible]');
+        const aviso = tarjeta.querySelector('[data-resultado]');
+        const pedir = (url, metodo) => fetch(url, {
+            method: metodo,
+            headers: { Accept: 'application/json', 'X-CSRF-TOKEN': tokenCsrf },
+        }).then((x) => x.json());
+        const mostrar = (texto, clases) => {
+            aviso.textContent = texto;
+            aviso.className = 'mt-2 rounded-lg px-3 py-2 font-semibold ' + clases;
+        };
+
+        postulando = true;
+        boton.disabled = true;
+        boton.textContent = 'Aceptado';
+
+        let r = await pedir(`/repartidor/pedidos/${id}/postular`, 'POST').catch(() => ({ message: 'Sin conexión.' }));
+        while (r.estado === 'esperando') {
+            mostrar(`Confirmando (${r.segundos} s)...`, 'bg-amber-50 text-amber-800');
+            await new Promise((listo) => setTimeout(listo, 1000));
+            r = await pedir(`/repartidor/pedidos/${id}/resultado`, 'GET').catch(() => ({ estado: 'esperando', segundos: 0 }));
+        }
+
+        if (r.estado === 'ganaste') {
+            mostrar('¡El pedido es tuyo! Abriendo la entrega...', 'bg-green-100 text-green-800');
+            setTimeout(() => location.reload(), 1500);
+        } else {
+            mostrar(r.message || 'Lo tomó un repartidor más cercano al comercio.', 'bg-gray-100 text-gray-600');
+            postulando = false;
+        }
+    });
+});
 </script>
 
 @if ($actual)
