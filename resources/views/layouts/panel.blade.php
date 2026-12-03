@@ -157,6 +157,10 @@
 
 </body>
 
+@if (auth()->user()?->rol === 'comercio' && auth()->user()->comercio?->estado_aprobacion === 'aprobado')
+    @include('comercio.partials.alertas')
+@endif
+
 @stack('scripts')
 
 </html>

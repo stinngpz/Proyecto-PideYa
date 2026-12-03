@@ -81,4 +81,36 @@ document.querySelectorAll('form[data-fetch]').forEach(function (formulario) {
         }, 1200);
     });
 });
+
+// En los formularios de edición el botón dice "Guardado" y queda apagado hasta que se cambie algún campo
+document.querySelectorAll('form[data-fetch][data-metodo="PUT"]').forEach(function (formulario) {
+    const boton = formulario.querySelector('button:not([type="button"])');
+    // elements también incluye los campos de la fila que usan form="id-del-formulario"
+    const campos = Array.from(formulario.elements).filter(function (campo) {
+        return campo.name && campo.type !== 'hidden' && campo !== boton;
+    });
+    if (!boton || campos.length === 0) {
+        return;
+    }
+
+    const valor = function (campo) {
+        return campo.type === 'checkbox' || campo.type === 'radio' ? String(campo.checked) : campo.value;
+    };
+    const iniciales = campos.map(valor);
+    const texto = boton.textContent.trim();
+
+    function revisar() {
+        const cambio = campos.some(function (campo, i) { return valor(campo) !== iniciales[i]; });
+        boton.disabled = !cambio;
+        boton.textContent = cambio ? texto : 'Guardado';
+        boton.classList.toggle('opacity-40', !cambio);
+        boton.classList.toggle('cursor-default', !cambio);
+    }
+
+    campos.forEach(function (campo) {
+        campo.addEventListener('input', revisar);
+        campo.addEventListener('change', revisar);
+    });
+    revisar();
+});
 </script>

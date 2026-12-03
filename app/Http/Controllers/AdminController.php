@@ -3,20 +3,60 @@
 namespace App\Http\Controllers;
 
 use App\Models\Comercio;
+use App\Models\Pedido;
+use App\Models\EstadoPedido;
 use App\Models\Comision;
 use App\Models\Repartidor;
 use App\Models\TipoComercio;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class AdminController extends Controller
 {
-    public function tablero()
+    public function tablero(Request $request)
     {
+        $dias = in_array($request->input('dias'), ['7', '30', '90'], true) ? (int) $request->input('dias') : 30;
+        $desde = now()->subDays($dias - 1)->startOfDay();
+
+        $estados = EstadoPedido::pluck('id_estado', 'nombre');
+        $entregado = $estados['Entregado'] ?? 0;
+        $cancelado = $estados['Cancelado'] ?? 0;
+        $periodo = Pedido::where('fecha_creacion', '>=', $desde);
+
+        // Top 5 comercios con más ventas (pedidos entregados del periodo)
+        $porComercio = (clone $periodo)
+            ->where('id_estado', $entregado)
+            ->join('comercios', 'comercios.id_comercio', '=', 'pedidos.id_comercio')
+            ->selectRaw('comercios.nombre, count(*) as pedidos, sum(pedidos.total) as ventas')
+            ->groupBy('comercios.id_comercio', 'comercios.nombre')
+            ->orderByDesc('ventas')
+            ->get();
+
+        // Ingresos por día: lo cobrado a clientes y la comisión de PideYa
+        $porDia = (clone $periodo)
+            ->where('id_estado', $entregado)
+            ->selectRaw('date(pedidos.fecha_creacion) as dia, sum(pedidos.total) as ventas')
+            ->groupBy('dia')
+            ->pluck('ventas', 'dia');
+        $comisionPorDia = (clone $periodo)
+            ->where('id_estado', $entregado)
+            ->join('comisiones', 'comisiones.id_pedido', '=', 'pedidos.id_pedido')
+            ->selectRaw('date(pedidos.fecha_creacion) as dia, sum(comisiones.monto_comision) as comision')
+            ->groupBy('dia')
+            ->pluck('comision', 'dia');
+
+        $etiquetas = collect(range($dias - 1, 0))->map(fn ($i) => now()->subDays($i)->toDateString());
+
+        $completados = (clone $periodo)->where('id_estado', $entregado)->count();
+        $cancelados = (clone $periodo)->where('id_estado', $cancelado)->count();
+        $enCurso = (clone $periodo)->whereNotIn('id_estado', [$entregado, $cancelado])->count();
+
         return view('admin.tablero', [
+            'dias'                   => $dias,
             'comerciosAprobados'     => Comercio::where('estado_aprobacion', 'aprobado')->count(),
             'comerciosPendientes'    => Comercio::where('estado_aprobacion', 'pendiente')->count(),
             'repartidoresAprobados'  => Repartidor::where('estado_aprobacion', 'aprobado')->count(),
@@ -24,7 +64,24 @@ class AdminController extends Controller
                 ->whereIn('estado', ['disponible', 'ocupado'])->count(),
             'usuariosTotal'          => User::count(),
             'usuariosInactivos'      => User::where('activo', false)->count(),
-            'comisionesTotal'        => (float) Comision::sum('monto_comision'),
+            'ventasPeriodo'          => (float) $porComercio->sum('ventas'),
+            'comisionPeriodo'        => (float) $comisionPorDia->sum(),
+            'completados'            => $completados,
+            'cancelados'             => $cancelados,
+            'enCurso'                => $enCurso,
+            'top5'                   => $porComercio->take(5),
+            'grafica'                => [
+                'comercios' => [
+                    'nombres' => $porComercio->take(10)->pluck('nombre'),
+                    'ventas'  => $porComercio->take(10)->pluck('ventas')->map(fn ($v) => round((float) $v, 2)),
+                ],
+                'estados' => [$completados, $cancelados, $enCurso],
+                'dias'    => [
+                    'etiquetas' => $etiquetas->map(fn ($d) => Carbon::parse($d)->format('d/m')),
+                    'ventas'    => $etiquetas->map(fn ($d) => round((float) ($porDia[$d] ?? 0), 2)),
+                    'comision'  => $etiquetas->map(fn ($d) => round((float) ($comisionPorDia[$d] ?? 0), 2)),
+                ],
+            ],
         ]);
     }
 
