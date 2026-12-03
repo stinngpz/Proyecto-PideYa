@@ -23,5 +23,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn() => route('panel'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // En la API los errores siempre salen en JSON (también desde Postman sin el header Accept)
+        $exceptions->shouldRenderJsonWhen(fn ($request) => $request->is('api/*') || $request->expectsJson());
     })->create();

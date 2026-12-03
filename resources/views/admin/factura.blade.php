@@ -95,6 +95,6 @@
         <p>La factura es beneficio de todos. Exíjala.</p>
     </div>
 
-    <button onclick="window.print()">Imprimir</button>
+    <button onclick="window.print()">Imprimir o guardar como PDF</button>
 </body>
 </html>

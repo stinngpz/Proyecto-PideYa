@@ -6,10 +6,8 @@ use App\Helpers\FlujoPedido;
 use App\Http\Requests\EstadoPedidoComercioRequest;
 use App\Models\Comercio;
 use App\Models\EstadoPedido;
-use App\Models\HistorialEstado;
 use App\Models\Pedido;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use App\Models\AsignacionPedido;
 
 class ComercioPedidoController extends Controller
@@ -58,6 +56,18 @@ class ComercioPedidoController extends Controller
         ]);
     }
 
+    // Lo consulta el panel cada pocos segundos para avisar de pedidos nuevos
+    public function novedades(Request $request)
+    {
+        $pendientes = Pedido::where('id_comercio', $this->comercioDe($request)->id_comercio)
+            ->where('id_estado', EstadoPedido::where('nombre', 'Pendiente')->value('id_estado'));
+
+        return response()->json([
+            'pendientes' => (clone $pendientes)->count(),
+            'ultimo'     => (int) (clone $pendientes)->max('id_pedido'),
+        ]);
+    }
+
     public function show(Request $request, int $id)
     {
         $pedido = Pedido::where('id_comercio', $this->comercioDe($request)->id_comercio)->with(['estado', 'cliente', 'sucursal','detalles.opciones', 'historialEstados.estadoNuevo', 'historialEstados.usuario', 'asignaciones.repartidor.usuario'])->findOrFail($id);
@@ -75,37 +85,10 @@ class ComercioPedidoController extends Controller
             ->with('estado')
             ->findOrFail($id);
 
-        $destino = $request->validated('estado');
-
-        if (!in_array($destino, FlujoPedido::siguientes($pedido->estado?->nombre), true)) {
-            return response()->json(['message' => 'Este pedido ya no se puede pasar a "' . $destino . '".'], 422);
-        }
-
-        $nuevo = EstadoPedido::where('nombre', $destino)->firstOrFail();
-
-        DB::transaction(function () use ($pedido, $nuevo, $request) {
-            HistorialEstado::create([
-                'id_pedido'       => $pedido->id_pedido,
-                'estado_anterior' => $pedido->id_estado,
-                'nuevo_estado'    => $nuevo->id_estado,
-                'id_usuario'      => $request->user()->id_usuario,
-                'fecha_cambio'    => now(),
-            ]);
-
-            $pedido->update([
-                'id_estado'          => $nuevo->id_estado,
-                'motivo_cancelacion' => $nuevo->nombre === 'Cancelado' ? $request->validated('motivo') : $pedido->motivo_cancelacion,
-            ]);
-        });
-
-        $mensaje = 'Pedido #' . $pedido->id_pedido . ': ' . $nuevo->nombre . '.';
-
-        // Al aceptar se busca repartidor; si no hay, queda el botón "Solicitar repartidor"
-        if ($nuevo->nombre === 'Aceptado' && !$pedido->asignaciones()->whereIn('estado', ['asignada', 'aceptada'])->exists()) {
-            $asignacion = AsignacionPedido::asignar($pedido, $request->user()->id_usuario);
-            $mensaje .= $asignacion
-                ? ' Se le envió a ' . $asignacion->repartidor->usuario->nombre . '.'
-                : ' No hay repartidores libres; solicítalo más tarde.';
+        try {
+            $mensaje = FlujoPedido::avanzarPorComercio($pedido, $request->validated('estado'), $request->user(), $request->validated('motivo'));
+        } catch (\DomainException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
         }
 
         return response()->json(['mensaje' => $mensaje]);

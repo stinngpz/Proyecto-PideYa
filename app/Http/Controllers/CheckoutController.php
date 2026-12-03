@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Carrito;
+use App\Models\ComercioProducto;
 use App\Models\DetallePedido;
 use App\Models\Direccion;
 use App\Models\EstadoPedido;
@@ -106,6 +107,21 @@ class CheckoutController extends Controller
             $pedido = DB::transaction(function () use ($carrito, $usuario, $direccion, $cotizacion, $instrucciones) {
                 if (!Carrito::lockForUpdate()->find($carrito->id_carrito)) {
                     throw new \DomainException('Este pedido ya fue confirmado.');
+                }
+
+                // Las tiendas manejan inventario: se descuenta aquí. lockForUpdate evita que dos
+                // clientes se lleven la última unidad al mismo tiempo.
+                foreach (collect($cotizacion['lineas'])->groupBy('id_comercio_producto') as $idProducto => $lineas) {
+                    $producto = ComercioProducto::lockForUpdate()->find($idProducto);
+                    $cantidad = $lineas->sum('cantidad');
+
+                    if ($producto->stock === null) {
+                        continue;
+                    }
+                    if ($producto->stock < $cantidad) {
+                        throw new \DomainException('Solo quedan ' . $producto->stock . ' unidades de ' . $lineas->first()['nombre'] . '. Ajusta tu carrito.');
+                    }
+                    $producto->decrement('stock', $cantidad);
                 }
 
                 $pendiente = EstadoPedido::where('nombre', 'Pendiente')->firstOrFail();

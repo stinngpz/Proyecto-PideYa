@@ -83,6 +83,12 @@
                     @endif
                     <div class="flex justify-between font-bold text-gray-800 dark:text-white"><dt>Total</dt><dd>L {{ number_format($pedido->total, 2) }}</dd></div>
                 </dl>
+                @if ($factura = $pedido->facturas->firstWhere('estado', 'emitida'))
+                    <a href="{{ route('cliente.pedidos.factura', $pedido->id_pedido) }}" target="_blank"
+                       class="mt-4 block rounded-lg border border-[#459361] py-2 text-center font-semibold text-[#459361]">
+                        Ver factura {{ $factura->numeroFormateado() }}
+                    </a>
+                @endif
             </div>
         </div>
     </div>

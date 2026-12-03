@@ -63,6 +63,10 @@ class PedidoController extends Controller
             ]);
         });
 
+        if (EstadoPedido::find($nuevoEstado)?->nombre === 'Cancelado') {
+            $pedido->devolverStock();
+        }
+
         $mensaje = 'Estado del pedido actualizado correctamente.';
 
         // Al entregarse, se registra la comisión de PideYa y el pedido se factura con el CAI de su comercio
