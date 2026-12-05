@@ -1,59 +1,83 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# PideYa
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Marketplace de delivery multicomercio (restaurantes, supermercados, farmacias y más) desarrollado para el Proyecto 5 de la clase ISC-305 Programación Web, UNAH.
 
-## About Laravel
+Sitio en producción: https://pideya.site
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Funcionalidades
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Cliente:** vitrina con buscador y filtros por ciudad, zona y categoría; menú del comercio con personalización de productos; carrito de comercio único; checkout con dirección en mapa, tarifa de envío por kilómetro, cupones, propina y descuento de tercera edad; seguimiento del pedido en vivo con mapa.
+- **Comercio afiliado:** tablero de pedidos entrantes con alerta sonora, menú con precios, stock y fotos, sucursales con ubicación en mapa, horarios, promociones, reportes y finanzas.
+- **Repartidor:** solicitud con documentos, pedidos disponibles de su zona, asignación al más cercano a la sucursal, entrega con ubicación en vivo y metas.
+- **Administrador:** aprobación de comercios y repartidores, usuarios, catálogo, zonas, tarifas, comisiones, facturación SAR y dashboard con gráficos.
+- **Facturación SAR:** CAI, correlativo de 16 caracteres, RTN, gravado e ISV 15 % separando productos y envío, lista para imprimir o guardar en PDF.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Estados del pedido: Recibido → En Cocina → Asignado a Repartidor → En Ruta → Entregado (o Cancelado).
 
-## Learning Laravel
+## Tecnologías
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+| Capa | Tecnología |
+|---|---|
+| Backend | PHP 8.2+, Laravel 12, Eloquent, Sanctum |
+| Frontend | Blade, React 19, Alpine.js, Tailwind CSS 4, Vite |
+| Mapas | Leaflet 1.9 + OpenStreetMap |
+| Gráficos | Chart.js 4 |
+| Base de datos | MySQL 8 |
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Instalación local
 
-## Laravel Sponsors
+Requisitos: PHP 8.2 con la extensión GD, Composer, Node.js 20 y MySQL (por ejemplo con XAMPP).
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+git clone https://github.com/stinngpz/Proyecto-PideYa.git
+cd Proyecto-PideYa
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+```
 
-### Premium Partners
+Crear la base de datos `PideYa` en MySQL, revisar los datos `DB_*` del `.env` y luego:
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+```bash
+php artisan migrate:fresh --seed
+php artisan storage:link
+npm run build
+php artisan serve
+```
 
-## Contributing
+La aplicación queda en http://127.0.0.1:8000.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Las cuentas de prueba de cada rol están en `database/seeders/UsuarioSeeder.php` y `database/seeders/CuentasDemoSeeder.php`.
 
-## Code of Conduct
+## API REST
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Pública (la usa la tienda):
 
-## Security Vulnerabilities
+| Método | Ruta |
+|---|---|
+| GET | `/api/comercios`, `/api/comercios/{id}` |
+| GET | `/api/comercios/{id}/menu`, `/api/comercios/{id}/productos/{producto}` |
+| GET | `/api/ciudades`, `/api/ciudades/{id}` |
+| GET | `/api/tipos-comercio`, `/api/tipos-comercio/{id}` |
+| GET | `/api/especialidades` |
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Comandas para comercios (requiere token con `Authorization: Bearer <token>`):
 
-## License
+| Método | Ruta |
+|---|---|
+| POST | `/api/login`, `/api/logout` |
+| GET | `/api/comandas`, `/api/comandas/{id}` |
+| PUT/PATCH | `/api/comandas/{id}` |
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Seguridad
+
+- Contraseñas con bcrypt, protección CSRF y validación con FormRequest.
+- Acceso por rol con middleware (`admin`, `comercio`, `repartidor`, `cliente`).
+- Subida de imágenes con 4 candados: tipo por extensión, tipo real del contenido, máximo 2 MB y nombre aleatorio (UUID); los documentos personales se guardan en un disco privado.
+
+## Pruebas
+
+```bash
+php artisan test
+```
