@@ -32,6 +32,7 @@ class ComercioController extends Controller
             'logo'                => $this->url($c->logo),
             'banner'              => $this->url($c->banner),
             'tipo'                => $c->tipo?->nombre,
+            'es_restaurante'      => $c->tipo?->grupo === 'restaurante',
             'especialidades'      => $c->especialidades->pluck('nombre')->values(),
             'tiempo_promedio_min' => (int) $c->tiempo_promedio_min,
             'costo_delivery'      => (float) $c->costo_delivery_base,

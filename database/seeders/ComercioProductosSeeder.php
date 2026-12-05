@@ -49,14 +49,16 @@ class ComercioProductosSeeder extends Seeder
 
         foreach ($comercios as $comercio) {
             foreach (self::MENUS[$comercio->nombre] ?? [] as $producto => $precio) {
+                $agotado = rand(1, 12) === 1;
+                $conStock = in_array($comercio->tipo, self::CON_STOCK, true);
                 $filas[] = [
                     'id_comercio'     => $comercio->id_comercio,
                     'id_producto'     => $productos[$producto],
                     'precio'          => $precio,
                     'foto'            => $this->copiarImagen('productos', $producto),
                     // algunos agotados
-                    'esta_disponible' => rand(1, 12) === 1 ? 0 : 1,
-                    'stock'           => in_array($comercio->tipo, self::CON_STOCK, true) ? rand(10, 100) : null,
+                    'esta_disponible' => $agotado ? 0 : 1,
+                    'stock'           => $conStock ? ($agotado ? 0 : rand(10, 100)) : null,
                     'created_at'      => $now,
                     'updated_at'      => $now,
                 ];

@@ -4,8 +4,8 @@ import { http, dinero, mensajeError, avisarCarrito } from '../lib/pideya';
 const MAX_NOTAS = 255;
 
 // Modal de personalización: opciones obligatorias (ej. término de cocción),
-// ingredientes extra, notas para cocina y cantidad, con el total en vivo.
-export default function ProductoModal({ comercioId, productoId, comercioAbierto = true, rol, onClose, onAgregado }) {
+// ingredientes extra, notas para el comercio y cantidad, con el total en vivo.
+export default function ProductoModal({ comercioId, productoId, comercioAbierto = true, esRestaurante = true, rol, onClose, onAgregado }) {
     const [producto, setProducto] = useState(null);
     const [cargando, setCargando] = useState(true);
     const [errorCarga, setErrorCarga] = useState(null);
@@ -200,14 +200,16 @@ export default function ProductoModal({ comercioId, productoId, comercioAbierto 
                                 })}
 
                                 <div>
-                                    <label htmlFor="notas-cocina" className="font-semibold text-gray-900 dark:text-white">Notas para cocina</label>
+                                    <label htmlFor="notas-cocina" className="font-semibold text-gray-900 dark:text-white">
+                                        {esRestaurante ? 'Notas para cocina' : 'Notas para el comercio'}
+                                    </label>
                                     <textarea
                                         id="notas-cocina"
                                         value={notas}
                                         maxLength={MAX_NOTAS}
                                         onChange={(e) => setNotas(e.target.value)}
                                         rows={3}
-                                        placeholder="Ej. sin cebolla, salsa aparte..."
+                                        placeholder={esRestaurante ? 'Ej. sin cebolla, salsa aparte...' : 'Ej. si no hay, cámbialo por una marca parecida...'}
                                         className="mt-2 w-full rounded-xl border border-gray-300 bg-white p-3 text-sm text-gray-800 outline-none focus:border-[#459361] focus:ring-2 focus:ring-[#76BB20]/30 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
                                     />
                                     <p className="mt-1 text-right text-xs text-gray-400">{notas.length}/{MAX_NOTAS}</p>

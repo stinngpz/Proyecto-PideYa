@@ -82,7 +82,13 @@ class ComercioMenuController extends Controller
     public function update(MenuProductoActualizarRequest $request, int $id)
     {
         $item = $this->comercioDe($request)->productos()->findOrFail($id);
-        $item->update($request->validated());
+        $datos = $request->validated();
+
+        // Con inventario, el stock manda: 0 lo deja agotado y más de 0 lo vuelve a habilitar
+        if (isset($datos['stock'])) {
+            $datos['esta_disponible'] = $datos['stock'] > 0;
+        }
+        $item->update($datos);
 
         return response()->json(['mensaje' => 'Producto actualizado.']);
     }
@@ -90,7 +96,16 @@ class ComercioMenuController extends Controller
     public function disponible(Request $request, int $id)
     {
         $item = $this->comercioDe($request)->productos()->findOrFail($id);
-        $item->update(['esta_disponible' => !$item->esta_disponible]);
+
+        if (!$item->esta_disponible && $item->stock !== null && $item->stock <= 0) {
+            return response()->json(['errors' => ['stock' => ['Ponle stock mayor a 0 y guarda para volver a venderlo.']]], 422);
+        }
+
+        // Al marcarlo agotado, un producto con inventario queda en 0
+        $item->update([
+            'esta_disponible' => !$item->esta_disponible,
+            'stock'           => $item->esta_disponible && $item->stock !== null ? 0 : $item->stock,
+        ]);
 
         return response()->json([
             'mensaje' => $item->esta_disponible ? 'El producto vuelve a estar disponible.' : 'Producto marcado como agotado.',

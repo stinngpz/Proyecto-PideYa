@@ -39,7 +39,7 @@
 
                                 <div class="min-w-40 flex-1">
                                     <p class="font-medium text-gray-800 dark:text-white">{{ $item->producto?->nombre }}</p>
-                                    @if (!$item->esta_disponible)
+                                    @if (!$item->esta_disponible || ($item->stock !== null && $item->stock <= 0))
                                         <span class="text-xs font-semibold text-red-600">Agotado</span>
                                     @elseif ($item->stock !== null)
                                         <span class="text-xs text-gray-500">Quedan {{ $item->stock }}</span>

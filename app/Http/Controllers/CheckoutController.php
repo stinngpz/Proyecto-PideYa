@@ -122,6 +122,9 @@ class CheckoutController extends Controller
                         throw new \DomainException('Solo quedan ' . $producto->stock . ' unidades de ' . $lineas->first()['nombre'] . '. Ajusta tu carrito.');
                     }
                     $producto->decrement('stock', $cantidad);
+                    if ($producto->stock <= 0) {
+                        $producto->update(['esta_disponible' => false]);
+                    }
                 }
 
                 $pendiente = EstadoPedido::where('nombre', 'Recibido')->firstOrFail();
