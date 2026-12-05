@@ -91,6 +91,7 @@ class MenuHelper
                 'title' => 'Finanzas',
                 'items' => [
                     ['icon' => 'charts', 'name' => 'Comisiones', 'path' => '/admin/comisiones'],
+                    ['icon' => 'calendar', 'name' => 'Metas de repartidores', 'path' => '/admin/metas'],
                     ['icon' => 'pages', 'name' => 'Facturación SAR', 'path' => '/admin/facturacion'],
                 ],
             ],

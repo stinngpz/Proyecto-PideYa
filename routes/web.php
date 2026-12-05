@@ -23,6 +23,7 @@ use App\Http\Controllers\EspecialidadController;
 use App\Http\Controllers\ComercioPedidoController;
 use App\Http\Controllers\ComercioReporteController;
 use App\Http\Controllers\ComercioMenuController;
+use App\Http\Controllers\AdminMetaController;
 use App\Http\Controllers\ComercioExtraController;
 use App\Http\Controllers\ComercioOpcionController;
 use App\Http\Controllers\ComercioPromocionController;
@@ -103,6 +104,7 @@ Route::middleware(['auth', 'sincache', 'rol:admin'])->prefix('admin')->name('adm
     Route::patch('/comercios/{id}/estado', [AdminController::class, 'estadoComercio'])->name('comercios.estado');
 
     Route::get('/repartidores', [AdminController::class, 'repartidores'])->name('repartidores');
+    Route::resource('metas', AdminMetaController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::patch('/repartidores/{id}/estado', [AdminController::class, 'estadoRepartidor'])->name('repartidores.estado');
     Route::get('/repartidores/{id}/documento/{tipo}', [AdminController::class, 'documentoRepartidor'])
         ->whereIn('tipo', ['dni', 'licencia'])->name('repartidores.documento');
