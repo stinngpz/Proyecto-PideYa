@@ -17,24 +17,34 @@ function TarjetaProducto({ p, onAbrir }) {
             type="button"
             onClick={() => onAbrir(p.id)}
             disabled={!p.disponible}
-            className="flex w-full items-stretch gap-3 rounded-2xl border border-gray-200 bg-white p-3 text-left transition hover:border-[#459361] hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-800 dark:bg-gray-900"
+            className="group flex w-full items-stretch gap-4 rounded-2xl border border-gray-200 bg-white p-3 text-left shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-[#459361]/50 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 disabled:hover:shadow-sm dark:border-gray-800 dark:bg-gray-900"
         >
-            <div className="min-w-0 flex-1">
-                <h3 className="font-semibold text-gray-900 dark:text-white">{p.nombre}</h3>
+            <div className="flex min-w-0 flex-1 flex-col">
+                <h3 className="font-semibold text-gray-900 transition group-hover:text-[#459361] dark:text-white">{p.nombre}</h3>
                 {p.descripcion && <p className="mt-1 line-clamp-2 text-sm text-gray-500 dark:text-gray-400">{p.descripcion}</p>}
-                <div className="mt-2 flex flex-wrap items-center gap-2">
-                    <span className="font-semibold text-[#459361]">{dinero(p.precio)}</span>
+                <div className="mt-auto flex flex-wrap items-center gap-2 pt-2">
+                    <span className="text-base font-bold text-[#022c22] dark:text-[#76BB20]">{dinero(p.precio)}</span>
                     {!p.disponible && <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-600 dark:bg-gray-800 dark:text-gray-300">Agotado</span>}
+                    {p.disponible && p.oferta && <span className="rounded-full bg-amber-400 px-2 py-0.5 text-xs font-bold text-gray-900">{p.oferta}</span>}
                     {p.disponible && p.personalizable && <span className="rounded-full bg-[#76BB20]/15 px-2 py-0.5 text-xs font-semibold text-[#2f6b3f] dark:text-[#76BB20]">Personalizable</span>}
                 </div>
             </div>
-            {p.foto ? (
-                <img src={p.foto} alt="" loading="lazy" className="size-24 shrink-0 rounded-xl object-cover" />
-            ) : (
-                <div className="flex size-24 shrink-0 items-center justify-center rounded-xl bg-[#F0E7E2] text-2xl font-bold text-[#022c22]/60 dark:bg-gray-800" aria-hidden="true">
-                    {p.nombre.charAt(0)}
-                </div>
-            )}
+            <div className="relative size-28 shrink-0">
+                {p.foto ? (
+                    <img src={p.foto} alt="" loading="lazy" className="size-full rounded-xl bg-gray-50 object-cover dark:bg-gray-800" />
+                ) : (
+                    <div className="flex size-full items-center justify-center rounded-xl bg-[#F0E7E2] text-2xl font-bold text-[#022c22]/60 dark:bg-gray-800" aria-hidden="true">
+                        {p.nombre.charAt(0)}
+                    </div>
+                )}
+                {p.disponible && (
+                    <span className="absolute -right-1 -bottom-1 flex size-8 items-center justify-center rounded-full bg-[#459361] text-white shadow-md ring-2 ring-white transition group-hover:scale-110 dark:ring-gray-900" aria-hidden="true">
+                        <svg className="size-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" d="M12 5v14M5 12h14" />
+                        </svg>
+                    </span>
+                )}
+            </div>
         </button>
     );
 }
@@ -99,10 +109,11 @@ export default function Vitrina({ comercioId, rol = null }) {
             <header className="overflow-hidden rounded-3xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
                 <div className="relative h-44 bg-gradient-to-br from-[#022c22] to-[#459361] md:h-60">
                     {comercio.banner && <img src={comercio.banner} alt="" className="size-full object-cover" />}
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/35 to-transparent" />
                 </div>
 
                 <div className="relative px-5 pb-5 md:px-8">
-                    <div className="-mt-10 flex size-20 items-center justify-center overflow-hidden rounded-2xl border-4 border-white bg-[#F0E7E2] text-3xl font-bold text-[#022c22] shadow dark:border-gray-900">
+                    <div className="-mt-12 flex size-24 items-center justify-center overflow-hidden rounded-2xl border-4 border-white bg-[#F0E7E2] text-3xl font-bold text-[#022c22] shadow-lg dark:border-gray-900">
                         {comercio.logo ? <img src={comercio.logo} alt={`Logo de ${comercio.nombre}`} className="size-full object-cover" /> : comercio.nombre.charAt(0)}
                     </div>
 
@@ -120,7 +131,7 @@ export default function Vitrina({ comercioId, rol = null }) {
                             </p>
                         </div>
 
-                        <div className="flex gap-6 rounded-2xl bg-[#F0E7E2]/60 px-5 py-3 dark:bg-gray-800">
+                        <div className="flex divide-x divide-[#022c22]/10 rounded-2xl bg-[#F0E7E2]/70 py-3 dark:divide-white/10 dark:bg-gray-800 [&>*]:px-5">
                             <Dato etiqueta="Calificación">
                                 <span className="text-amber-500">★</span> {comercio.calificacion > 0 ? comercio.calificacion.toFixed(1) : 'Nuevo'}
                             </Dato>
@@ -131,12 +142,30 @@ export default function Vitrina({ comercioId, rol = null }) {
                 </div>
             </header>
 
+            {comercio.ofertas?.length > 0 && (
+                <section aria-label="Ofertas de este comercio" className="-mx-1 flex gap-3 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    {comercio.ofertas.map((o) => (
+                        <div key={o.id} className="flex shrink-0 items-center gap-3 rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50 py-2.5 pr-4 pl-2.5 dark:border-amber-500/40 dark:bg-amber-500/10">
+                            <span className="rounded-xl bg-amber-400 px-3 py-2 text-sm font-black whitespace-nowrap text-gray-900">{o.etiqueta}</span>
+                            <div className="text-sm">
+                                <p className="font-semibold text-gray-900 dark:text-white">
+                                    {o.productos.length > 0 ? `En ${o.productos.length} ${o.productos.length === 1 ? 'producto marcado' : 'productos marcados'}` : 'En todo el menú'}
+                                </p>
+                                <p className="text-xs text-gray-600 dark:text-gray-400">
+                                    {o.minimo > 0 ? `Compra mínima ${dinero(o.minimo)}` : 'Sin compra mínima'} · hasta el {o.hasta}
+                                </p>
+                            </div>
+                        </div>
+                    ))}
+                </section>
+            )}
+
             {menu.length === 0 ? (
                 <p className="rounded-2xl border border-dashed border-gray-300 p-10 text-center text-gray-500 dark:border-gray-700">Este comercio todavía no tiene productos en su menú.</p>
             ) : (
                 <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
-                    <nav aria-label="Categorías del menú" className="lg:sticky lg:top-20 lg:self-start">
-                        <ul className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:gap-1 lg:overflow-visible">
+                    <nav aria-label="Categorías del menú" className="min-w-0 lg:sticky lg:top-20 lg:self-start">
+                        <ul className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] lg:flex-col lg:gap-1 lg:overflow-visible [&::-webkit-scrollbar]:hidden">
                             {menu.map((c) => (
                                 <li key={c.id} className="shrink-0">
                                     <button
@@ -154,10 +183,13 @@ export default function Vitrina({ comercioId, rol = null }) {
                         </ul>
                     </nav>
 
-                    <div className="space-y-10">
+                    <div className="min-w-0 space-y-10">
                         {menu.map((c) => (
                             <section key={c.id} data-cat={c.id} ref={(el) => (secciones.current[c.id] = el)} className="scroll-mt-24" aria-labelledby={`cat-${c.id}`}>
-                                <h2 id={`cat-${c.id}`} className="mb-3 text-xl font-bold text-gray-900 dark:text-white">{c.nombre}</h2>
+                                <h2 id={`cat-${c.id}`} className="mb-4 flex items-center gap-3 text-xl font-bold text-gray-900 dark:text-white">
+                                    {c.nombre}
+                                    <span className="h-px flex-1 bg-gray-200 dark:bg-gray-800" aria-hidden="true" />
+                                </h2>
                                 <div className="grid gap-3 xl:grid-cols-2">
                                     {c.productos.map((p) => <TarjetaProducto key={p.id} p={p} onAbrir={setAbierto} />)}
                                 </div>

@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\TipoComercioController;
 use App\Http\Controllers\Api\EspecialidadController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ComandaController;
+use App\Http\Controllers\Api\OfertaController;
 
 // prefijo api. para no chocar con las rutas web
 Route::name('api.')->group(function () {
@@ -14,6 +15,7 @@ Route::name('api.')->group(function () {
     Route::get('comercios/{id}/menu', [ComercioController::class, 'menu'])->name('comercios.menu');
     Route::get('comercios/{id}/productos/{producto}', [ComercioController::class, 'producto'])->name('comercios.producto');
     Route::get('especialidades', [EspecialidadController::class, 'index'])->name('especialidades.index');
+    Route::apiResource('ofertas', OfertaController::class)->only(['index']);
     Route::apiResource('ciudades', CiudadController::class)->only(['index', 'show']);
     Route::apiResource('tipos-comercio', TipoComercioController::class)->only(['index', 'show']);
 });

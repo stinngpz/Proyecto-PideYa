@@ -38,6 +38,10 @@ class ComercioController extends Controller
             'costo_delivery'      => (float) $c->costo_delivery_base,
             'calificacion'        => (float) $c->calificacion,
             'abierto'             => $c->sucursales->contains(fn ($s) => $s->estaAbierta()),
+            // La promo más llamativa del comercio, para la etiqueta de la tarjeta
+            'oferta'              => $c->ofertas
+                ->sortByDesc(fn ($o) => $o->tipo_descuento === 'porcentaje' ? 1000 + (float) $o->descuento : (float) $o->descuento)
+                ->first()?->etiqueta(),
         ];
     }
 
@@ -61,6 +65,7 @@ class ComercioController extends Controller
             'tipo:id_tipo_comercio,nombre,grupo',
             'especialidades',
             'sucursales' => fn ($q) => $q->where('esta_activa', true)->with('horarios'),
+            'ofertas'    => fn ($q) => $q->vigentes(),
         ]);
     }
 
@@ -193,7 +198,18 @@ class ComercioController extends Controller
     {
         $comercio = $this->conRelaciones()->findOrFail($id);
 
-        return $this->formato($comercio) + ['horario_hoy' => $this->horarioHoy($comercio)];
+        $ofertas = $comercio->ofertas()->vigentes()->with('ofertaProductos')->orderBy('fecha_fin')->get()
+            ->map(fn ($o) => [
+                'id'          => $o->id_oferta,
+                'nombre'      => $o->nombre,
+                'descripcion' => $o->descripcion,
+                'etiqueta'    => $o->etiqueta(),
+                'minimo'      => (float) $o->monto_minimo,
+                'hasta'       => $o->fecha_fin->format('d/m'),
+                'productos'   => $o->ofertaProductos->pluck('id_comercio_producto')->values(),
+            ]);
+
+        return $this->formato($comercio) + ['horario_hoy' => $this->horarioHoy($comercio), 'ofertas' => $ofertas];
     }
 
     public function menu(string $id)
@@ -207,9 +223,17 @@ class ComercioController extends Controller
             ->withCount(['grupos' => fn ($q) => $q->whereHas('opciones', fn ($o) => $o->where('esta_disponible', true))])
             ->get();
 
+        // Productos que están en alguna promo vigente del comercio => etiqueta de la promo
+        $enOferta = [];
+        foreach ($comercio->ofertas()->vigentes()->with('ofertaProductos')->get() as $oferta) {
+            foreach ($oferta->ofertaProductos as $op) {
+                $enOferta[$op->id_comercio_producto] ??= $oferta->etiqueta();
+            }
+        }
+
         $categorias = $items
             ->groupBy(fn ($i) => $i->producto->categoria?->id_categoria ?? 0)
-            ->map(function ($grupo) {
+            ->map(function ($grupo) use ($enOferta) {
                 $categoria = $grupo->first()->producto->categoria;
 
                 return [
@@ -226,6 +250,7 @@ class ComercioController extends Controller
                             'foto'           => $this->url($i->foto ?? $i->producto->foto),
                             'disponible'     => $i->esta_disponible && ($i->stock === null || $i->stock > 0),
                             'personalizable' => $i->grupos_count > 0,
+                            'oferta'         => $enOferta[$i->id_comercio_producto] ?? null,
                         ])
                         ->values(),
                 ];

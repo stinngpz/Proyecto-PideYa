@@ -26,6 +26,68 @@ class Oferta extends Model
         'activa',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'descuento'    => 'decimal:2',
+            'monto_minimo' => 'decimal:2',
+            'fecha_inicio' => 'datetime',
+            'fecha_fin'    => 'datetime',
+            'activa'       => 'boolean',
+        ];
+    }
+
+    // Activas, dentro de sus fechas y sin código de cupón (esas se aplican solas)
+    public function scopeVigentes($query)
+    {
+        return $query->where('activa', true)
+            ->whereNull('codigo_cupon')
+            ->where('fecha_inicio', '<=', now())
+            ->where('fecha_fin', '>=', now());
+    }
+
+    public function etiqueta(): string
+    {
+        return $this->tipo_descuento === 'porcentaje'
+            ? rtrim(rtrim(number_format((float) $this->descuento, 2), '0'), '.') . '% OFF'
+            : 'L ' . number_format((float) $this->descuento, 0) . ' menos';
+    }
+
+    // Cuánto descuenta en un carrito: la de la plataforma cubre todo; la de un comercio, solo sus productos
+    public function montoPara(array $lineas, float $subtotal): float
+    {
+        if ($subtotal < (float) $this->monto_minimo) {
+            return 0.0;
+        }
+
+        $base = $this->id_comercio === null
+            ? $subtotal
+            : (float) collect($lineas)->whereIn('id_comercio_producto', $this->ofertaProductos->pluck('id_comercio_producto'))->sum('subtotal');
+
+        if ($base <= 0) {
+            return 0.0;
+        }
+
+        $monto = $this->tipo_descuento === 'porcentaje'
+            ? $base * (float) $this->descuento / 100
+            : min((float) $this->descuento, $base);
+
+        return round($monto, 2);
+    }
+
+    // La que más le ahorra al cliente entre las del comercio y las de la plataforma
+    public static function mejorPara(int $idComercio, array $lineas, float $subtotal): ?array
+    {
+        return self::vigentes()
+            ->where(fn ($q) => $q->where('id_comercio', $idComercio)->orWhereNull('id_comercio'))
+            ->with('ofertaProductos')
+            ->get()
+            ->map(fn ($o) => ['oferta' => $o, 'monto' => $o->montoPara($lineas, $subtotal)])
+            ->filter(fn ($r) => $r['monto'] > 0)
+            ->sortByDesc('monto')
+            ->first();
+    }
+
     // --- Relaciones ---
 
     public function comercio()
