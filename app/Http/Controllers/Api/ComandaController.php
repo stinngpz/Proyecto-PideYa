@@ -4,12 +4,12 @@ namespace App\Http\Controllers\Api;
 
 use App\Helpers\FlujoPedido;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\EstadoPedidoComercioRequest;
 use App\Http\Resources\ComandaResource;
 use App\Models\Comercio;
 use App\Models\EstadoPedido;
 use App\Models\Pedido;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 // API REST de comandas: el comercio ve sus pedidos y los avanza (aceptar, cocina, listo, rechazar)
 class ComandaController extends Controller
@@ -48,12 +48,9 @@ class ComandaController extends Controller
     }
 
     // PATCH /api/comandas/{id}  {"estado": "En Cocina"}  o  {"estado": "Cancelado", "motivo": "..."}
-    public function update(Request $request, int $id)
+    public function update(EstadoPedidoComercioRequest $request, int $id)
     {
-        $datos = $request->validate([
-            'estado' => ['required', Rule::in(['En Cocina', 'Cancelado'])],
-            'motivo' => ['required_if:estado,Cancelado', 'nullable', 'string', 'max:255'],
-        ]);
+        $datos = $request->validated();
 
         $pedido = $this->consulta($request)->findOrFail($id);
 

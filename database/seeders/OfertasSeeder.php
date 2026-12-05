@@ -50,7 +50,7 @@ class OfertasSeeder extends Seeder
             'codigo_cupon'   => $cupon,
             'tipo_descuento' => $tipo,
             'descuento'      => $descuento,
-            'fecha_inicio'   => $now->copy()->subDays(7),
+            'fecha_inicio'   => $now->copy()->subDays(30),
             'fecha_fin'      => $now->copy()->addDays(30),
             'condiciones'    => 'Válido en pedidos de L ' . $minimo . ' o más.',
             'monto_minimo'   => $minimo,

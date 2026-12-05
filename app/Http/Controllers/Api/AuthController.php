@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ApiLoginRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -10,13 +11,9 @@ use Illuminate\Support\Facades\Hash;
 // Tokens de Sanctum para que un comercio use la API de comandas (Postman, otra app, una tablet en cocina)
 class AuthController extends Controller
 {
-    public function login(Request $request)
+    public function login(ApiLoginRequest $request)
     {
-        $datos = $request->validate([
-            'correo'      => ['required', 'email'],
-            'password'    => ['required', 'string'],
-            'dispositivo' => ['nullable', 'string', 'max:60'],
-        ]);
+        $datos = $request->validated();
 
         $usuario = User::where('correo', $datos['correo'])->first();
 

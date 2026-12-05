@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\FlujoPedido;
+use App\Http\Requests\RechazoAsignacionRequest;
+use App\Http\Requests\SimulacionRutaRequest;
+use App\Http\Requests\UbicacionRequest;
 use App\Models\AsignacionPedido;
 use App\Models\Comision;
 use App\Models\EstadoPedido;
@@ -175,12 +178,9 @@ class RepartidorPanelController extends Controller
         return response()->json(['mensaje' => $nuevo === 'disponible' ? 'Estás conectado.' : 'Te desconectaste.']);
     }
 
-    public function ubicacion(Request $request)
+    public function ubicacion(UbicacionRequest $request)
     {
-        $datos = $request->validate([
-            'latitud'  => ['required', 'numeric', 'between:12.9,16.6'],
-            'longitud' => ['required', 'numeric', 'between:-89.5,-83.0'],
-        ]);
+        $datos = $request->validated();
 
         $repartidor = $this->repartidorDe($request);
         $repartidor->update([
@@ -204,16 +204,9 @@ class RepartidorPanelController extends Controller
         return response()->json(['ok' => true]);
     }
 
-    public function simular(Request $request)
+    public function simular(SimulacionRutaRequest $request)
     {
-        $datos = $request->validate([
-            'puntos'       => ['required', 'array', 'min:2', 'max:300'],
-            'puntos.*.lat' => ['required', 'numeric', 'between:12.9,16.6'],
-            'puntos.*.lng' => ['required', 'numeric', 'between:-89.5,-83.0'],
-            'segundos'     => ['required', 'integer', 'min:10', 'max:600'],
-            'km'           => ['required', 'numeric', 'min:0'],
-            'min'          => ['required', 'numeric', 'min:0'],
-        ]);
+        $datos = $request->validated();
 
         $asignacion = $this->repartidorDe($request)->asignaciones()->where('estado', 'aceptada')->firstOrFail();
         $puntos = array_map(fn ($p) => ['lat' => (float) $p['lat'], 'lng' => (float) $p['lng']], $datos['puntos']);
@@ -236,10 +229,8 @@ class RepartidorPanelController extends Controller
         return response()->json(['mensaje' => 'Aceptaste el pedido #' . $asignacion->id_pedido . '.']);
     }
 
-    public function rechazar(Request $request, int $id)
+    public function rechazar(RechazoAsignacionRequest $request, int $id)
     {
-        $request->validate(['motivo' => ['required', 'string', 'max:255']], ['motivo.required' => 'Escribe por qué lo rechazas.']);
-
         $repartidor = $this->repartidorDe($request);
         $asignacion = $this->asignacionDe($repartidor, $id, 'asignada');
 

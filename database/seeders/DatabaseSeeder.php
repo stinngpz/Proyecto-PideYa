@@ -44,6 +44,7 @@ class DatabaseSeeder extends Seeder
 
             // Pedidos (facturacion al final)
             PedidosSeeder::class,
+            PostulacionesPedidoSeeder::class,
             DetallePedidoOpcionesSeeder::class,
             OfertaAplicadaSeeder::class,
             FacturacionSeeder::class,

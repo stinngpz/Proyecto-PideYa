@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\AprobacionRequest;
+use App\Http\Requests\ComisionRequest;
+use App\Http\Requests\TerceraEdadRevisionRequest;
 use App\Models\Comercio;
-use App\Models\Pedido;
-use App\Models\EstadoPedido;
 use App\Models\Comision;
+use App\Models\EstadoPedido;
+use App\Models\Pedido;
 use App\Models\Repartidor;
 use App\Models\TipoComercio;
 use App\Models\User;
@@ -13,7 +16,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
 
 class AdminController extends Controller
 {
@@ -136,12 +138,8 @@ class AdminController extends Controller
         ]);
     }
 
-    public function estadoComercio(Request $request, int $id)
+    public function estadoComercio(AprobacionRequest $request, int $id)
     {
-        $request->validate([
-            'estado' => ['required', Rule::in(['aprobado', 'rechazado', 'suspendido'])],
-        ]);
-
         $comercio = Comercio::with('usuario')->findOrFail($id);
         $aprobado = $request->estado === 'aprobado';
 
@@ -197,12 +195,8 @@ class AdminController extends Controller
         return view('admin.repartidores', ['repartidores' => $repartidores]);
     }
 
-    public function estadoRepartidor(Request $request, int $id)
+    public function estadoRepartidor(AprobacionRequest $request, int $id)
     {
-        $request->validate([
-            'estado' => ['required', Rule::in(['aprobado', 'rechazado', 'suspendido'])],
-        ]);
-
         $repartidor = Repartidor::with('usuario')->findOrFail($id);
         $aprobado = $request->estado === 'aprobado';
 
@@ -234,11 +228,9 @@ class AdminController extends Controller
         ]);
     }
 
-    public function actualizarComision(Request $request, int $id)
+    public function actualizarComision(ComisionRequest $request, int $id)
     {
-        $datos = $request->validate([
-            'porcentaje' => ['required', 'numeric', 'between:0,100'],
-        ]);
+        $datos = $request->validated();
 
         $comercio = Comercio::findOrFail($id);
         $comercio->update(['porcentaje_comision' => $datos['porcentaje']]);
@@ -272,12 +264,9 @@ class AdminController extends Controller
         return response()->file(Storage::disk('local')->path($ruta));
     }
 
-    public function resolverTerceraEdad(Request $request, int $id)
+    public function resolverTerceraEdad(TerceraEdadRevisionRequest $request, int $id)
     {
-        $datos = $request->validate([
-            'estado' => ['required', Rule::in(['aprobado', 'rechazado'])],
-            'motivo' => ['required_if:estado,rechazado', 'nullable', 'string', 'max:255'],
-        ], ['motivo.required_if' => 'Escribe el motivo del rechazo para que el cliente sepa qué corregir.']);
+        $datos = $request->validated();
 
         $cliente = User::where('rol', 'cliente')->where('tercera_edad_estado', 'pendiente')->findOrFail($id);
         $cliente->update([

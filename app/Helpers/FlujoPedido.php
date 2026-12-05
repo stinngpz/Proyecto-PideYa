@@ -28,7 +28,7 @@ class FlujoPedido
     ];
 
     public const ACCIONES = [
-        'En Cocina' => 'Aceptar y enviar a cocina',
+        'En Cocina' => 'Aceptar, enviar a cocina y solicitar repartidor',
         'Cancelado' => 'Rechazar',
     ];
 

@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\ArchivoHelper;
+use App\Http\Requests\CambiarPasswordRequest;
 use App\Http\Requests\PerfilRequest;
 use App\Http\Requests\TerceraEdadRequest;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
@@ -27,13 +27,8 @@ class PerfilController extends Controller
     }
 
 
-    public function cambiarPassword(Request $request)
+    public function cambiarPassword(CambiarPasswordRequest $request)
     {
-        $request->validate([
-            'password_actual' => ['required', 'current_password'],
-            'password'        => ['required', 'string', 'min:8', 'confirmed'],
-        ]);
-
         $request->user()->update(['password' => $request->password]);
 
         return back()->with('exito', 'Tu contraseña se actualizó correctamente.');

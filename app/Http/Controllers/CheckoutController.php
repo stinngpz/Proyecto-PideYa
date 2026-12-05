@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ConfirmarPedidoRequest;
+use App\Http\Requests\CotizacionRequest;
 use App\Models\Carrito;
 use App\Models\ComercioProducto;
 use App\Models\DetallePedido;
@@ -14,7 +16,6 @@ use App\Support\Cotizacion;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 
 class CheckoutController extends Controller
 {
@@ -28,12 +29,9 @@ class CheckoutController extends Controller
         return view('cliente.checkout');
     }
 
-    public function cotizar(Request $request)
+    public function cotizar(CotizacionRequest $request)
     {
-        $datos = $request->validate([
-            'id_direccion' => ['required', 'integer'],
-            'propina'      => ['nullable', 'numeric', 'min:0', 'max:500'],
-        ]);
+        $datos = $request->validated();
 
         $carrito = $this->carritoVigente($request);
         if (!$carrito) {
@@ -56,17 +54,9 @@ class CheckoutController extends Controller
         return response()->json($cotizacion);
     }
 
-    public function confirmar(Request $request)
+    public function confirmar(ConfirmarPedidoRequest $request)
     {
-        $datos = $request->validate([
-            'id_direccion'  => ['required', 'integer'],
-            'instrucciones' => ['nullable', 'string', 'max:255'],
-            'metodo_pago'   => ['required', Rule::in(['simulado'])],
-            'propina'       => ['nullable', 'numeric', 'min:0', 'max:500'],
-        ], [
-            'instrucciones.max' => 'Las instrucciones de entrega pueden tener hasta 255 caracteres.',
-            'propina.max'       => 'La propina máxima es de L 500.00.',
-        ]);
+        $datos = $request->validated();
 
         $usuario = $request->user();
         $carrito = $this->carritoVigente($request);

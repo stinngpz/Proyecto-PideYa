@@ -25,6 +25,13 @@ class SeguridadTest extends TestCase
         $this->getJson('/api/comandas')->assertUnauthorized();
     }
 
+    public function test_el_login_de_la_api_valida_los_datos(): void
+    {
+        $this->postJson('/api/login', ['correo' => 'no-es-correo'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['correo', 'password']);
+    }
+
     public function test_la_subida_acepta_imagenes(): void
     {
         $foto = UploadedFile::fake()->image('logo.png', 200, 200);

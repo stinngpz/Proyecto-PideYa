@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\CantidadCarritoRequest;
 use App\Http\Requests\CarritoItemRequest;
 use App\Models\Carrito;
 use App\Models\CarritoItem;
@@ -209,10 +210,8 @@ class CarritoController extends Controller
         return $this->respuesta($carrito, 'Agregado al carrito.', 201);
     }
 
-    public function cantidad(Request $request, int $id)
+    public function cantidad(CantidadCarritoRequest $request, int $id)
     {
-        $request->validate(['cantidad' => ['required', 'integer', 'min:1', 'max:50']]);
-
         $carrito = $this->carritoDe($request) ?? abort(404);
         $item = $carrito->items()->with('comercioProducto.producto')->findOrFail($id);
         $producto = $item->comercioProducto;
