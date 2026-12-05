@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+    @php $tirilla = request('formato') === 'tirilla'; @endphp
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Factura {{ $factura->numeroFormateado() }}</title>
@@ -15,11 +16,32 @@
         .total td { font-weight: bold; font-size: 16px; }
         .gris { color: #6b7280; font-size: 12px; }
         .anulada { color: #b91c1c; font-weight: bold; font-size: 20px; text-align: center; border: 2px solid #b91c1c; padding: 8px; margin-top: 16px; }
-        button { margin-top: 20px; padding: 8px 16px; background: #022c22; color: #fff; border: 0; border-radius: 8px; cursor: pointer; }
-        @media print { button { display: none; } }
+        .acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 20px; }
+        .acciones a { color: #459361; font-weight: bold; }
+        button { padding: 8px 16px; background: #022c22; color: #fff; border: 0; border-radius: 8px; cursor: pointer; }
+        @media print { .acciones { display: none; } }
+
+        /* Tirilla térmica de 80 mm: una sola columna, como un recibo */
+        body.tirilla { max-width: 72mm; margin: 0 auto; padding: 4mm; font-family: 'Courier New', monospace; font-size: 11px; color: #000; }
+        .tirilla .fila { display: block; text-align: center; }
+        .tirilla .fila > div { text-align: center !important; }
+        .tirilla h1 { font-size: 14px; }
+        .tirilla p { margin: 2px 0; }
+        .tirilla .gris { color: #000; font-size: 10px; }
+        .tirilla .caja { border: 0; border-top: 1px dashed #000; border-radius: 0; padding: 6px 0; margin-top: 8px; }
+        .tirilla table { margin-top: 6px; }
+        .tirilla th, .tirilla td { border-bottom: 0; padding: 2px 0; vertical-align: top; }
+        .tirilla thead th { border-bottom: 1px dashed #000; }
+        .tirilla .precio { display: none; }
+        .tirilla .total td { border-top: 1px dashed #000; font-size: 13px; }
+        .tirilla .anulada { font-size: 14px; padding: 4px; }
+        .tirilla .acciones { justify-content: center; }
     </style>
+    @if ($tirilla)
+        <style>@page { size: 80mm auto; margin: 0; }</style>
+    @endif
 </head>
-<body>
+<body class="{{ $tirilla ? 'tirilla' : '' }}">
     @php $pedido = $factura->pedido; @endphp
 
     <div class="fila">
@@ -52,7 +74,7 @@
             <tr>
                 <th>Cant.</th>
                 <th>Descripción</th>
-                <th class="num">Precio</th>
+                <th class="num precio">Precio</th>
                 <th class="num">Importe</th>
             </tr>
         </thead>
@@ -66,7 +88,7 @@
                             <br><span class="gris">+ {{ $opcion->nombre_opcion }}</span>
                         @endforeach
                     </td>
-                    <td class="num">L {{ number_format((float) ($detalle->precio_oferta ?? $detalle->precio_normal), 2) }}</td>
+                    <td class="num precio">L {{ number_format((float) ($detalle->precio_oferta ?? $detalle->precio_normal), 2) }}</td>
                     <td class="num">L {{ number_format((float) $detalle->subtotal_linea, 2) }}</td>
                 </tr>
             @endforeach
@@ -95,6 +117,14 @@
         <p>La factura es beneficio de todos. Exíjala.</p>
     </div>
 
-    <button onclick="window.print()">Imprimir o guardar como PDF</button>
+    <div class="acciones">
+        @if ($tirilla)
+            <button onclick="window.print()">Imprimir tirilla</button>
+            <a href="{{ request()->url() }}">Ver en hoja carta</a>
+        @else
+            <button onclick="window.print()">Imprimir o guardar como PDF</button>
+            <a href="{{ request()->fullUrlWithQuery(['formato' => 'tirilla']) }}">Ver en tirilla (80 mm)</a>
+        @endif
+    </div>
 </body>
 </html>
