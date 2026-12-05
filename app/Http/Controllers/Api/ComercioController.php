@@ -58,7 +58,7 @@ class ComercioController extends Controller
     private function conRelaciones()
     {
         return $this->visibles()->with([
-            'tipo:id_tipo_comercio,nombre',
+            'tipo:id_tipo_comercio,nombre,grupo',
             'especialidades',
             'sucursales' => fn ($q) => $q->where('esta_activa', true)->with('horarios'),
         ]);
