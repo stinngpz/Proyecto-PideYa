@@ -30,13 +30,13 @@ class DatabaseSeeder extends Seeder
             ComercioProductosSeeder::class,
             GruposOpcionesSeeder::class,
             OpcionesProductoSeeder::class,
+            PersonalizacionSeeder::class, // antes de carritos y pedidos, para que sus opciones se usen
             OfertasSeeder::class,
             OfertaProductosSeeder::class,
             CaiSeeder::class,
 
             RepartidoresSeeder::class,
             VehiculosSeeder::class,
-            MetasRepartidorSeeder::class,
             DireccionesSeeder::class,
             CarritosSeeder::class,
             CarritoItemsSeeder::class,
@@ -49,7 +49,8 @@ class DatabaseSeeder extends Seeder
             FacturacionSeeder::class,
             SeguimientoRepartidorSeeder::class,
 
-            PersonalizacionSeeder::class,
+            // Las metas cuentan las entregas ya registradas
+            MetasRepartidorSeeder::class,
         ]);
     }
 }

@@ -4,7 +4,9 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class ComerciosSeeder extends Seeder
 {
@@ -55,7 +57,7 @@ class ComerciosSeeder extends Seeder
             ['La Colonia', 'Supermercados', []],
             ['Super coop', 'Supermercados', []],
             ['Super Express 24', 'Supermercados', [], 'rechazado'],
-            ['Panaderia Panymas', 'Restaurantes', ['Postres', 'Desayunos'], 'aprobado', 'Panaderia'],
+            ['Panaderia Panymas', 'Restaurantes', ['Panadería', 'Postres', 'Desayunos'], 'aprobado', 'Panaderia'],
             ['Licoreria vinosymas', 'Bebidas', []],
             ['LicorstoreLuna', 'Bebidas', []],
             ['Grano de Oro', 'Restaurantes', ['Café'], 'pendiente', 'Cafeteria'],
@@ -77,8 +79,8 @@ class ComerciosSeeder extends Seeder
                 'nombre'                => $nombre,
                 'rtn'                   => $faker->unique()->numerify('0801##########'),
                 'descripcion'           => $descripcion,
-                'logo'                  => null,
-                'banner'                => null,
+                'logo'                  => $this->copiarImagen('comercios', $nombre . '-logo'),
+                'banner'                => $this->copiarImagen('comercios', $nombre . '-banner'),
                 'documento_rtn'         => $revisado ? $documento : null,
                 'documento_identidad'   => $revisado ? $documento : null,
                 'terminos_aceptados_at' => $now,
@@ -92,6 +94,13 @@ class ComerciosSeeder extends Seeder
                 'updated_at'            => $now,
             ]);
 
+            DB::table('usuarios')->where('id_usuario', $usuarios[$i])->update([
+                'correo'     => Str::slug($nombre, '.') . '@pideya.com',
+                // contraseña: nombre del comercio sin espacios + 123 (ej. SaborCatracho123)
+                'password'   => Hash::make(Str::studly($nombre) . '123'),
+                'updated_at' => $now,
+            ]);
+
             foreach ($suyas as $especialidad) {
                 DB::table('comercio_especialidad')->insert([
                     'id_comercio'     => $idComercio,
@@ -99,6 +108,24 @@ class ComerciosSeeder extends Seeder
                 ]);
             }
         }
+    }
+
+    // Copia database/seeders/imagenes/{carpeta}/{nombre}.(jpg|jpeg|png|webp) al disco public
+    // y devuelve la ruta guardada; si no existe la imagen devuelve null (queda sin foto).
+    private function copiarImagen(string $carpeta, string $nombre): ?string
+    {
+        foreach (['jpg', 'jpeg', 'png', 'webp'] as $extension) {
+            $archivo = database_path("seeders/imagenes/{$carpeta}/") . Str::slug($nombre) . '.' . $extension;
+
+            if (is_file($archivo)) {
+                $ruta = "{$carpeta}/" . basename($archivo);
+                Storage::disk('public')->put($ruta, file_get_contents($archivo));
+
+                return $ruta;
+            }
+        }
+
+        return null;
     }
 
     private function imagenDocumento(): string

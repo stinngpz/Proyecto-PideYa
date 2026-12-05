@@ -13,15 +13,20 @@ class CarritoItemsSeeder extends Seeder
 
         $carritos = DB::table('carritos')->orderBy('id_carrito')->get(['id_carrito', 'id_comercio']);
 
+        $conGrupos = DB::table('grupos_opciones')->pluck('id_comercio_producto')->all();
+
         $filas = [];
 
         foreach ($carritos as $i => $c) {
-            $productos = DB::table('comercio_productos')
+            $disponibles = DB::table('comercio_productos')
                 ->where('id_comercio', $c->id_comercio)
                 ->where('esta_disponible', 1)
-                ->inRandomOrder()
-                ->limit($i === 0 ? 3 : 1) 
                 ->pluck('id_comercio_producto');
+
+            // 2 productos por carrito (3 en el primero), con prioridad a los que tienen opciones
+            $productos = $disponibles->filter(fn ($id) => in_array($id, $conGrupos))->shuffle()
+                ->concat($disponibles->reject(fn ($id) => in_array($id, $conGrupos))->shuffle())
+                ->take($i === 0 ? 3 : 2);
 
             foreach ($productos as $idProducto) {
                 $filas[] = [

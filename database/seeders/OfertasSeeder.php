@@ -27,9 +27,16 @@ class OfertasSeeder extends Seeder
             }
         }
 
-        // Dos ofertas generales de la plataforma con cupón
+        // Ofertas generales de la plataforma con cupón
         $filas[] = $this->fila(null, 'Bienvenida PideYa', 'BIENVENIDA', 'porcentaje', 10, 200, $now);
         $filas[] = $this->fila(null, 'Ahorra L 50', 'AHORRA50', 'monto', 50, 300, $now);
+
+        // Más ofertas generales de la plataforma (cada pedido aplica como máximo una)
+        $filas[] = $this->fila(null, 'Fin de semana 15%', 'FINDE15', 'porcentaje', 15, 250, $now);
+        $filas[] = $this->fila(null, 'PideYa L 20', 'PIDEYA20', 'monto', 20, 120, $now);
+        $filas[] = $this->fila(null, 'Noche 10%', 'NOCHE10', 'porcentaje', 10, 180, $now);
+        $filas[] = $this->fila(null, 'Ahorra L 100', 'AHORRA100', 'monto', 100, 600, $now);
+        $filas[] = $this->fila(null, 'Combo 12%', 'COMBO12', 'porcentaje', 12, 350, $now);
 
         DB::table('ofertas')->insert($filas);
     }

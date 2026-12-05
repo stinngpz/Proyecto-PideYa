@@ -4,6 +4,8 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class ComercioProductosSeeder extends Seeder
 {
@@ -51,7 +53,7 @@ class ComercioProductosSeeder extends Seeder
                     'id_comercio'     => $comercio->id_comercio,
                     'id_producto'     => $productos[$producto],
                     'precio'          => $precio,
-                    'foto'            => null,
+                    'foto'            => $this->copiarImagen('productos', $producto),
                     // algunos agotados
                     'esta_disponible' => rand(1, 12) === 1 ? 0 : 1,
                     'stock'           => in_array($comercio->tipo, self::CON_STOCK, true) ? rand(10, 100) : null,
@@ -62,5 +64,23 @@ class ComercioProductosSeeder extends Seeder
         }
 
         DB::table('comercio_productos')->insert($filas);
+    }
+
+    // Copia database/seeders/imagenes/{carpeta}/{nombre}.(jpg|jpeg|png|webp) al disco public
+    // y devuelve la ruta guardada; si no existe la imagen devuelve null (queda sin foto).
+    private function copiarImagen(string $carpeta, string $nombre): ?string
+    {
+        foreach (['jpg', 'jpeg', 'png', 'webp'] as $extension) {
+            $archivo = database_path("seeders/imagenes/{$carpeta}/") . Str::slug($nombre) . '.' . $extension;
+
+            if (is_file($archivo)) {
+                $ruta = "{$carpeta}/" . basename($archivo);
+                Storage::disk('public')->put($ruta, file_get_contents($archivo));
+
+                return $ruta;
+            }
+        }
+
+        return null;
     }
 }
