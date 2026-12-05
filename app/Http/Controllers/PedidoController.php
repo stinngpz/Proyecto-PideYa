@@ -13,8 +13,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
-// Los pedidos nacen cuando el cliente paga su carrito, con los montos
-// calculados por el sistema. Aquí solo se consultan y se cambia su estado.
 class PedidoController extends Controller
 {
     public function index(Request $request)
@@ -36,7 +34,6 @@ class PedidoController extends Controller
 
     public function show(Pedido $pedido)
     {
-        // Productos del pedido con sus opciones, y el historial de estados
         $pedido->load(['cliente', 'comercio', 'sucursal', 'estado', 'detalles.opciones', 'historialEstados.estadoNuevo', 'historialEstados.usuario', 'comision', 'facturas']);
         $estados = EstadoPedido::orderBy('orden')->get();
 
@@ -51,7 +48,6 @@ class PedidoController extends Controller
             return back()->with('error', 'El pedido ya está en ese estado.');
         }
 
-        // Se actualiza el pedido y se guarda el cambio en el historial a la vez
         DB::transaction(function () use ($request, $pedido, $nuevoEstado) {
             HistorialEstado::create([
                 'id_pedido'       => $pedido->id_pedido,
@@ -66,6 +62,10 @@ class PedidoController extends Controller
                 'motivo_cancelacion' => $request->motivo_cancelacion,
             ]);
         });
+
+        if (EstadoPedido::find($nuevoEstado)?->nombre === 'Cancelado') {
+            $pedido->devolverStock();
+        }
 
         $mensaje = 'Estado del pedido actualizado correctamente.';
 

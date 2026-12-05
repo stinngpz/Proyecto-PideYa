@@ -14,6 +14,7 @@
             'nuevaDireccion' => route('direcciones.index'),
             'carritoPagina'  => route('carrito.pagina'),
             'inicio'         => url('/cliente'),
+            'misPedidos'     => url('/mis-pedidos'),
         ],
     ]) }}">
         <p class="p-6 text-sm text-gray-500">Cargando checkout...</p>

@@ -7,7 +7,6 @@ class MenuHelper
     
     public static function getComercioMenu()
     {
-        // Ordenado como el portal de PedidosYa
         return [
             [
                 'title' => 'Monitorea tu desempeño',
@@ -64,6 +63,7 @@ class MenuHelper
                         'subItems' => [
                             ['name' => 'Comercios', 'path' => '/admin/comercios'],
                             ['name' => 'Repartidores', 'path' => '/admin/repartidores'],
+                            ['name' => 'Tercera edad', 'path' => '/admin/tercera-edad'],
                         ],
                     ],
                     [
@@ -91,6 +91,7 @@ class MenuHelper
                 'title' => 'Finanzas',
                 'items' => [
                     ['icon' => 'charts', 'name' => 'Comisiones', 'path' => '/admin/comisiones'],
+                    ['icon' => 'calendar', 'name' => 'Metas de repartidores', 'path' => '/admin/metas'],
                     ['icon' => 'pages', 'name' => 'Facturación SAR', 'path' => '/admin/facturacion'],
                 ],
             ],
@@ -131,8 +132,7 @@ class MenuHelper
         return self::quitarPendientes($menu);
     }
 
-    // Oculta las opciones que todavía apuntan a '#' (módulos sin terminar).
-    // Cuando un módulo esté listo, basta con poner su ruta en 'path' para que aparezca.
+    // quita las opciones con path '#' (sin terminar)
     private static function quitarPendientes(array $menu): array
     {
         $resultado = [];

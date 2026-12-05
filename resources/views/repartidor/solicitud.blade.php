@@ -81,13 +81,11 @@
 
             <div class="grid gap-4 sm:grid-cols-2">
                 <div>
-                    <label class="mb-1 block text-sm font-medium dark:text-gray-300">Foto del DNI</label>
-                    <input type="file" name="foto_dni" accept=".jpg,.jpeg,.png,.webp" required class="w-full text-sm dark:text-gray-300">
+                    @include('comercio.partials.archivo', ['nombre' => 'foto_dni', 'etiqueta' => 'Foto del DNI', 'ayuda' => 'JPG, PNG o WEBP', 'actual' => null])
                     @error('foto_dni') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label class="mb-1 block text-sm font-medium dark:text-gray-300">Foto de la licencia</label>
-                    <input type="file" name="foto_licencia" accept=".jpg,.jpeg,.png,.webp" required class="w-full text-sm dark:text-gray-300">
+                    @include('comercio.partials.archivo', ['nombre' => 'foto_licencia', 'etiqueta' => 'Foto de la licencia', 'ayuda' => 'JPG, PNG o WEBP', 'actual' => null])
                     @error('foto_licencia') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                 </div>
             </div>

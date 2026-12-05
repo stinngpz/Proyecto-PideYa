@@ -105,3 +105,10 @@
     @endif
 </div>
 @endsection
+
+@push('scripts')
+<script>
+// Comandas en tiempo real: si entra un pedido nuevo, la lista se actualiza sola (después del sonido)
+window.addEventListener('pideya-pedido-nuevo', () => setTimeout(() => location.reload(), 2500));
+</script>
+@endpush

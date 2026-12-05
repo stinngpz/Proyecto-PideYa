@@ -51,6 +51,9 @@
                 @if ($pedido->descuento > 0)
                     <div class="flex justify-between text-green-700"><dt>Descuento</dt><dd>- L {{ number_format($pedido->descuento, 2) }}</dd></div>
                 @endif
+                @if ($pedido->descuento_tercera_edad > 0)
+                    <div class="flex justify-between text-green-700"><dt>Descuento tercera edad</dt><dd>- L {{ number_format($pedido->descuento_tercera_edad, 2) }}</dd></div>
+                @endif
                 <div class="flex justify-between"><dt class="text-gray-500">Envío</dt><dd>L {{ number_format($pedido->tarifa_envio, 2) }}</dd></div>
                 <div class="flex justify-between"><dt class="text-gray-500">ISV</dt><dd>L {{ number_format($pedido->isv, 2) }}</dd></div>
                 @if ($pedido->propina > 0)
@@ -86,6 +89,28 @@
                     @endif
                 </div>
             @endif
+
+            {{-- Repartidor --}}
+            @if (in_array($pedido->estado?->nombre, ['En Cocina', 'Asignado a Repartidor', 'En Ruta', 'Entregado'], true))
+                <div class="{{ $tarjeta }} space-y-2 text-sm">
+                    <h2 class="font-semibold text-gray-800 dark:text-white">Repartidor</h2>
+                    @if ($asignacion)
+                        <p class="font-medium">{{ $asignacion->repartidor?->usuario?->nombre }} {{ $asignacion->repartidor?->usuario?->apellido }}</p>
+                        <p class="text-gray-500">
+                            {{ match ($asignacion->estado) { 'asignada' => 'Esperando que acepte', 'aceptada' => 'Aceptó el pedido', default => 'Entregó el pedido' } }}
+                        </p>
+                    @else
+                        @php $avisados = $pedido->repartidoresElegibles()->count(); @endphp
+                        <p class="font-medium text-amber-700">Esperando que un repartidor acepte</p>
+                        <p class="text-gray-500">
+                            {{ $avisados > 0
+                                ? 'Se avisó a ' . $avisados . ' ' . ($avisados === 1 ? 'repartidor' : 'repartidores') . ' de la zona. El primero que acepte se lo lleva; si aceptan al mismo tiempo, gana el más cercano.'
+                                : 'No hay repartidores disponibles en la zona ahora. En cuanto uno se conecte, le aparecerá el pedido.' }}
+                        </p>
+                    @endif
+                </div>
+            @endif
+
 
             {{-- Cliente y entrega --}}
             <div class="{{ $tarjeta }} space-y-2 text-sm">

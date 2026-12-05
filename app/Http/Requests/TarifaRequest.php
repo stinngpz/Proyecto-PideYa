@@ -43,7 +43,7 @@ class TarifaRequest extends FormRequest
         ];
     }
 
-    // "unique" no revisa los valores vacíos, así que la tarifa general se valida aparte
+    // unique ignora null, la general se valida aparte
     public function withValidator($validator): void
     {
         $validator->after(function ($validator) {

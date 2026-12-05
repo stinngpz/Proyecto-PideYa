@@ -20,6 +20,14 @@ class MetasRepartidorSeeder extends Seeder
 
         $repartidores = DB::table('repartidores')->orderBy('id_repartidor')->pluck('id_repartidor');
 
+        // Entregas completadas en la semana de la meta
+        $entregas = DB::table('asignaciones_pedido')
+            ->where('estado', 'completada')
+            ->whereBetween('fecha_asignacion', [$inicio, $fin])
+            ->selectRaw('id_repartidor, count(*) as total')
+            ->groupBy('id_repartidor')
+            ->pluck('total', 'id_repartidor');
+
         $filas = [];
 
         foreach ($repartidores as $i => $idRepartidor) {
@@ -30,7 +38,7 @@ class MetasRepartidorSeeder extends Seeder
                 'fecha_inicio'        => $inicio,
                 'fecha_fin'           => $fin,
                 'meta_entregas'       => $meta,
-                'entregas_realizadas' => 0,
+                'entregas_realizadas' => (int) ($entregas[$idRepartidor] ?? 0),
                 'bono'                => $meta * 10, // 10 lempiras por entrega de la meta
                 'created_at'          => $now,
                 'updated_at'          => $now,

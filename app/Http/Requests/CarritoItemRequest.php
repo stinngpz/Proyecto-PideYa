@@ -6,9 +6,15 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class CarritoItemRequest extends FormRequest
 {
+    // Invitados y clientes; comercio, repartidor y admin no compran
     public function authorize(): bool
     {
-        return true;
+        return !$this->user() || $this->user()->rol === 'cliente';
+    }
+
+    protected function failedAuthorization()
+    {
+        throw new \Illuminate\Auth\Access\AuthorizationException('Solo los clientes pueden hacer pedidos.');
     }
 
     public function rules(): array

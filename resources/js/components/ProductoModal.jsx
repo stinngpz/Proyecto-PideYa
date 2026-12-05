@@ -4,8 +4,8 @@ import { http, dinero, mensajeError, avisarCarrito } from '../lib/pideya';
 const MAX_NOTAS = 255;
 
 // Modal de personalización: opciones obligatorias (ej. término de cocción),
-// ingredientes extra, notas para cocina y cantidad, con el total en vivo.
-export default function ProductoModal({ comercioId, productoId, comercioAbierto = true, rol, onClose, onAgregado }) {
+// ingredientes extra, notas para el comercio y cantidad, con el total en vivo.
+export default function ProductoModal({ comercioId, productoId, comercioAbierto = true, esRestaurante = true, rol, onClose, onAgregado }) {
     const [producto, setProducto] = useState(null);
     const [cargando, setCargando] = useState(true);
     const [errorCarga, setErrorCarga] = useState(null);
@@ -106,7 +106,8 @@ export default function ProductoModal({ comercioId, productoId, comercioAbierto 
         }
     };
 
-    const puedePedir = rol === 'cliente';
+    // los invitados (sin rol) también arman su carrito; la cuenta se pide al pagar
+    const puedePedir = !rol || rol === 'cliente';
     const deshabilitado = !comercioAbierto || !producto?.disponible || faltantes.length > 0 || enviando;
 
     return (
@@ -199,14 +200,16 @@ export default function ProductoModal({ comercioId, productoId, comercioAbierto 
                                 })}
 
                                 <div>
-                                    <label htmlFor="notas-cocina" className="font-semibold text-gray-900 dark:text-white">Notas para cocina</label>
+                                    <label htmlFor="notas-cocina" className="font-semibold text-gray-900 dark:text-white">
+                                        {esRestaurante ? 'Notas para cocina' : 'Notas para el comercio'}
+                                    </label>
                                     <textarea
                                         id="notas-cocina"
                                         value={notas}
                                         maxLength={MAX_NOTAS}
                                         onChange={(e) => setNotas(e.target.value)}
                                         rows={3}
-                                        placeholder="Ej. sin cebolla, salsa aparte..."
+                                        placeholder={esRestaurante ? 'Ej. sin cebolla, salsa aparte...' : 'Ej. si no hay, cámbialo por una marca parecida...'}
                                         className="mt-2 w-full rounded-xl border border-gray-300 bg-white p-3 text-sm text-gray-800 outline-none focus:border-[#459361] focus:ring-2 focus:ring-[#76BB20]/30 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
                                     />
                                     <p className="mt-1 text-right text-xs text-gray-400">{notas.length}/{MAX_NOTAS}</p>
@@ -242,21 +245,15 @@ export default function ProductoModal({ comercioId, productoId, comercioAbierto 
                                     <button type="button" aria-label="Más" onClick={() => setCantidad((c) => Math.min(50, c + 1))} disabled={cantidad >= 50} className="size-11 text-lg font-semibold text-gray-700 disabled:opacity-30 dark:text-gray-200">+</button>
                                 </div>
 
-                                {rol === null || rol === undefined ? (
-                                    <a href="/login" className="flex h-11 flex-1 items-center justify-center rounded-xl bg-[#459361] px-4 text-sm font-semibold text-white hover:bg-[#3a7f53]">
-                                        Inicia sesión para pedir
-                                    </a>
-                                ) : (
-                                    <button
-                                        type="button"
-                                        onClick={() => agregar()}
-                                        disabled={!puedePedir || deshabilitado}
-                                        className="flex h-11 flex-1 items-center justify-between rounded-xl bg-[#459361] px-4 text-sm font-semibold text-white hover:bg-[#3a7f53] disabled:cursor-not-allowed disabled:opacity-50"
-                                    >
-                                        <span>{enviando ? 'Agregando...' : !puedePedir ? 'Solo para clientes' : !comercioAbierto ? 'Comercio cerrado' : 'Agregar al carrito'}</span>
-                                        <span>{dinero(total)}</span>
-                                    </button>
-                                )}
+                                <button
+                                    type="button"
+                                    onClick={() => agregar()}
+                                    disabled={!puedePedir || deshabilitado}
+                                    className="flex h-11 flex-1 items-center justify-between rounded-xl bg-[#459361] px-4 text-sm font-semibold text-white hover:bg-[#3a7f53] disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                    <span>{enviando ? 'Agregando...' : !puedePedir ? 'Solo para clientes' : !comercioAbierto ? 'Comercio cerrado' : 'Agregar al carrito'}</span>
+                                    <span>{dinero(total)}</span>
+                                </button>
                             </div>
                         </div>
                     </>

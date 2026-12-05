@@ -5,8 +5,6 @@ namespace App\Http\Controllers;
 use App\Http\Requests\DepartamentoRequest;
 use App\Models\Departamento;
 
-// Pantalla del admin "Departamentos y categorías" del catálogo global.
-// Las categorías se manejan en CategoriaController dentro de la misma pantalla.
 class DepartamentoController extends Controller
 {
     public function index()

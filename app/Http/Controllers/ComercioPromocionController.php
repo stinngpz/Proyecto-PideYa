@@ -10,7 +10,6 @@ use App\Models\OfertaProducto;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-// Promociones (ofertas) que el comercio crea para sus propios productos
 class ComercioPromocionController extends Controller
 {
     private function comercioDe(Request $request): Comercio
@@ -74,7 +73,7 @@ class ComercioPromocionController extends Controller
     {
         $oferta = Oferta::where('id_comercio', $this->comercioDe($request)->id_comercio)->findOrFail($id);
 
-        // Si ya se usó en un pedido, se conserva para el historial
+        // si ya se uso no se borra
         if (DetallePedido::where('id_oferta', $oferta->id_oferta)->exists() || $oferta->ofertasAplicadas()->exists()) {
             return response()->json(['message' => 'Esta promoción ya se usó en pedidos; pausala en lugar de eliminarla.'], 422);
         }

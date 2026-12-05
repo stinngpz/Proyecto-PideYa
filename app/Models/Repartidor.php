@@ -37,4 +37,14 @@ class Repartidor extends Model
     {
         return $this->hasMany(Vehiculo::class, 'id_repartidor', 'id_repartidor');
     }
+
+        public function asignaciones()
+    {
+        return $this->hasMany(AsignacionPedido::class, 'id_repartidor', 'id_repartidor');
+    }
+
+    public function metas()
+    {
+        return $this->hasMany(MetaRepartidor::class, 'id_repartidor', 'id_repartidor');
+    }
 }

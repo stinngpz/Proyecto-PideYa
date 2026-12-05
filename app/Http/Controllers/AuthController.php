@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Carrito;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegistroRequest;
 use App\Models\Comercio;
@@ -38,7 +39,6 @@ class AuthController extends Controller
                 'telefono' => $datos['telefono'],
                 'password' => $datos['password'],
                 'rol'      => $datos['rol'],
-                // El comercio entra de una vez para completar su cuenta; vende hasta que lo aprueben
                 'activo'   => true,
             ]);
 
@@ -67,12 +67,12 @@ class AuthController extends Controller
         Auth::login($usuario);
         $request->session()->regenerate();
 
-        return redirect()->route('panel');
+        return $this->despuesDeEntrar($request, $usuario);
     }
 
     public function ingresar(LoginRequest $request)
     {
-        // Contra ataques de fuerza bruta: máximo 5 intentos fallidos por correo y IP cada minuto
+        // 5 intentos por correo+IP
         $clave = 'login:' . Str::lower($request->correo) . '|' . $request->ip();
 
         if (RateLimiter::tooManyAttempts($clave, 5)) {
@@ -104,7 +104,19 @@ class AuthController extends Controller
         RateLimiter::clear($clave);
         $request->session()->regenerate();
 
-        return redirect()->route('panel');
+        return $this->despuesDeEntrar($request, Auth::user());
+    }
+
+    // El cliente conserva el carrito que armó como invitado y vuelve a donde iba (por ejemplo, al checkout)
+    private function despuesDeEntrar(Request $request, User $usuario)
+    {
+        if ($usuario->rol !== 'cliente') {
+            return redirect()->route('panel');
+        }
+
+        Carrito::pasarACuenta($request, $usuario);
+
+        return redirect()->intended(route('panel'));
     }
 
     public function panel()

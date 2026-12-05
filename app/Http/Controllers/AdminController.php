@@ -2,21 +2,63 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\AprobacionRequest;
+use App\Http\Requests\ComisionRequest;
+use App\Http\Requests\TerceraEdadRevisionRequest;
 use App\Models\Comercio;
 use App\Models\Comision;
+use App\Models\EstadoPedido;
+use App\Models\Pedido;
 use App\Models\Repartidor;
 use App\Models\TipoComercio;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
 
 class AdminController extends Controller
 {
-    public function tablero()
+    public function tablero(Request $request)
     {
+        $dias = in_array($request->input('dias'), ['7', '30', '90'], true) ? (int) $request->input('dias') : 30;
+        $desde = now()->subDays($dias - 1)->startOfDay();
+
+        $estados = EstadoPedido::pluck('id_estado', 'nombre');
+        $entregado = $estados['Entregado'] ?? 0;
+        $cancelado = $estados['Cancelado'] ?? 0;
+        $periodo = Pedido::where('fecha_creacion', '>=', $desde);
+
+        // Top 5 comercios con más ventas (pedidos entregados del periodo)
+        $porComercio = (clone $periodo)
+            ->where('id_estado', $entregado)
+            ->join('comercios', 'comercios.id_comercio', '=', 'pedidos.id_comercio')
+            ->selectRaw('comercios.nombre, count(*) as pedidos, sum(pedidos.total) as ventas')
+            ->groupBy('comercios.id_comercio', 'comercios.nombre')
+            ->orderByDesc('ventas')
+            ->get();
+
+        // Ingresos por día: lo cobrado a clientes y la comisión de PideYa
+        $porDia = (clone $periodo)
+            ->where('id_estado', $entregado)
+            ->selectRaw('date(pedidos.fecha_creacion) as dia, sum(pedidos.total) as ventas')
+            ->groupBy('dia')
+            ->pluck('ventas', 'dia');
+        $comisionPorDia = (clone $periodo)
+            ->where('id_estado', $entregado)
+            ->join('comisiones', 'comisiones.id_pedido', '=', 'pedidos.id_pedido')
+            ->selectRaw('date(pedidos.fecha_creacion) as dia, sum(comisiones.monto_comision) as comision')
+            ->groupBy('dia')
+            ->pluck('comision', 'dia');
+
+        $etiquetas = collect(range($dias - 1, 0))->map(fn ($i) => now()->subDays($i)->toDateString());
+
+        $completados = (clone $periodo)->where('id_estado', $entregado)->count();
+        $cancelados = (clone $periodo)->where('id_estado', $cancelado)->count();
+        $enCurso = (clone $periodo)->whereNotIn('id_estado', [$entregado, $cancelado])->count();
+
         return view('admin.tablero', [
+            'dias'                   => $dias,
             'comerciosAprobados'     => Comercio::where('estado_aprobacion', 'aprobado')->count(),
             'comerciosPendientes'    => Comercio::where('estado_aprobacion', 'pendiente')->count(),
             'repartidoresAprobados'  => Repartidor::where('estado_aprobacion', 'aprobado')->count(),
@@ -24,7 +66,24 @@ class AdminController extends Controller
                 ->whereIn('estado', ['disponible', 'ocupado'])->count(),
             'usuariosTotal'          => User::count(),
             'usuariosInactivos'      => User::where('activo', false)->count(),
-            'comisionesTotal'        => (float) Comision::sum('monto_comision'),
+            'ventasPeriodo'          => (float) $porComercio->sum('ventas'),
+            'comisionPeriodo'        => (float) $comisionPorDia->sum(),
+            'completados'            => $completados,
+            'cancelados'             => $cancelados,
+            'enCurso'                => $enCurso,
+            'top5'                   => $porComercio->take(5),
+            'grafica'                => [
+                'comercios' => [
+                    'nombres' => $porComercio->take(10)->pluck('nombre'),
+                    'ventas'  => $porComercio->take(10)->pluck('ventas')->map(fn ($v) => round((float) $v, 2)),
+                ],
+                'estados' => [$completados, $cancelados, $enCurso],
+                'dias'    => [
+                    'etiquetas' => $etiquetas->map(fn ($d) => Carbon::parse($d)->format('d/m')),
+                    'ventas'    => $etiquetas->map(fn ($d) => round((float) ($porDia[$d] ?? 0), 2)),
+                    'comision'  => $etiquetas->map(fn ($d) => round((float) ($comisionPorDia[$d] ?? 0), 2)),
+                ],
+            ],
         ]);
     }
 
@@ -79,12 +138,8 @@ class AdminController extends Controller
         ]);
     }
 
-    public function estadoComercio(Request $request, int $id)
+    public function estadoComercio(AprobacionRequest $request, int $id)
     {
-        $request->validate([
-            'estado' => ['required', Rule::in(['aprobado', 'rechazado', 'suspendido'])],
-        ]);
-
         $comercio = Comercio::with('usuario')->findOrFail($id);
         $aprobado = $request->estado === 'aprobado';
 
@@ -105,7 +160,6 @@ class AdminController extends Controller
         ]]);
     }
 
-    // Muestra la constancia de RTN o la identidad que subió el comercio (disco privado).
     public function documentoComercio(int $id, string $tipo)
     {
         $ruta = Comercio::findOrFail($id)->{'documento_' . $tipo};
@@ -117,8 +171,6 @@ class AdminController extends Controller
         return response()->file(Storage::disk('local')->path($ruta));
     }
 
-    // Muestra el DNI o la licencia guardados en el disco privado.
-    // La ruta está dentro del grupo del admin, así que nadie más puede verlos.
     public function documentoRepartidor(int $id, string $tipo)
     {
         $repartidor = Repartidor::findOrFail($id);
@@ -143,12 +195,8 @@ class AdminController extends Controller
         return view('admin.repartidores', ['repartidores' => $repartidores]);
     }
 
-    public function estadoRepartidor(Request $request, int $id)
+    public function estadoRepartidor(AprobacionRequest $request, int $id)
     {
-        $request->validate([
-            'estado' => ['required', Rule::in(['aprobado', 'rechazado', 'suspendido'])],
-        ]);
-
         $repartidor = Repartidor::with('usuario')->findOrFail($id);
         $aprobado = $request->estado === 'aprobado';
 
@@ -180,11 +228,9 @@ class AdminController extends Controller
         ]);
     }
 
-    public function actualizarComision(Request $request, int $id)
+    public function actualizarComision(ComisionRequest $request, int $id)
     {
-        $datos = $request->validate([
-            'porcentaje' => ['required', 'numeric', 'between:0,100'],
-        ]);
+        $datos = $request->validated();
 
         $comercio = Comercio::findOrFail($id);
         $comercio->update(['porcentaje_comision' => $datos['porcentaje']]);
@@ -192,5 +238,44 @@ class AdminController extends Controller
         return response()->json([
             'porcentaje' => number_format((float) $comercio->porcentaje_comision, 2, '.', ''),
         ]);
+    }
+
+    // Solicitudes de descuento de tercera edad: primero las pendientes
+    public function terceraEdad(Request $request)
+    {
+        $clientes = User::where('rol', 'cliente')
+            ->where('tercera_edad_estado', $request->input('estado', 'pendiente'))
+            ->orderByDesc('updated_at')
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('admin.tercera-edad', ['clientes' => $clientes]);
+    }
+
+    // La foto de la identidad está en el disco privado: solo se ve por esta ruta del admin
+    public function identidadTerceraEdad(int $id)
+    {
+        $ruta = User::where('rol', 'cliente')->findOrFail($id)->foto_dni;
+
+        if (!$ruta || !Storage::disk('local')->exists($ruta)) {
+            abort(404);
+        }
+
+        return response()->file(Storage::disk('local')->path($ruta));
+    }
+
+    public function resolverTerceraEdad(TerceraEdadRevisionRequest $request, int $id)
+    {
+        $datos = $request->validated();
+
+        $cliente = User::where('rol', 'cliente')->where('tercera_edad_estado', 'pendiente')->findOrFail($id);
+        $cliente->update([
+            'tercera_edad_estado' => $datos['estado'],
+            'tercera_edad_motivo' => $datos['estado'] === 'rechazado' ? $datos['motivo'] : null,
+        ]);
+
+        return response()->json(['mensaje' => $datos['estado'] === 'aprobado'
+            ? $cliente->nombre . ' ya tiene el descuento de ' . $cliente->porcentajeTerceraEdad() . ' %.'
+            : 'Solicitud rechazada.']);
     }
 }

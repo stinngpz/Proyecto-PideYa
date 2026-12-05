@@ -18,8 +18,10 @@ class CaiSeeder extends Seeder
             ->pluck('id_comercio')
             ->all();
 
-        $comercios[] = null;
-        $comercios[] = null;
+        // CAI de la plataforma (sin comercio); con los comercios activos suman 20 o más
+        for ($k = 0; $k < 4; $k++) {
+            $comercios[] = null;
+        }
 
         $filas = [];
 

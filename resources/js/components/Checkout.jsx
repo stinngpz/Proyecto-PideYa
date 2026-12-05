@@ -58,9 +58,14 @@ function Confirmacion({ pedido, urls }) {
                 </div>
             </dl>
 
-            <a href={urls.inicio} className="inline-block rounded-lg bg-[#459361] px-6 py-2.5 font-semibold text-white hover:bg-[#3b7d54]">
-                Volver al inicio
-            </a>
+            <div className="flex flex-wrap justify-center gap-3">
+                <a href={`${urls.misPedidos}/${pedido.id}`} className="inline-block rounded-lg bg-[#459361] px-6 py-2.5 font-semibold text-white hover:bg-[#3b7d54]">
+                    Seguir mi pedido
+                </a>
+                <a href={urls.inicio} className="inline-block rounded-lg border border-[#459361] px-6 py-2.5 font-semibold text-[#459361]">
+                    Volver al inicio
+                </a>
+            </div>
         </div>
     );
 }

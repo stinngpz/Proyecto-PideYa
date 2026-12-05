@@ -5,8 +5,7 @@ namespace App\Http\Requests\Concerns;
 use App\Models\TipoComercio;
 use Illuminate\Validation\Rule;
 
-// Reglas compartidas por el registro y el perfil del comercio:
-// restaurante => elige especialidades; tienda => elige su tipo
+// Se usa en RegistroRequest y PerfilRequest
 trait ReglasTipoNegocio
 {
     protected function reglasTipoNegocio(bool $obligatorio = true): array

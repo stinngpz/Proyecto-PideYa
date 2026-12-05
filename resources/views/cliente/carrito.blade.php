@@ -12,6 +12,7 @@
             'nuevaDireccion' => route('direcciones.index'),
             'inicio'         => url('/cliente'),
         ],
+        'invitado' => auth()->guest(),
     ]) }}">
         <p class="p-6 text-sm text-gray-500">Cargando tu carrito...</p>
     </div>

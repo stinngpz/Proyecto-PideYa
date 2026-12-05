@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ConfirmarPedidoRequest;
+use App\Http\Requests\CotizacionRequest;
 use App\Models\Carrito;
+use App\Models\ComercioProducto;
 use App\Models\DetallePedido;
 use App\Models\Direccion;
 use App\Models\EstadoPedido;
@@ -13,7 +16,6 @@ use App\Support\Cotizacion;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 
 class CheckoutController extends Controller
 {
@@ -27,12 +29,9 @@ class CheckoutController extends Controller
         return view('cliente.checkout');
     }
 
-    public function cotizar(Request $request)
+    public function cotizar(CotizacionRequest $request)
     {
-        $datos = $request->validate([
-            'id_direccion' => ['required', 'integer'],
-            'propina'      => ['nullable', 'numeric', 'min:0', 'max:500'],
-        ]);
+        $datos = $request->validated();
 
         $carrito = $this->carritoVigente($request);
         if (!$carrito) {
@@ -45,7 +44,7 @@ class CheckoutController extends Controller
         }
 
         try {
-            $cotizacion = Cotizacion::calcular($carrito, $direccion, (float) ($datos['propina'] ?? 0));
+            $cotizacion = Cotizacion::calcular($carrito, $direccion, (float) ($datos['propina'] ?? 0), $request->user());
         } catch (\DomainException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
         }
@@ -55,17 +54,9 @@ class CheckoutController extends Controller
         return response()->json($cotizacion);
     }
 
-    public function confirmar(Request $request)
+    public function confirmar(ConfirmarPedidoRequest $request)
     {
-        $datos = $request->validate([
-            'id_direccion'  => ['required', 'integer'],
-            'instrucciones' => ['nullable', 'string', 'max:255'],
-            'metodo_pago'   => ['required', Rule::in(['simulado'])],
-            'propina'       => ['nullable', 'numeric', 'min:0', 'max:500'],
-        ], [
-            'instrucciones.max' => 'Las instrucciones de entrega pueden tener hasta 255 caracteres.',
-            'propina.max'       => 'La propina máxima es de L 500.00.',
-        ]);
+        $datos = $request->validated();
 
         $usuario = $request->user();
         $carrito = $this->carritoVigente($request);
@@ -85,7 +76,7 @@ class CheckoutController extends Controller
         }
 
         try {
-            $cotizacion = Cotizacion::calcular($carrito, $direccion, (float) ($datos['propina'] ?? 0));
+            $cotizacion = Cotizacion::calcular($carrito, $direccion, (float) ($datos['propina'] ?? 0), $request->user());
         } catch (\DomainException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
         }
@@ -108,7 +99,25 @@ class CheckoutController extends Controller
                     throw new \DomainException('Este pedido ya fue confirmado.');
                 }
 
-                $pendiente = EstadoPedido::where('nombre', 'Pendiente')->firstOrFail();
+                // Las tiendas manejan inventario: se descuenta aquí. lockForUpdate evita que dos
+                // clientes se lleven la última unidad al mismo tiempo.
+                foreach (collect($cotizacion['lineas'])->groupBy('id_comercio_producto') as $idProducto => $lineas) {
+                    $producto = ComercioProducto::lockForUpdate()->find($idProducto);
+                    $cantidad = $lineas->sum('cantidad');
+
+                    if ($producto->stock === null) {
+                        continue;
+                    }
+                    if ($producto->stock < $cantidad) {
+                        throw new \DomainException('Solo quedan ' . $producto->stock . ' unidades de ' . $lineas->first()['nombre'] . '. Ajusta tu carrito.');
+                    }
+                    $producto->decrement('stock', $cantidad);
+                    if ($producto->stock <= 0) {
+                        $producto->update(['esta_disponible' => false]);
+                    }
+                }
+
+                $pendiente = EstadoPedido::where('nombre', 'Recibido')->firstOrFail();
 
                 $pedido = Pedido::create([
                     'id_cliente'            => $usuario->id_usuario,
@@ -125,6 +134,7 @@ class CheckoutController extends Controller
                     'tarifa_envio'          => $cotizacion['tarifa_envio'],
                     'pago_repartidor'       => $cotizacion['pago_repartidor'],
                     'descuento'             => $cotizacion['descuento'],
+                    'descuento_tercera_edad' => $cotizacion['descuento_tercera_edad'],
                     'base_gravada'          => $cotizacion['base_gravada'],
                     'isv'                   => $cotizacion['isv'],
                     'propina'               => $cotizacion['propina'],
@@ -188,7 +198,7 @@ class CheckoutController extends Controller
             'pedido' => [
                 'id'           => $pedido->id_pedido,
                 'comercio'     => $carrito->comercio->nombre,
-                'estado'       => 'Pendiente',
+                'estado'       => 'Recibido',
                 'total'        => (float) $pedido->total,
                 'eta_minutos'  => $pedido->eta_minutos,
                 'direccion'    => $direccion->nombre . ': ' . $direccion->detalle_calle,

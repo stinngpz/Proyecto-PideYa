@@ -9,7 +9,6 @@ use App\Models\Pedido;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
-// Reportes de ventas y finanzas del comercio
 class ComercioReporteController extends Controller
 {
     private function comercioDe(Request $request): Comercio
@@ -18,7 +17,7 @@ class ComercioReporteController extends Controller
             ?? abort(403, 'Tu cuenta no tiene un comercio registrado.');
     }
 
-    // Devuelve [desde, hasta, etiqueta] para el periodo elegido
+    // [desde, hasta, etiqueta]
     private function rango(string $periodo): array
     {
         return match ($periodo) {
@@ -75,7 +74,6 @@ class ComercioReporteController extends Controller
             'ventas'    => array_map(fn ($k) => isset($grupos[$k]) ? round((float) $grupos[$k]->sum('subtotal'), 2) : 0, $claves),
         ];
 
-        // Productos más vendidos del periodo
         $topProductos = DetallePedido::whereIn('id_pedido', $validos->pluck('id_pedido'))
             ->selectRaw('nombre_producto, sum(cantidad) as unidades, sum(subtotal_linea) as total')
             ->groupBy('nombre_producto')
@@ -98,7 +96,7 @@ class ComercioReporteController extends Controller
 
         $idEntregado = EstadoPedido::where('nombre', 'Entregado')->value('id_estado');
 
-        // Solo los pedidos entregados generan dinero para el comercio
+        // solo cuentan los entregados
         $pedidos = Pedido::where('id_comercio', $comercio->id_comercio)
             ->where('id_estado', $idEntregado)
             ->whereBetween('fecha_creacion', [$desde, $hasta])

@@ -4,8 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-// Lo que vende un restaurante (Hamburguesas, Pizza, Café...).
-// Es lo que el cliente ve como "Comidas" para filtrar restaurantes.
+// Hamburguesas, Pizza, Cafe...
 class Especialidad extends Model
 {
     protected $table = 'especialidades';

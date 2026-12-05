@@ -81,7 +81,7 @@ function Linea({ item, ocupado, onCantidad, onQuitar }) {
     );
 }
 
-export default function Carrito({ urls }) {
+export default function Carrito({ urls, invitado = false }) {
     const [carrito, setCarrito] = useState(null);
     const [direcciones, setDirecciones] = useState([]);
     const [idDireccion, setIdDireccion] = useState(null);
@@ -94,7 +94,7 @@ export default function Carrito({ urls }) {
     useEffect(() => {
         let activo = true;
 
-        Promise.all([peticion(urls.carrito), peticion(urls.direcciones)]).then(([rCarrito, rDirecciones]) => {
+        Promise.all([peticion(urls.carrito), invitado ? Promise.resolve({ ok: false }) : peticion(urls.direcciones)]).then(([rCarrito, rDirecciones]) => {
             if (!activo) return;
 
             if (!rCarrito.ok) {
@@ -121,7 +121,7 @@ export default function Carrito({ urls }) {
         idDireccion,
         propina: 0,
         clave: carrito ? `${carrito.subtotal}|${carrito.cantidad}` : null,
-        activo: Boolean(carrito),
+        activo: Boolean(carrito) && !invitado,
     });
 
     function aplicar(r) {
@@ -238,6 +238,25 @@ export default function Carrito({ urls }) {
             <aside className="h-fit space-y-5 rounded-2xl bg-white p-6 shadow lg:sticky lg:top-24 dark:bg-gray-800">
                 <h2 className="text-lg font-semibold text-gray-800 dark:text-white">Resumen</h2>
 
+                {invitado ? (
+                    <>
+                        <div className="flex justify-between text-sm">
+                            <span className="text-gray-500 dark:text-gray-400">Subtotal</span>
+                            <span className="font-semibold text-gray-800 dark:text-white">{dinero(carrito.subtotal)}</span>
+                        </div>
+                        <p className="rounded-lg bg-[#F0E7E2] p-3 text-sm text-[#022c22]">
+                            Para pagar, inicia sesión o crea tu cuenta. Tu carrito se guarda y el envío se calcula con tu dirección.
+                        </p>
+                        <a
+                            href={urls.checkout}
+                            className="block w-full rounded-lg bg-[#459361] py-3 text-center font-semibold text-white transition hover:bg-[#3b7d54]"
+                        >
+                            Continuar al pago
+                        </a>
+                    </>
+                ) : (
+                    <>
+
                 <div>
                     <label htmlFor="direccion" className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Entregar en</label>
                     {direcciones.length > 0 ? (
@@ -276,6 +295,8 @@ export default function Carrito({ urls }) {
                             Continuar al checkout
                         </button>
                         {motivoBloqueo && <p className="text-center text-sm text-gray-500 dark:text-gray-400">{motivoBloqueo}</p>}
+                    </>
+                )}
                     </>
                 )}
             </aside>

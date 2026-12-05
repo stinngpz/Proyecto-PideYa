@@ -16,7 +16,6 @@ class HorarioSucursal extends Model
         'hora_cierre',
     ];
 
-    // Días en el orden de la semana; la clave es el valor del enum de la tabla
     public const DIAS = [
         'lunes'     => 'Lunes',
         'martes'    => 'Martes',

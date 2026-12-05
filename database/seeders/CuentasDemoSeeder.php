@@ -7,10 +7,10 @@ use App\Models\Especialidad;
 use App\Models\TipoComercio;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
-// Cuentas fijas para entrar a probar cada rol.
-// El repartidor demo recibe su perfil en RepartidoresSeeder y el comercio demo
-// su sucursal, menú y CAI en los seeders que vienen después.
+// Cuentas para probar cada rol
 class CuentasDemoSeeder extends Seeder
 {
     public function run(): void
@@ -40,10 +40,13 @@ class CuentasDemoSeeder extends Seeder
                 'nombre'                => 'Restaurante Demo',
                 'rtn'                   => '08011990123456',
                 'descripcion'           => 'Comercio de prueba para el desarrollo del proyecto.',
+                'logo'                  => $this->copiarImagen('comercios', 'Restaurante Demo-logo'),
+                'banner'                => $this->copiarImagen('comercios', 'Restaurante Demo-banner'),
                 'documento_rtn'         => 'comercios/documento-ejemplo.png',
                 'documento_identidad'   => 'comercios/documento-ejemplo.png',
                 'terminos_aceptados_at' => now(),
                 'estado_aprobacion'     => 'aprobado',
+                'esta_activado'         => 1,
                 'calificacion'          => 4.5,
             ]
         );
@@ -51,5 +54,23 @@ class CuentasDemoSeeder extends Seeder
         $comercio->especialidades()->syncWithoutDetaching(
             Especialidad::whereIn('nombre', ['Hamburguesas', 'Pollo frito'])->pluck('id_especialidad')
         );
+    }
+
+    // Copia database/seeders/imagenes/{carpeta}/{nombre}.(jpg|jpeg|png|webp) al disco public
+    // y devuelve la ruta guardada; si no existe la imagen devuelve null (queda sin foto).
+    private function copiarImagen(string $carpeta, string $nombre): ?string
+    {
+        foreach (['jpg', 'jpeg', 'png', 'webp'] as $extension) {
+            $archivo = database_path("seeders/imagenes/{$carpeta}/") . Str::slug($nombre) . '.' . $extension;
+
+            if (is_file($archivo)) {
+                $ruta = "{$carpeta}/" . basename($archivo);
+                Storage::disk('public')->put($ruta, file_get_contents($archivo));
+
+                return $ruta;
+            }
+        }
+
+        return null;
     }
 }

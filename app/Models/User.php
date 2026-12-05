@@ -7,11 +7,12 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable;
 
     /**
      * The table associated with the model.
@@ -37,6 +38,11 @@ class User extends Authenticatable
         'telefono',
         'rtn_para_sar',
         'activo',
+        'dni',
+        'fecha_nacimiento',
+        'foto_dni',
+        'tercera_edad_estado',
+        'tercera_edad_motivo',
     ];
 
     /**
@@ -60,7 +66,27 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'activo' => 'boolean',
+            'fecha_nacimiento' => 'date',
         ];
+    }
+
+    public function edad(): ?int
+    {
+        return $this->fecha_nacimiento?->age;
+    }
+
+    // Ley del Adulto Mayor: 25 % de 60 a 79 años y 35 % de 80 en adelante, solo si el admin lo aprobó
+    public function porcentajeTerceraEdad(): int
+    {
+        if ($this->tercera_edad_estado !== 'aprobado' || $this->edad() === null) {
+            return 0;
+        }
+
+        return match (true) {
+            $this->edad() >= 80 => 35,
+            $this->edad() >= 60 => 25,
+            default             => 0,
+        };
     }
 
     /**

@@ -20,7 +20,6 @@
 @endsection
 
 @section('contenido')
-    {{-- Módulo 2.1: directorio de comercios (React) --}}
     <div data-react="Marketplace">
         <p class="py-10 text-center text-sm text-gray-500 dark:text-gray-400">Cargando comercios...</p>
     </div>

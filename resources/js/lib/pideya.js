@@ -28,4 +28,4 @@ export function mensajeError(e, porDefecto = 'Ocurrió un error. Intenta de nuev
 }
 
 export const avisarCarrito = (cantidad) =>
-    window.dispatchEvent(new CustomEvent('pideya-carrito', { detail: cantidad }));
+    window.dispatchEvent(new CustomEvent('carrito:actualizado', { detail: { cantidad } }));

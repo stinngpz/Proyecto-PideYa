@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Http\Requests\EspecialidadRequest;
 use App\Models\Especialidad;
 
-// Categorías de comida que eligen los restaurantes (Hamburguesas, Pizza...)
 class EspecialidadController extends Controller
 {
     public function store(EspecialidadRequest $request)

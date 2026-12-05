@@ -27,6 +27,7 @@ class Pedido extends Model
         'tarifa_envio',
         'pago_repartidor',
         'descuento',
+        'descuento_tercera_edad',
         'base_gravada',
         'isv',
         'propina',
@@ -47,6 +48,7 @@ class Pedido extends Model
             'tarifa_envio' => 'decimal:2',
             'pago_repartidor' => 'decimal:2',
             'descuento' => 'decimal:2',
+            'descuento_tercera_edad' => 'decimal:2',
             'base_gravada' => 'decimal:2',
             'isv' => 'decimal:2',
             'propina' => 'decimal:2',
@@ -117,5 +119,78 @@ class Pedido extends Model
     public function asignaciones()
     {
         return $this->hasMany(AsignacionPedido::class, 'id_pedido', 'id_pedido');
+    }
+
+    public function postulaciones()
+    {
+        return $this->hasMany(PostulacionPedido::class, 'id_pedido', 'id_pedido');
+    }
+
+    // Estados en los que el pedido ya puede salir a buscar repartidor
+    public const BUSCAN_REPARTIDOR = ['En Cocina'];
+
+    // A quiénes les sale el pedido: los repartidores disponibles de la zona de la sucursal;
+    // si en la zona no hay nadie, los de toda la ciudad (para que el pedido no se quede sin repartidor)
+    public function repartidoresElegibles()
+    {
+        $this->loadMissing('sucursal.zona');
+
+        $disponibles = fn () => Repartidor::where('estado', 'disponible')->where('estado_aprobacion', 'aprobado');
+
+        $deLaZona = $disponibles()->where('id_zona', $this->sucursal->id_zona)->get();
+
+        return $deLaZona->isNotEmpty()
+            ? $deLaZona
+            : $disponibles()->whereHas('zona', fn ($q) => $q->where('id_ciudad', $this->sucursal->zona?->id_ciudad))->get();
+    }
+
+    // Si el pedido se cancela, las unidades vuelven al inventario de la tienda
+    public function devolverStock(): void
+    {
+        foreach ($this->detalles()->get()->groupBy('id_comercio_producto') as $idProducto => $lineas) {
+            ComercioProducto::where('id_comercio_producto', $idProducto)
+                ->whereNotNull('stock')
+                ->increment('stock', $lineas->sum('cantidad'));
+        }
+    }
+
+    // Datos para los mapas de seguimiento (cliente y repartidor)
+    public function seguimiento(): array
+    {
+        $this->loadMissing(['estado', 'comercio', 'sucursal', 'asignaciones.repartidor.usuario']);
+
+        $asignacion = $this->asignaciones->where('estado', 'aceptada')->first();
+        $repartidor = $asignacion?->repartidor;
+        $simulacion = $asignacion?->simulacion();
+
+        if ($simulacion) {
+            $repartidor->update([
+                'latitud_actual'       => $simulacion['posicion']['lat'],
+                'longitud_actual'      => $simulacion['posicion']['lng'],
+                'ultima_actualizacion' => now(),
+            ]);
+        }
+
+        return [
+            'estado'     => $this->estado?->nombre,
+            'comercio'   => [
+                'nombre' => $this->comercio?->nombre,
+                'lat'    => (float) $this->sucursal?->latitud,
+                'lng'    => (float) $this->sucursal?->longitud,
+            ],
+            'destino'    => [
+                'direccion' => $this->direccion_entrega,
+                'lat'       => (float) $this->latitud_entrega,
+                'lng'       => (float) $this->longitud_entrega,
+            ],
+            'repartidor' => $repartidor && $repartidor->latitud_actual !== null ? [
+                'nombre' => $repartidor->usuario?->nombre,
+                'lat'    => (float) $repartidor->latitud_actual,
+                'lng'    => (float) $repartidor->longitud_actual,
+            ] : null,
+            'simulacion' => $simulacion && !$simulacion['termino']
+                ? ['ruta' => $simulacion['ruta'], 'km' => $simulacion['km'], 'min' => $simulacion['min']]
+                : null,
+        ];
     }
 }

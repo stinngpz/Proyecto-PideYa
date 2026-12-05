@@ -11,9 +11,34 @@
     <div>
         <h1 class="text-xl font-semibold text-gray-800 dark:text-white">Productos del catálogo</h1>
         <p class="mt-1 text-sm text-gray-500">
-            Todos los productos que usan los comercios. Aquí se corrigen nombres o categorías y se ocultan los que incumplen las políticas.
+            Catálogo general: los comercios eligen de aquí lo que venden y le ponen su precio.
         </p>
     </div>
+
+    <details class="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800" @if ($errors->any()) open @endif>
+        <summary class="cursor-pointer font-semibold text-[#459361]">+ Nuevo producto</summary>
+        <form data-fetch action="{{ route('admin.productos.store') }}" class="mt-4 grid gap-3 md:grid-cols-2">
+            <input type="text" name="nombre" maxlength="120" required placeholder="Nombre (ej. Refresco 600 ml)" class="{{ $campo }}">
+            <select name="id_categoria" required class="{{ $campo }}">
+                <option value="">Categoría</option>
+                @foreach ($departamentos as $departamento)
+                    <optgroup label="{{ $departamento->nombre }}">
+                        @foreach ($departamento->categorias as $categoria)
+                            <option value="{{ $categoria->id_categoria }}">{{ $categoria->nombre }}</option>
+                        @endforeach
+                    </optgroup>
+                @endforeach
+            </select>
+            <textarea name="descripcion" rows="2" maxlength="500" placeholder="Descripción (opcional)" class="{{ $campo }} md:col-span-2"></textarea>
+            <label class="text-sm text-gray-600 dark:text-gray-300">
+                Foto general (opcional, JPG/PNG/WEBP hasta 2 MB)
+                <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" class="mt-1 block w-full text-sm">
+            </label>
+            <div class="flex items-end justify-end">
+                <button class="rounded-lg bg-[#459361] px-5 py-2 text-sm font-semibold text-white">Agregar al catálogo</button>
+            </div>
+        </form>
+    </details>
 
     <p id="aviso" class="hidden rounded-lg bg-green-100 px-4 py-3 text-sm font-semibold text-green-800"></p>
     <div id="errores" class="hidden rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"></div>

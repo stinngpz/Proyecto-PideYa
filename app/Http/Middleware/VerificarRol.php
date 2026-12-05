@@ -17,7 +17,6 @@ class VerificarRol
     {
         $usuario = $request->user();
 
-        // Sin sesión, o con un rol que no está en la lista de la ruta: acceso denegado
         if (!$usuario || !in_array($usuario->rol, $roles, true)) {
             abort(403, 'No tienes permiso para acceder a esta sección.');
         }

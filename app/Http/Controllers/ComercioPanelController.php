@@ -15,7 +15,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
-// Pantallas que usa el comercio para completar y administrar su cuenta
 class ComercioPanelController extends Controller
 {
     private function comercioDe(Request $request): Comercio
@@ -64,7 +63,7 @@ class ComercioPanelController extends Controller
         $comercio = $this->comercioDe($request);
         $datos = $request->safe()->except(['logo', 'banner', 'grupo', 'especialidades']);
 
-        // El logo y la portada se ven en la tienda, por eso van al disco público
+        // logo y portada son publicos
         foreach (['logo', 'banner'] as $campo) {
             if ($request->hasFile($campo)) {
                 if ($comercio->$campo) {
@@ -77,7 +76,6 @@ class ComercioPanelController extends Controller
         DB::transaction(function () use ($comercio, $datos, $request) {
             $comercio->update($datos);
 
-            // Solo los restaurantes tienen categorías de comida
             $comercio->especialidades()->sync(
                 $request->input('grupo') === 'restaurante' ? $request->validated('especialidades', []) : []
             );
@@ -99,7 +97,7 @@ class ComercioPanelController extends Controller
 
         $datos = [];
 
-        // Los documentos son privados: solo los ven el comercio y el administrador
+        // documentos en disco privado
         foreach (['documento_rtn', 'documento_identidad'] as $campo) {
             if ($request->hasFile($campo)) {
                 if ($comercio->$campo) {
@@ -151,7 +149,7 @@ class ComercioPanelController extends Controller
         $sucursal = $this->comercioDe($request)->sucursales()->findOrFail($id);
         $dias = $request->validated('dias') ?? [];
 
-        // Se reemplaza la semana completa: los días sin marcar quedan cerrados
+        // se reemplaza toda la semana, lo que no se marca queda cerrado
         DB::transaction(function () use ($sucursal, $dias) {
             $sucursal->horarios()->delete();
 

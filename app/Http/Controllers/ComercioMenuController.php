@@ -12,7 +12,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
-// Menú del comercio: toma productos del catálogo global y les pone su precio
 class ComercioMenuController extends Controller
 {
     private function comercioDe(Request $request): Comercio
@@ -27,11 +26,11 @@ class ComercioMenuController extends Controller
 
         $menu = $comercio->productos()
             ->with('producto.categoria')
+            ->withCount('grupos')
             ->get()
             ->sortBy(fn ($item) => $item->producto?->nombre)
             ->groupBy(fn ($item) => $item->producto?->categoria?->nombre ?? 'Sin categoría');
 
-        // Productos del catálogo que todavía no están en su menú
         $yaTiene = $comercio->productos()->pluck('id_producto');
         $catalogo = Producto::where('activo', true)
             ->whereNotIn('id_producto', $yaTiene)
@@ -84,7 +83,13 @@ class ComercioMenuController extends Controller
     public function update(MenuProductoActualizarRequest $request, int $id)
     {
         $item = $this->comercioDe($request)->productos()->findOrFail($id);
-        $item->update($request->validated());
+        $datos = $request->validated();
+
+        // Con inventario, el stock manda: 0 lo deja agotado y más de 0 lo vuelve a habilitar
+        if (isset($datos['stock'])) {
+            $datos['esta_disponible'] = $datos['stock'] > 0;
+        }
+        $item->update($datos);
 
         return response()->json(['mensaje' => 'Producto actualizado.']);
     }
@@ -92,7 +97,16 @@ class ComercioMenuController extends Controller
     public function disponible(Request $request, int $id)
     {
         $item = $this->comercioDe($request)->productos()->findOrFail($id);
-        $item->update(['esta_disponible' => !$item->esta_disponible]);
+
+        if (!$item->esta_disponible && $item->stock !== null && $item->stock <= 0) {
+            return response()->json(['errors' => ['stock' => ['Ponle stock mayor a 0 y guarda para volver a venderlo.']]], 422);
+        }
+
+        // Al marcarlo agotado, un producto con inventario queda en 0
+        $item->update([
+            'esta_disponible' => !$item->esta_disponible,
+            'stock'           => $item->esta_disponible && $item->stock !== null ? 0 : $item->stock,
+        ]);
 
         return response()->json([
             'mensaje' => $item->esta_disponible ? 'El producto vuelve a estar disponible.' : 'Producto marcado como agotado.',
@@ -103,7 +117,7 @@ class ComercioMenuController extends Controller
     {
         $item = $this->comercioDe($request)->productos()->findOrFail($id);
 
-        // Si ya se vendió, se conserva para el historial de pedidos
+        // si ya se vendio no se borra
         if ($item->detallesPedido()->exists()) {
             return response()->json(['message' => 'Este producto ya tiene pedidos; márcalo como agotado en lugar de quitarlo.'], 422);
         }

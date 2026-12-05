@@ -8,7 +8,6 @@ use App\Models\Comercio;
 use App\Models\Factura;
 use App\Models\Pedido;
 
-// Pantalla "Facturación SAR" del admin: CAI de cada comercio y facturas emitidas
 class CaiController extends Controller
 {
     public function index()
@@ -20,7 +19,7 @@ class CaiController extends Controller
             ->orderByDesc('id_factura')
             ->paginate(15);
 
-        // Pedidos entregados que todavía no tienen factura vigente
+        // entregados sin factura
         $pendientes = Pedido::with('comercio')
             ->whereHas('estado', fn ($query) => $query->where('nombre', 'Entregado'))
             ->whereDoesntHave('facturas', fn ($query) => $query->where('estado', 'emitida'))
@@ -42,7 +41,7 @@ class CaiController extends Controller
         return response()->json(['mensaje' => 'CAI registrado correctamente.'], 201);
     }
 
-    // Activa o desactiva un CAI (no se edita: lo autoriza el SAR tal como está)
+    // el CAI no se edita, solo se activa/desactiva
     public function alternar(Cai $cai)
     {
         $cai->update(['activo' => !$cai->activo]);

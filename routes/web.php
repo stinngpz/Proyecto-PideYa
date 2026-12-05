@@ -23,17 +23,21 @@ use App\Http\Controllers\EspecialidadController;
 use App\Http\Controllers\ComercioPedidoController;
 use App\Http\Controllers\ComercioReporteController;
 use App\Http\Controllers\ComercioMenuController;
+use App\Http\Controllers\AdminMetaController;
+use App\Http\Controllers\ComercioExtraController;
+use App\Http\Controllers\ComercioOpcionController;
 use App\Http\Controllers\ComercioPromocionController;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\OfertaController;
 use App\Http\Controllers\CarritoController;
+use App\Http\Controllers\RepartidorPanelController;
+use App\Http\Controllers\ClientePedidoController;
 use App\Http\Controllers\CheckoutController;
 
 Route::get('/', fn () => redirect('/cliente'));
 
-Route::view('/cliente', 'cliente.inicio');
-
-Route::get('/cliente/comercios/{id}', [ClienteController::class, 'comercio'])->name('cliente.comercio');
+Route::get('/cliente', [ClienteController::class, 'inicio'])->middleware('sincache')->name('cliente.inicio');
+Route::get('/cliente/comercios/{id}', [ClienteController::class, 'comercio'])->whereNumber('id')->middleware('sincache')->name('cliente.comercio');
 
     Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'formulario'])->name('login');
@@ -50,10 +54,12 @@ Route::get('/cliente/comercios/{id}', [ClienteController::class, 'comercio'])->n
     Route::get('/perfil', [PerfilController::class, 'editar'])->name('perfil');
     Route::put('/perfil', [PerfilController::class, 'actualizar'])->name('perfil.actualizar');
     Route::put('/perfil/password', [PerfilController::class, 'cambiarPassword'])->name('perfil.password');
+    Route::post('/perfil/tercera-edad', [PerfilController::class, 'solicitarTerceraEdad'])->name('perfil.tercera_edad');
     Route::view('/soporte', 'cliente.soporte')->name('soporte');
 });
 
-    Route::middleware(['auth', 'sincache', 'rol:cliente'])->prefix('carrito')->name('carrito.')->group(function () {
+    // Carrito (JSON): también para invitados; la cuenta se pide hasta el checkout
+    Route::middleware(['sincache', 'throttle:60,1'])->prefix('carrito')->name('carrito.')->group(function () {
     Route::get('/', [CarritoController::class, 'show'])->name('show');
     Route::post('/items', [CarritoController::class, 'agregar'])->name('agregar');
     Route::patch('/items/{id}', [CarritoController::class, 'cantidad'])->name('cantidad');
@@ -61,8 +67,16 @@ Route::get('/cliente/comercios/{id}', [ClienteController::class, 'comercio'])->n
     Route::delete('/', [CarritoController::class, 'vaciar'])->name('vaciar');
 });
 
+    Route::middleware(['auth', 'sincache', 'rol:cliente'])->prefix('mis-pedidos')->name('cliente.pedidos.')->group(function () {
+    Route::get('/', [ClientePedidoController::class, 'index'])->name('index');
+    Route::get('/{id}', [ClientePedidoController::class, 'show'])->name('show');
+    Route::get('/{id}/seguimiento', [ClientePedidoController::class, 'seguimiento'])->name('seguimiento');
+    Route::get('/{id}/factura', [ClientePedidoController::class, 'factura'])->name('factura');
+});
+
+Route::get('/mi-carrito', [CheckoutController::class, 'carrito'])->middleware('sincache')->name('carrito.pagina');
+
     Route::middleware(['auth', 'sincache', 'rol:cliente'])->group(function () {
-    Route::get('/mi-carrito', [CheckoutController::class, 'carrito'])->name('carrito.pagina');
     Route::get('/checkout', [CheckoutController::class, 'checkout'])->name('checkout');
     Route::post('/checkout/cotizar', [CheckoutController::class, 'cotizar'])->name('checkout.cotizar');
     Route::post('/checkout', [CheckoutController::class, 'confirmar'])->name('checkout.confirmar');
@@ -90,9 +104,14 @@ Route::middleware(['auth', 'sincache', 'rol:admin'])->prefix('admin')->name('adm
     Route::patch('/comercios/{id}/estado', [AdminController::class, 'estadoComercio'])->name('comercios.estado');
 
     Route::get('/repartidores', [AdminController::class, 'repartidores'])->name('repartidores');
+    Route::resource('metas', AdminMetaController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::patch('/repartidores/{id}/estado', [AdminController::class, 'estadoRepartidor'])->name('repartidores.estado');
     Route::get('/repartidores/{id}/documento/{tipo}', [AdminController::class, 'documentoRepartidor'])
         ->whereIn('tipo', ['dni', 'licencia'])->name('repartidores.documento');
+
+    Route::get('/tercera-edad', [AdminController::class, 'terceraEdad'])->name('tercera_edad');
+    Route::get('/tercera-edad/{id}/identidad', [AdminController::class, 'identidadTerceraEdad'])->name('tercera_edad.identidad');
+    Route::patch('/tercera-edad/{id}', [AdminController::class, 'resolverTerceraEdad'])->name('tercera_edad.resolver');
 
     Route::get('/comisiones', [AdminController::class, 'comisiones'])->name('comisiones');
     Route::patch('/comisiones/{id}', [AdminController::class, 'actualizarComision'])->name('comisiones.actualizar');
@@ -113,6 +132,7 @@ Route::middleware(['auth', 'sincache', 'rol:admin'])->prefix('admin')->name('adm
     Route::put('/tipos-comercio/{tipo}', [TipoComercioController::class, 'update'])->name('tipos.update');
     Route::delete('/tipos-comercio/{tipo}', [TipoComercioController::class, 'destroy'])->name('tipos.destroy');
     Route::get('/productos', [ProductoController::class, 'index'])->name('productos.index');
+    Route::post('/productos', [ProductoController::class, 'store'])->name('productos.store');
     Route::put('/productos/{producto}', [ProductoController::class, 'update'])->name('productos.update');
     Route::patch('/productos/{producto}/activo', [ProductoController::class, 'alternar'])->name('productos.alternar');
     Route::delete('/productos/{producto}', [ProductoController::class, 'destroy'])->name('productos.destroy');
@@ -134,6 +154,7 @@ Route::middleware(['auth', 'sincache', 'rol:admin'])->prefix('admin')->name('adm
 Route::middleware(['auth', 'sincache', 'rol:comercio'])->group(function () {
     Route::get('/comercio', [ComercioPanelController::class, 'tablero'])->name('comercio.tablero');
 
+    // Completar cuenta (aunque este pendiente)
     Route::prefix('comercio')->name('comercio.')->group(function () {
         Route::get('/configuracion', [ComercioPanelController::class, 'configuracion'])->name('configuracion');
         Route::post('/configuracion', [ComercioPanelController::class, 'guardarConfiguracion'])->name('configuracion.guardar');
@@ -149,10 +170,17 @@ Route::middleware(['auth', 'sincache', 'rol:comercio'])->group(function () {
         Route::put('/menu/{id}', [ComercioMenuController::class, 'update'])->name('menu.update');
         Route::patch('/menu/{id}/disponible', [ComercioMenuController::class, 'disponible'])->name('menu.disponible');
         Route::delete('/menu/{id}', [ComercioMenuController::class, 'destroy'])->name('menu.destroy');
+
+        // Extras de cada producto: grupos (menu/{menu}/extras) y sus opciones (extras/{extra}/opciones)
+        Route::resource('menu.extras', ComercioExtraController::class)->only(['index', 'store', 'update', 'destroy'])->shallow();
+        Route::resource('extras.opciones', ComercioOpcionController::class)->only(['store', 'update', 'destroy'])
+            ->parameters(['opciones' => 'opcion'])->shallow();
     });
 
+    // Solo comercios aprobados
     Route::middleware('comercio.aprobado')->prefix('comercio')->name('comercio.')->group(function () {
         Route::get('/pedidos', [ComercioPedidoController::class, 'index'])->name('pedidos.index');
+        Route::get('/pedidos/novedades', [ComercioPedidoController::class, 'novedades'])->name('pedidos.novedades');
         Route::get('/pedidos/{id}', [ComercioPedidoController::class, 'show'])->name('pedidos.show');
         Route::patch('/pedidos/{id}/estado', [ComercioPedidoController::class, 'cambiarEstado'])->name('pedidos.estado');
 
@@ -180,7 +208,20 @@ Route::middleware(['auth', 'sincache', 'rol:repartidor'])->group(function () {
 });
 
 Route::middleware(['auth', 'sincache', 'rol:repartidor', 'aprobado'])->group(function () {
-    Route::view('/repartidor', 'repartidor.tablero', ['rol' => 'repartidor']);
+    Route::get('/repartidor', [RepartidorPanelController::class, 'tablero'])->name('repartidor.tablero');
+
+        Route::prefix('repartidor')->name('repartidor.')->group(function () {
+        Route::patch('/conexion', [RepartidorPanelController::class, 'conexion'])->name('conexion');
+        Route::post('/ubicacion', [RepartidorPanelController::class, 'ubicacion'])->name('ubicacion');
+        Route::post('/simulacion', [RepartidorPanelController::class, 'simular'])->name('simular');
+        Route::get('/novedades', [RepartidorPanelController::class, 'novedades'])->name('novedades');
+        Route::post('/pedidos/{id}/postular', [RepartidorPanelController::class, 'postular'])->name('postular');
+        Route::get('/pedidos/{id}/resultado', [RepartidorPanelController::class, 'resultado'])->name('resultado');
+        Route::patch('/asignaciones/{id}/aceptar', [RepartidorPanelController::class, 'aceptar'])->name('aceptar');
+        Route::patch('/asignaciones/{id}/rechazar', [RepartidorPanelController::class, 'rechazar'])->name('rechazar');
+        Route::patch('/asignaciones/{id}/recoger', [RepartidorPanelController::class, 'recoger'])->name('recoger');
+        Route::patch('/asignaciones/{id}/entregar', [RepartidorPanelController::class, 'entregar'])->name('entregar');
+    });
 
     Route::get('/repartidor/vehiculo', [VehiculoController::class, 'editar'])->name('vehiculo');
     Route::put('/repartidor/vehiculo', [VehiculoController::class, 'actualizar'])->name('vehiculo.actualizar');
@@ -193,6 +234,7 @@ Route::middleware(['auth', 'sincache', 'rol:admin'])->group(function () {
         Route::patch('/{pedido}/estado', [PedidoController::class, 'cambiarEstado'])->name('estado');
     });
 
+    // Catalogo y ciudades
     Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/catalogo', [DepartamentoController::class, 'index'])->name('catalogo');
         Route::post('/departamentos', [DepartamentoController::class, 'store'])->name('departamentos.store');

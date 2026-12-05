@@ -57,6 +57,36 @@
         </div>
     </div>
 
+    @if ($usuario->rol == 'cliente')
+        <div>
+            <h2 class="mb-2 font-semibold text-gray-800 dark:text-white">Descuento de tercera edad</h2>
+            <div class="flex items-center justify-between gap-4 rounded-2xl bg-white p-4 shadow dark:bg-gray-800">
+                <div>
+                    @switch($usuario->tercera_edad_estado)
+                        @case('aprobado')
+                            <p class="font-medium text-green-700">Aprobado: {{ $usuario->porcentajeTerceraEdad() }} % en restaurantes y cafeterías</p>
+                            <p class="text-sm text-gray-500">Se aplica solo al pagar. El repartidor puede pedirte tu identidad.</p>
+                            @break
+                        @case('pendiente')
+                            <p class="font-medium text-amber-700">En revisión</p>
+                            <p class="text-sm text-gray-500">El administrador está revisando tu identidad.</p>
+                            @break
+                        @case('rechazado')
+                            <p class="font-medium text-red-700">Rechazado</p>
+                            <p class="text-sm text-gray-500">{{ $usuario->tercera_edad_motivo }}</p>
+                            @break
+                        @default
+                            <p class="font-medium text-gray-800 dark:text-white">Para personas de 60 años o más</p>
+                            <p class="text-sm text-gray-500">25 % de 60 a 79 años y 35 % desde los 80, según la Ley del Adulto Mayor.</p>
+                    @endswitch
+                </div>
+                @if (in_array($usuario->tercera_edad_estado, ['ninguno', 'rechazado'], true))
+                    <button type="button" @click="modal = 'tercera'" class="shrink-0 text-sm font-semibold text-[#459361]">Solicitar</button>
+                @endif
+            </div>
+        </div>
+    @endif
+
     @if ($usuario->rol == 'repartidor' && $usuario->repartidor)
         <div>
             <h2 class="mb-2 font-semibold text-gray-800 dark:text-white">Datos de repartidor</h2>
@@ -188,6 +218,40 @@
             <div class="flex justify-end gap-3">
                 <button type="button" @click="modal = null" class="rounded-lg px-4 py-2 font-semibold text-gray-600 dark:text-gray-300">Cancelar</button>
                 <button class="rounded-lg bg-[#459361] px-4 py-2 font-semibold text-white">Guardar</button>
+            </div>
+        </form>
+    </div>
+
+    {{-- Modal: tercera edad --}}
+    <div x-show="modal === 'tercera'" x-cloak class="fixed inset-0 z-99999 flex items-center justify-center bg-black/50 p-4">
+        <form method="POST" action="{{ route('perfil.tercera_edad') }}" enctype="multipart/form-data" @click.outside="modal = null"
+              class="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 dark:bg-gray-800">
+            @csrf
+            <input type="hidden" name="modal" value="tercera">
+            <h3 class="text-lg font-semibold text-gray-800 dark:text-white">Descuento de tercera edad</h3>
+
+            <div>
+                <label class="mb-1 block text-sm font-medium dark:text-gray-300">Número de identidad</label>
+                <input type="text" name="dni" value="{{ old('dni', $usuario->dni) }}" maxlength="15" placeholder="0801-1960-00123" required
+                       class="w-full rounded-lg border border-gray-300 px-3 py-2">
+                @error('dni') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+            </div>
+            <div>
+                <label class="mb-1 block text-sm font-medium dark:text-gray-300">Fecha de nacimiento</label>
+                <input type="date" name="fecha_nacimiento" value="{{ old('fecha_nacimiento', $usuario->fecha_nacimiento?->format('Y-m-d')) }}" required
+                       class="w-full rounded-lg border border-gray-300 px-3 py-2">
+                @error('fecha_nacimiento') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+            </div>
+            <div>
+                <label class="mb-1 block text-sm font-medium dark:text-gray-300">Foto de tu identidad (JPG, PNG o WEBP, hasta 2 MB)</label>
+                <input type="file" name="foto_dni" accept="image/jpeg,image/png,image/webp" required class="w-full text-sm">
+                @error('foto_dni') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                <p class="mt-1 text-xs text-gray-500">Solo la ve el administrador para verificar tu edad.</p>
+            </div>
+
+            <div class="flex justify-end gap-3">
+                <button type="button" @click="modal = null" class="rounded-lg px-4 py-2 font-semibold text-gray-600 dark:text-gray-300">Cancelar</button>
+                <button class="rounded-lg bg-[#459361] px-4 py-2 font-semibold text-white">Enviar solicitud</button>
             </div>
         </form>
     </div>

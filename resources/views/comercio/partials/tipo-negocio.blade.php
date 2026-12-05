@@ -1,4 +1,4 @@
-{{-- Tipo de negocio como en PedidosYa: primero Restaurante o Tienda,
+{{-- Tipo de negocio: primero Restaurante o Tienda,
      y luego las categorías de comida (restaurante) o el tipo de tienda.
      Recibe: $tipos, $especialidades, $seleccion = ['grupo', 'tipo', 'especialidades'], $campo --}}
 @php

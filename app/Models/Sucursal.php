@@ -43,7 +43,6 @@ class Sucursal extends Model
         return $this->hasMany(HorarioSucursal::class, 'id_sucursal', 'id_sucursal');
     }
 
-    // Abierta si está activa y la hora actual cae dentro del horario de hoy
     public function estaAbierta(): bool
     {
         if (!$this->esta_activa) {
@@ -62,7 +61,7 @@ class Sucursal extends Model
 
         $ahora = $fecha->format('H:i:s');
 
-        // Si cierra después de medianoche (por ejemplo de 18:00 a 02:00)
+        // horario que pasa la medianoche, ej. 18:00 a 02:00
         if ($horario->hora_cierre < $horario->hora_apertura) {
             return $ahora >= $horario->hora_apertura || $ahora < $horario->hora_cierre;
         }

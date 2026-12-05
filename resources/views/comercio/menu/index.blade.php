@@ -39,7 +39,7 @@
 
                                 <div class="min-w-40 flex-1">
                                     <p class="font-medium text-gray-800 dark:text-white">{{ $item->producto?->nombre }}</p>
-                                    @if (!$item->esta_disponible)
+                                    @if (!$item->esta_disponible || ($item->stock !== null && $item->stock <= 0))
                                         <span class="text-xs font-semibold text-red-600">Agotado</span>
                                     @elseif ($item->stock !== null)
                                         <span class="text-xs text-gray-500">Quedan {{ $item->stock }}</span>
@@ -61,6 +61,9 @@
                                     <form id="{{ $f }}" data-fetch data-metodo="PUT" action="{{ route('comercio.menu.update', $item->id_comercio_producto) }}">
                                         <button class="text-[#459361]">Guardar</button>
                                     </form>
+                                    <a href="{{ route('comercio.menu.extras.index', $item->id_comercio_producto) }}" class="text-[#022c22] dark:text-white">
+                                        Extras{{ $item->grupos_count ? ' (' . $item->grupos_count . ')' : '' }}
+                                    </a>
                                     <form data-fetch data-metodo="PATCH" action="{{ route('comercio.menu.disponible', $item->id_comercio_producto) }}">
                                         <button class="{{ $item->esta_disponible ? 'text-orange-600' : 'text-[#459361]' }}">
                                             {{ $item->esta_disponible ? 'Agotado' : 'Disponible' }}

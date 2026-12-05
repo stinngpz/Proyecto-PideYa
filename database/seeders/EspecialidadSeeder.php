@@ -12,7 +12,7 @@ class EspecialidadSeeder extends Seeder
         $especialidades = [
             'Alitas', 'Café', 'Carnes', 'Comida china', 'Comida típica', 'Desayunos',
             'Hamburguesas', 'Heladería', 'Internacional', 'Mariscos', 'Pizza', 'Pollo asado',
-            'Pollo frito', 'Postres', 'Saludable', 'Sándwiches', 'Sushi', 'Tacos', 'Otras',
+            'Pollo frito', 'Postres', 'Saludable', 'Sándwiches', 'Sushi', 'Tacos', 'Panadería', 'Otras',
         ];
 
         foreach ($especialidades as $nombre) {

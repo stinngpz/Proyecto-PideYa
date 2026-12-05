@@ -8,7 +8,6 @@ use RuntimeException;
 
 class FacturaController extends Controller
 {
-    // Emite la factura de un pedido desde la pantalla de facturación
     public function store(Pedido $pedido)
     {
         try {
@@ -20,7 +19,6 @@ class FacturaController extends Controller
         return response()->json(['mensaje' => 'Factura ' . $factura->numeroFormateado() . ' emitida.'], 201);
     }
 
-    // Factura lista para imprimir
     public function show(Factura $factura)
     {
         $factura->load(['cai', 'pedido.comercio', 'pedido.sucursal', 'pedido.detalles.opciones']);
@@ -28,7 +26,7 @@ class FacturaController extends Controller
         return view('admin.factura', compact('factura'));
     }
 
-    // Una factura no se borra: se anula y el pedido puede volver a facturarse
+    // no se borra, se anula
     public function anular(Factura $factura)
     {
         if ($factura->estado === 'anulada') {
