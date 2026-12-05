@@ -203,7 +203,8 @@ class ComercioController extends Controller
         $items = ComercioProducto::where('id_comercio', $comercio->id_comercio)
             ->whereHas('producto', fn ($q) => $q->where('activo', true))
             ->with('producto.categoria')
-            ->withCount('grupos')
+            // Solo cuentan los grupos que el cliente puede ver: con alguna opción disponible
+            ->withCount(['grupos' => fn ($q) => $q->whereHas('opciones', fn ($o) => $o->where('esta_disponible', true))])
             ->get();
 
         $categorias = $items

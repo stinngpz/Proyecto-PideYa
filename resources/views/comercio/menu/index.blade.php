@@ -61,6 +61,9 @@
                                     <form id="{{ $f }}" data-fetch data-metodo="PUT" action="{{ route('comercio.menu.update', $item->id_comercio_producto) }}">
                                         <button class="text-[#459361]">Guardar</button>
                                     </form>
+                                    <a href="{{ route('comercio.menu.extras.index', $item->id_comercio_producto) }}" class="text-[#022c22] dark:text-white">
+                                        Extras{{ $item->grupos_count ? ' (' . $item->grupos_count . ')' : '' }}
+                                    </a>
                                     <form data-fetch data-metodo="PATCH" action="{{ route('comercio.menu.disponible', $item->id_comercio_producto) }}">
                                         <button class="{{ $item->esta_disponible ? 'text-orange-600' : 'text-[#459361]' }}">
                                             {{ $item->esta_disponible ? 'Agotado' : 'Disponible' }}

@@ -23,6 +23,8 @@ use App\Http\Controllers\EspecialidadController;
 use App\Http\Controllers\ComercioPedidoController;
 use App\Http\Controllers\ComercioReporteController;
 use App\Http\Controllers\ComercioMenuController;
+use App\Http\Controllers\ComercioExtraController;
+use App\Http\Controllers\ComercioOpcionController;
 use App\Http\Controllers\ComercioPromocionController;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\OfertaController;
@@ -166,6 +168,11 @@ Route::middleware(['auth', 'sincache', 'rol:comercio'])->group(function () {
         Route::put('/menu/{id}', [ComercioMenuController::class, 'update'])->name('menu.update');
         Route::patch('/menu/{id}/disponible', [ComercioMenuController::class, 'disponible'])->name('menu.disponible');
         Route::delete('/menu/{id}', [ComercioMenuController::class, 'destroy'])->name('menu.destroy');
+
+        // Extras de cada producto: grupos (menu/{menu}/extras) y sus opciones (extras/{extra}/opciones)
+        Route::resource('menu.extras', ComercioExtraController::class)->only(['index', 'store', 'update', 'destroy'])->shallow();
+        Route::resource('extras.opciones', ComercioOpcionController::class)->only(['store', 'update', 'destroy'])
+            ->parameters(['opciones' => 'opcion'])->shallow();
     });
 
     // Solo comercios aprobados

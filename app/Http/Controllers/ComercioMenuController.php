@@ -26,6 +26,7 @@ class ComercioMenuController extends Controller
 
         $menu = $comercio->productos()
             ->with('producto.categoria')
+            ->withCount('grupos')
             ->get()
             ->sortBy(fn ($item) => $item->producto?->nombre)
             ->groupBy(fn ($item) => $item->producto?->categoria?->nombre ?? 'Sin categoría');
