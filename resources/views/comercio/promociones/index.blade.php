@@ -61,10 +61,12 @@
 
                     <div class="mt-auto flex gap-4 border-t border-gray-100 pt-3 text-sm font-semibold dark:border-gray-700">
                         <form data-fetch data-metodo="PATCH" action="{{ route('comercio.promociones.alternar', $promo->id_oferta) }}">
+                            @csrf
                             <button class="{{ $promo->activa ? 'text-orange-600' : 'text-[#459361]' }}">{{ $promo->activa ? 'Pausar' : 'Reanudar' }}</button>
                         </form>
                         <form data-fetch data-metodo="DELETE" data-confirmar="¿Eliminar la promoción {{ $promo->nombre }}?"
                               action="{{ route('comercio.promociones.destroy', $promo->id_oferta) }}" class="ms-auto">
+                            @csrf
                             <button class="text-red-600">Eliminar</button>
                         </form>
                     </div>
@@ -77,6 +79,7 @@
         </div>
 
         <form data-fetch action="{{ route('comercio.promociones.store') }}" class="{{ $tarjeta }} h-fit space-y-4">
+            @csrf
             <h2 class="font-semibold text-gray-800 dark:text-white">Nueva promoción</h2>
 
             @if ($productos->isEmpty())

@@ -65,7 +65,7 @@ class ComercioController extends Controller
             'tipo:id_tipo_comercio,nombre,grupo',
             'especialidades',
             'sucursales' => fn ($q) => $q->where('esta_activa', true)->with('horarios'),
-            'ofertas'    => fn ($q) => $q->vigentes(),
+            'ofertas'    => fn ($q) => $q->vigentes()->automaticas(),
         ]);
     }
 
@@ -198,7 +198,7 @@ class ComercioController extends Controller
     {
         $comercio = $this->conRelaciones()->findOrFail($id);
 
-        $ofertas = $comercio->ofertas()->vigentes()->with('ofertaProductos')->orderBy('fecha_fin')->get()
+        $ofertas = $comercio->ofertas()->vigentes()->automaticas()->with('ofertaProductos')->orderBy('fecha_fin')->get()
             ->map(fn ($o) => [
                 'id'          => $o->id_oferta,
                 'nombre'      => $o->nombre,
@@ -225,7 +225,7 @@ class ComercioController extends Controller
 
         // Productos que están en alguna promo vigente del comercio => etiqueta de la promo
         $enOferta = [];
-        foreach ($comercio->ofertas()->vigentes()->with('ofertaProductos')->get() as $oferta) {
+        foreach ($comercio->ofertas()->vigentes()->automaticas()->with('ofertaProductos')->get() as $oferta) {
             foreach ($oferta->ofertaProductos as $op) {
                 $enOferta[$op->id_comercio_producto] ??= $oferta->etiqueta();
             }

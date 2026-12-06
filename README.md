@@ -6,11 +6,11 @@ Sitio en producción: https://pideya.site
 
 ## Funcionalidades
 
-- **Cliente:** vitrina con buscador y filtros por ciudad, zona y categoría; menú del comercio con personalización de productos; carrito de comercio único; checkout con dirección en mapa, tarifa de envío por kilómetro, cupones, propina y descuento de tercera edad; seguimiento del pedido en vivo con mapa.
-- **Comercio afiliado:** tablero de pedidos entrantes con alerta sonora, menú con precios, stock y fotos, sucursales con ubicación en mapa, horarios, promociones, reportes y finanzas.
+- **Cliente:** vitrina con buscador y filtros por ciudad, zona y categoría; menú del comercio con personalización de productos; carrito de comercio único; checkout con dirección en mapa, tarifa de envío por kilómetro, ofertas automáticas, cupón de descuento, propina y descuento de tercera edad; seguimiento del pedido en vivo con mapa.
+- **Comercio afiliado:** tablero de pedidos entrantes con alerta sonora, menú con precios, stock, fotos y extras (término, ingredientes), sucursales con ubicación en mapa, horarios, promociones, reportes y finanzas.
 - **Repartidor:** solicitud con documentos, pedidos disponibles de su zona, asignación al más cercano a la sucursal, entrega con ubicación en vivo y metas.
-- **Administrador:** aprobación de comercios y repartidores, usuarios, catálogo, zonas, tarifas, comisiones, facturación SAR y dashboard con gráficos.
-- **Facturación SAR:** CAI, correlativo de 16 caracteres, RTN, gravado e ISV 15 % separando productos y envío, lista para imprimir o guardar en PDF.
+- **Administrador:** aprobación de comercios y repartidores, usuarios, catálogo, zonas, tarifas, sucursales, asignaciones, metas de repartidores, ofertas y cupones de la plataforma, comisiones, facturación SAR y dashboard con gráficos.
+- **Facturación SAR:** CAI, correlativo de 16 caracteres, RTN, gravado e ISV 15 % separando productos y envío, para imprimir en hoja carta o tirilla térmica de 80 mm o guardar en PDF.
 
 Estados del pedido: Recibido → En Cocina → Asignado a Repartidor → En Ruta → Entregado (o Cancelado).
 
@@ -75,7 +75,8 @@ Comandas para comercios (requiere token con `Authorization: Bearer <token>`):
 
 - Contraseñas con bcrypt, protección CSRF y validación con FormRequest.
 - Acceso por rol con middleware (`admin`, `comercio`, `repartidor`, `cliente`).
-- Subida de imágenes con 4 candados: tipo por extensión, tipo real del contenido, máximo 2 MB y nombre aleatorio (UUID); los documentos personales se guardan en un disco privado.
+- Subida de imágenes con 4 candados: lista blanca de extensiones, tipo MIME real con `getMimeType()`, máximo 2 MB y nombre aleatorio (UUID); los documentos personales se guardan en un disco privado.
+- Restricciones CHECK en la base de datos para montos, porcentajes, fechas y totales de pedidos y facturas.
 
 ## Pruebas
 

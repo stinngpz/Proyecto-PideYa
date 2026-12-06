@@ -26,6 +26,8 @@ class OfertaController extends Controller
                     'id'        => $o->id_oferta,
                     'nombre'    => $o->nombre,
                     'etiqueta'  => $o->etiqueta(),
+                    // Si tiene código, el cliente lo escribe en el checkout para activarla
+                    'codigo'    => $o->codigo_cupon,
                     'minimo'    => (float) $o->monto_minimo,
                     'hasta'     => $o->fecha_fin->format('d/m'),
                     'productos' => $o->ofertaProductos->count(),

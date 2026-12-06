@@ -90,10 +90,12 @@
                             <td class="px-4 py-3">
                                 <div class="flex gap-3 font-semibold">
                                     <form id="{{ $f }}" data-fetch data-metodo="PUT" action="{{ route('admin.metas.update', $r->meta->id_meta) }}">
+                                        @csrf
                                         <button class="text-[#459361]">Guardar</button>
                                     </form>
                                     <form data-fetch data-metodo="DELETE" data-confirmar="¿Quitar la meta de {{ $r->usuario?->nombre }}?"
                                           action="{{ route('admin.metas.destroy', $r->meta->id_meta) }}">
+                                        @csrf
                                         <button class="text-red-600">Quitar</button>
                                     </form>
                                 </div>
@@ -109,6 +111,7 @@
         {{-- Asignar meta: solo para la semana en curso --}}
         @if ($atras === 0)
             <form data-fetch action="{{ route('admin.metas.store') }}" class="{{ $tarjeta }} h-fit space-y-4">
+                @csrf
                 <h2 class="font-semibold text-gray-800 dark:text-white">Asignar meta</h2>
                 @if ($sinMeta->isEmpty())
                     <p class="text-sm text-gray-500">Todos los repartidores aprobados ya tienen meta esta semana.</p>

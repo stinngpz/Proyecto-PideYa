@@ -18,13 +18,14 @@ class OfertasSeeder extends Seeder
 
         $filas = [];
 
-        // Una oferta por comercio pero sin cupon 
+        // Cada comercio tiene una promoción, pero solo 1 de cada 3 está vigente:
+        // las demás ya vencieron o el comercio las pausó (sirven de historial para pedidos viejos)
         foreach ($comercios as $i => $c) {
-            if ($i % 2 === 0) {
-                $filas[] = $this->fila($c->id_comercio, '15% de descuento en ' . $c->nombre, null, 'porcentaje', 15, 150, $now);
-            } else {
-                $filas[] = $this->fila($c->id_comercio, 'L 30 de descuento en ' . $c->nombre, null, 'monto', 30, 150, $now);
-            }
+            $filas[] = match ($i % 3) {
+                0 => $this->fila($c->id_comercio, '15% de descuento en ' . $c->nombre, null, 'porcentaje', 15, 150, $now),
+                1 => $this->fila($c->id_comercio, 'L 30 de descuento en ' . $c->nombre, null, 'monto', 30, 150, $now, -30, -4),
+                2 => $this->fila($c->id_comercio, '10% de descuento en ' . $c->nombre, null, 'porcentaje', 10, 200, $now, -30, 30, false),
+            };
         }
 
         // Ofertas generales de la plataforma con cupón
@@ -41,7 +42,8 @@ class OfertasSeeder extends Seeder
         DB::table('ofertas')->insert($filas);
     }
 
-    private function fila($idComercio, $nombre, $cupon, $tipo, $descuento, $minimo, $now): array
+    // $desde y $hasta son días respecto a hoy (negativo = en el pasado)
+    private function fila($idComercio, $nombre, $cupon, $tipo, $descuento, $minimo, $now, $desde = -30, $hasta = 30, $activa = true): array
     {
         return [
             'id_comercio'    => $idComercio,
@@ -50,11 +52,11 @@ class OfertasSeeder extends Seeder
             'codigo_cupon'   => $cupon,
             'tipo_descuento' => $tipo,
             'descuento'      => $descuento,
-            'fecha_inicio'   => $now->copy()->subDays(30),
-            'fecha_fin'      => $now->copy()->addDays(30),
+            'fecha_inicio'   => $now->copy()->addDays($desde),
+            'fecha_fin'      => $now->copy()->addDays($hasta),
             'condiciones'    => 'Válido en pedidos de L ' . $minimo . ' o más.',
             'monto_minimo'   => $minimo,
-            'activa'         => 1,
+            'activa'         => $activa ? 1 : 0,
             'created_at'     => $now,
             'updated_at'     => $now,
         ];

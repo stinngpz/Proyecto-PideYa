@@ -6,6 +6,7 @@ use App\Http\Requests\ConfirmarPedidoRequest;
 use App\Http\Requests\CotizacionRequest;
 use App\Models\Carrito;
 use App\Models\ComercioProducto;
+use App\Models\Cupon;
 use App\Models\DetallePedido;
 use App\Models\Direccion;
 use App\Models\EstadoPedido;
@@ -45,7 +46,7 @@ class CheckoutController extends Controller
         }
 
         try {
-            $cotizacion = Cotizacion::calcular($carrito, $direccion, (float) ($datos['propina'] ?? 0), $request->user());
+            $cotizacion = Cotizacion::calcular($carrito, $direccion, (float) ($datos['propina'] ?? 0), $request->user(), $datos['cupon'] ?? null);
         } catch (\DomainException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
         }
@@ -77,9 +78,13 @@ class CheckoutController extends Controller
         }
 
         try {
-            $cotizacion = Cotizacion::calcular($carrito, $direccion, (float) ($datos['propina'] ?? 0), $request->user());
+            $cotizacion = Cotizacion::calcular($carrito, $direccion, (float) ($datos['propina'] ?? 0), $request->user(), $datos['cupon'] ?? null);
         } catch (\DomainException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        if ($cotizacion['cupon']['error'] ?? null) {
+            return response()->json(['message' => $cotizacion['cupon']['error'] . ' Quítalo para continuar.'], 422);
         }
 
         foreach ($cotizacion['lineas'] as $linea) {
@@ -148,7 +153,7 @@ class CheckoutController extends Controller
                     OfertaAplicada::create([
                         'id_oferta'       => $cotizacion['oferta']['id'],
                         'id_pedido'       => $pedido->id_pedido,
-                        'monto_descuento' => $cotizacion['descuento'],
+                        'monto_descuento' => $cotizacion['descuento_oferta'],
                     ]);
                 }
 
@@ -184,8 +189,19 @@ class CheckoutController extends Controller
                     'fecha_cambio'    => now(),
                 ]);
 
+                // El cupón suma un uso; lockForUpdate evita que dos clientes gasten el último a la vez
+                $idCupon = $cotizacion['cupon']['id'] ?? null;
+                if ($idCupon) {
+                    $cupon = Cupon::lockForUpdate()->find($idCupon);
+                    if (!$cupon || !$cupon->vigente()) {
+                        throw new \DomainException('El cupón ' . $cotizacion['cupon']['codigo'] . ' se agotó. Quítalo para continuar.');
+                    }
+                    $cupon->increment('usos_actuales');
+                }
+
                 Pago::create([
                     'id_pedido'      => $pedido->id_pedido,
+                    'id_cupon'       => $idCupon,
                     'metodo'         => 'simulado',
                     'monto'          => $cotizacion['total'],
                     'transaccion_id' => 'SIM-' . strtoupper(Str::random(10)),

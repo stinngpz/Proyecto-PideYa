@@ -18,6 +18,7 @@
     <details class="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800" @if ($errors->any()) open @endif>
         <summary class="cursor-pointer font-semibold text-[#459361]">+ Nuevo producto</summary>
         <form data-fetch action="{{ route('admin.productos.store') }}" class="mt-4 grid gap-3 md:grid-cols-2">
+            @csrf
             <input type="text" name="nombre" maxlength="120" required placeholder="Nombre (ej. Refresco 600 ml)" class="{{ $campo }}">
             <select name="id_categoria" required class="{{ $campo }}">
                 <option value="">Categoría</option>
@@ -104,15 +105,18 @@
                         <td class="px-4 py-3">
                             <div class="flex gap-3 font-semibold">
                                 <form id="{{ $f }}" data-fetch data-metodo="PUT" action="{{ route('admin.productos.update', $producto) }}">
+                                    @csrf
                                     <button class="text-[#459361]">Guardar</button>
                                 </form>
                                 <form data-fetch data-metodo="PATCH" action="{{ route('admin.productos.alternar', $producto) }}"
                                       @if ($producto->activo) data-confirmar="¿Ocultar {{ $producto->nombre }}? Dejará de verse en todos los menús." @endif>
+                                    @csrf
                                     <button class="{{ $producto->activo ? 'text-orange-600' : 'text-[#459361]' }}">{{ $producto->activo ? 'Ocultar' : 'Mostrar' }}</button>
                                 </form>
                                 @if ($producto->comercios_productos_count === 0)
                                     <form data-fetch data-metodo="DELETE" data-confirmar="¿Eliminar {{ $producto->nombre }}?"
                                           action="{{ route('admin.productos.destroy', $producto) }}">
+                                        @csrf
                                         <button class="text-red-600">Eliminar</button>
                                     </form>
                                 @endif

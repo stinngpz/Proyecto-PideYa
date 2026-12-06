@@ -20,6 +20,7 @@
             <span class="rounded-full bg-amber-100 px-5 py-2.5 font-semibold text-amber-800">Con un pedido</span>
         @else
             <form data-fetch data-metodo="PATCH" action="{{ route('repartidor.conexion') }}">
+                @csrf
                 @if ($repartidor->estado === 'disponible')
                     <button class="rounded-full bg-[#459361] px-5 py-2.5 font-semibold text-white">Conectado · Desconectarme</button>
                 @else
@@ -116,11 +117,13 @@
 
             @if ($pedido->estado?->nombre === 'Asignado a Repartidor')
                 <form data-fetch data-metodo="PATCH" action="{{ route('repartidor.recoger', $actual->id_asignacion) }}">
+                    @csrf
                     <button class="w-full rounded-lg bg-[#459361] px-4 py-3 font-semibold text-white">Ya recogí el pedido</button>
                 </form>
             @elseif ($pedido->estado?->nombre === 'En Ruta')
                 <form data-fetch data-metodo="PATCH" data-confirmar="¿Confirmas que entregaste el pedido #{{ $pedido->id_pedido }}?"
                       action="{{ route('repartidor.entregar', $actual->id_asignacion) }}">
+                    @csrf
                     <button class="w-full rounded-lg bg-[#022c22] px-4 py-3 font-semibold text-white">Entregué el pedido</button>
                 </form>
             @endif
@@ -167,6 +170,7 @@
 
                 <div class="mt-3 flex gap-2" x-show="!rechazar">
                     <form data-fetch data-metodo="PATCH" action="{{ route('repartidor.aceptar', $asignacion->id_asignacion) }}" class="flex-1">
+                        @csrf
                         <button class="w-full rounded-lg bg-[#459361] px-4 py-2 font-semibold text-white">Aceptar</button>
                     </form>
                     <button type="button" @click="rechazar = true" class="rounded-lg border border-red-200 px-4 py-2 font-semibold text-red-600">Rechazar</button>
@@ -174,6 +178,7 @@
 
                 <form x-show="rechazar" x-cloak data-fetch data-metodo="PATCH"
                       action="{{ route('repartidor.rechazar', $asignacion->id_asignacion) }}" class="mt-3 space-y-2">
+                    @csrf
                     <input name="motivo" maxlength="255" placeholder="Motivo (por ejemplo: estoy lejos)"
                            class="w-full rounded-lg border border-gray-300 px-3 py-2 dark:bg-gray-900 dark:text-white">
                     <button class="w-full rounded-lg bg-red-600 px-4 py-2 font-semibold text-white">Confirmar rechazo</button>

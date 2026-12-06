@@ -14,6 +14,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
             <h2 class="font-semibold text-gray-800 dark:text-white">Ciudades</h2>
             <form data-fetch action="{{ route('admin.ciudades.store') }}" class="flex gap-2">
+                @csrf
                 <input type="text" name="nombre" maxlength="80" required placeholder="San Pedro Sula"
                        class="rounded-lg border border-gray-300 px-3 py-2 text-sm dark:bg-gray-900 dark:text-white">
                 <button class="rounded-lg bg-[#022c22] px-4 py-2 text-sm font-semibold text-white">Agregar ciudad</button>
@@ -27,13 +28,16 @@
                            class="min-w-0 flex-1 rounded-lg border border-transparent px-2 py-1 text-sm font-medium text-gray-800 hover:border-gray-300 focus:border-gray-300 dark:bg-transparent dark:text-white">
                     <span class="shrink-0 text-xs text-gray-500">{{ $ciudad->zonas_count }} zonas</span>
                     <form id="{{ $fc }}" data-fetch data-metodo="PUT" action="{{ route('admin.ciudades.update', $ciudad) }}">
+                        @csrf
                         <button class="text-sm font-semibold text-[#459361]">Guardar</button>
                     </form>
                     <form data-fetch data-metodo="PATCH" action="{{ route('admin.ciudades.alternar', $ciudad) }}">
+                        @csrf
                         <button class="text-sm font-semibold {{ $ciudad->activo ? 'text-orange-600' : 'text-[#459361]' }}">{{ $ciudad->activo ? 'Desactivar' : 'Activar' }}</button>
                     </form>
                     @if ($ciudad->zonas_count === 0)
                         <form data-fetch data-metodo="DELETE" data-confirmar="¿Eliminar {{ $ciudad->nombre }}?" action="{{ route('admin.ciudades.destroy', $ciudad) }}">
+                            @csrf
                             <button class="text-sm font-semibold text-red-600">Eliminar</button>
                         </form>
                     @endif
@@ -45,6 +49,7 @@
     {{-- Nueva zona --}}
     <form data-fetch action="{{ route('admin.zonas.store') }}"
           class="grid gap-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:grid-cols-[1fr_1fr_auto] sm:items-end dark:border-gray-700 dark:bg-gray-800">
+        @csrf
         <div>
             <label class="mb-1 block text-sm font-medium dark:text-gray-300">Ciudad</label>
             <select name="id_ciudad" required class="w-full rounded-lg border border-gray-300 px-3 py-2 dark:bg-gray-900 dark:text-white">
@@ -104,10 +109,12 @@
                             <div class="flex gap-3 font-semibold">
                                 <form id="editar-{{ $zona->id_zona }}" data-fetch data-metodo="PUT"
                                       action="{{ route('admin.zonas.update', $zona) }}">
+                                    @csrf
                                     <button class="text-[#459361]">Guardar</button>
                                 </form>
                                 <form data-fetch data-metodo="DELETE" data-confirmar="¿Eliminar la zona {{ $zona->nombre }}?"
                                       action="{{ route('admin.zonas.destroy', $zona) }}">
+                                    @csrf
                                     <button class="text-red-600">Eliminar</button>
                                 </form>
                             </div>

@@ -37,13 +37,18 @@ class Oferta extends Model
         ];
     }
 
-    // Activas, dentro de sus fechas y sin código de cupón (esas se aplican solas)
+    // Activas y dentro de sus fechas
     public function scopeVigentes($query)
     {
         return $query->where('activa', true)
-            ->whereNull('codigo_cupon')
             ->where('fecha_inicio', '<=', now())
             ->where('fecha_fin', '>=', now());
+    }
+
+    // Las que se aplican solas; las que tienen código solo cuentan si el cliente lo escribe
+    public function scopeAutomaticas($query)
+    {
+        return $query->whereNull('codigo_cupon');
     }
 
     public function etiqueta(): string
@@ -76,10 +81,11 @@ class Oferta extends Model
     }
 
     // La que más le ahorra al cliente entre las del comercio y las de la plataforma
-    public static function mejorPara(int $idComercio, array $lineas, float $subtotal): ?array
+    public static function mejorPara(int $idComercio, array $lineas, float $subtotal, ?string $codigo = null): ?array
     {
         return self::vigentes()
             ->where(fn ($q) => $q->where('id_comercio', $idComercio)->orWhereNull('id_comercio'))
+            ->where(fn ($q) => $q->whereNull('codigo_cupon')->when($codigo, fn ($q) => $q->orWhere('codigo_cupon', $codigo)))
             ->with('ofertaProductos')
             ->get()
             ->map(fn ($o) => ['oferta' => $o, 'monto' => $o->montoPara($lineas, $subtotal)])

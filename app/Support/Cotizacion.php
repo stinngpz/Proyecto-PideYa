@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Carrito;
 use App\Models\ConfiguracionTarifa;
+use App\Models\Cupon;
 use App\Models\Direccion;
 use App\Models\Oferta;
 use App\Models\User;
@@ -58,7 +59,7 @@ class Cotizacion
         })->values()->all();
     }
 
-    public static function calcular(Carrito $carrito, Direccion $direccion, float $propina = 0, ?User $cliente = null): array
+    public static function calcular(Carrito $carrito, Direccion $direccion, float $propina = 0, ?User $cliente = null, ?string $codigo = null): array
     {
         $carrito->loadMissing('comercio.tipo');
         $lineas = self::lineas($carrito);
@@ -99,9 +100,15 @@ class Cotizacion
 
         $subtotal = round(array_sum(array_column($lineas, 'subtotal')), 2);
 
-        // Se aplica sola la oferta vigente que más le ahorra al cliente
-        $mejor = Oferta::mejorPara($carrito->id_comercio, $lineas, $subtotal);
-        $descuento = $mejor['monto'] ?? 0.0;
+        $codigo = $codigo ? mb_strtoupper(trim($codigo)) : null;
+
+        // Se aplica la oferta que más le ahorra al cliente (una con código solo si lo escribió)
+        $mejor = Oferta::mejorPara($carrito->id_comercio, $lineas, $subtotal, $codigo);
+        $descuentoOferta = $mejor['monto'] ?? 0.0;
+
+        // Encima de la oferta puede ir un cupón de la tabla cupones
+        $cupon = $codigo ? self::cupon($codigo, $carrito->id_comercio, $mejor, $lineas, $subtotal - $descuentoOferta) : null;
+        $descuento = round($descuentoOferta + ($cupon['monto'] ?? 0), 2);
 
         // Ley del Adulto Mayor: solo en restaurantes y cafeterías, sobre la comida (no el envío ni la propina)
         $porcentajeEdad = $cliente && $carrito->comercio->tipo?->grupo === 'restaurante' ? $cliente->porcentajeTerceraEdad() : 0;
@@ -118,6 +125,8 @@ class Cotizacion
             'base_gravada'    => $base,
             'isv'             => $isv,
             'descuento'       => $descuento,
+            'descuento_oferta' => $descuentoOferta,
+            'cupon'           => $cupon,
             'oferta'          => $mejor ? [
                 'id'       => $mejor['oferta']->id_oferta,
                 'nombre'   => $mejor['oferta']->nombre,
@@ -146,5 +155,43 @@ class Cotizacion
                 'abierta'   => $elegida['abierta'],
             ],
         ];
+    }
+
+    // Revisa el código que escribió el cliente: puede ser una oferta con código o un cupón
+    private static function cupon(string $codigo, int $idComercio, ?array $mejor, array $lineas, float $base): array
+    {
+        $resultado = ['codigo' => $codigo, 'id' => null, 'monto' => 0.0, 'nombre' => null, 'error' => null];
+
+        // Oferta con código: si ya quedó aplicada, el código solo sirvió para activarla
+        if ($mejor && $mejor['oferta']->codigo_cupon === $codigo) {
+            return ['nombre' => $mejor['oferta']->nombre] + $resultado;
+        }
+
+        $ofertaConCodigo = Oferta::vigentes()->where('codigo_cupon', $codigo)
+            ->where(fn ($q) => $q->where('id_comercio', $idComercio)->orWhereNull('id_comercio'))
+            ->with('ofertaProductos')
+            ->first();
+
+        if ($ofertaConCodigo) {
+            $resultado['nombre'] = $ofertaConCodigo->nombre;
+            $resultado['error'] = $ofertaConCodigo->montoPara($lineas, $base + ($mejor['monto'] ?? 0)) > 0
+                ? 'Ya tienes aplicada una oferta que te ahorra más que ' . $codigo . '.'
+                : 'El código ' . $codigo . ' es para compras desde L ' . number_format((float) $ofertaConCodigo->monto_minimo, 2) . '.';
+
+            return $resultado;
+        }
+
+        $modelo = Cupon::where('codigo', $codigo)->first();
+
+        if (!$modelo || !$modelo->vigente()) {
+            return ['error' => 'El cupón ' . $codigo . ' no existe, ya venció o se agotó.'] + $resultado;
+        }
+
+        $monto = $modelo->montoPara($base);
+        if ($monto <= 0) {
+            return ['error' => 'El cupón ' . $codigo . ' es para compras desde L ' . number_format((float) $modelo->monto_minimo, 2) . '.'] + $resultado;
+        }
+
+        return ['id' => $modelo->id_cupon, 'monto' => $monto, 'nombre' => $modelo->descripcion ?: $modelo->etiqueta()] + $resultado;
     }
 }

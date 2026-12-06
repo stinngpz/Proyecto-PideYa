@@ -48,7 +48,7 @@ class MenuHelper
                         'name' => 'Pedidos',
                         'subItems' => [
                             ['name' => 'Todos los pedidos', 'path' => '/pedidos'],
-                            ['name' => 'Asignaciones', 'path' => '#'],
+                            ['name' => 'Asignaciones', 'path' => '/admin/asignaciones'],
                         ],
                     ],
                     ['icon' => 'user-profile', 'name' => 'Usuarios', 'path' => '/admin/usuarios'],
@@ -81,8 +81,9 @@ class MenuHelper
                         'name' => 'Configuración',
                         'subItems' => [
                             ['name' => 'Ciudades y zonas', 'path' => '/admin/zonas'],
+                            ['name' => 'Sucursales', 'path' => '/admin/sucursales'],
                             ['name' => 'Tarifas de envío', 'path' => '/admin/tarifas'],
-                            ['name' => 'Ofertas de la plataforma', 'path' => '#'],
+                            ['name' => 'Ofertas y cupones', 'path' => '/admin/ofertas'],
                         ],
                     ],
                 ],

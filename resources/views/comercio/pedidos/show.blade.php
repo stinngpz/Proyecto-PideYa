@@ -71,6 +71,7 @@
                     @foreach ($siguientes as $destino)
                         @continue($destino === 'Cancelado')
                         <form data-fetch data-metodo="PATCH" action="{{ route('comercio.pedidos.estado', $pedido->id_pedido) }}">
+                            @csrf
                             <input type="hidden" name="estado" value="{{ $destino }}">
                             <button class="w-full rounded-lg bg-[#459361] px-4 py-2.5 font-semibold text-white">{{ FlujoPedido::ACCIONES[$destino] }}</button>
                         </form>
@@ -81,6 +82,7 @@
                                 class="w-full rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-600">Rechazar pedido</button>
                         <form x-show="rechazar" x-cloak data-fetch data-metodo="PATCH" data-confirmar="¿Rechazar el pedido #{{ $pedido->id_pedido }}?"
                               action="{{ route('comercio.pedidos.estado', $pedido->id_pedido) }}" class="space-y-2">
+                            @csrf
                             <input type="hidden" name="estado" value="Cancelado">
                             <textarea name="motivo" rows="2" maxlength="255" placeholder="Motivo (por ejemplo: producto agotado)"
                                       class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm dark:bg-gray-900 dark:text-white"></textarea>

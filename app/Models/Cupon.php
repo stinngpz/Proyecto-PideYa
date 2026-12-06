@@ -38,6 +38,27 @@ class Cupon extends Model
         return $this->hasMany(Pago::class, 'id_cupon', 'id_cupon');
     }
 
+    // Descuento sobre lo que ya queda después de la oferta; 0 si no llega al mínimo
+    public function montoPara(float $base): float
+    {
+        if ($base <= 0 || $base < (float) $this->monto_minimo) {
+            return 0.0;
+        }
+
+        $monto = $this->tipo_descuento === 'porcentaje'
+            ? $base * (float) $this->valor / 100
+            : min((float) $this->valor, $base);
+
+        return round($monto, 2);
+    }
+
+    public function etiqueta(): string
+    {
+        return $this->tipo_descuento === 'porcentaje'
+            ? rtrim(rtrim(number_format((float) $this->valor, 2), '0'), '.') . '% OFF'
+            : 'L ' . number_format((float) $this->valor, 0) . ' menos';
+    }
+
     public function vigente(): bool
     {
         return $this->activo

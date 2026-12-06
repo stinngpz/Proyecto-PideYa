@@ -23,6 +23,7 @@
 
     <form data-fetch action="{{ route('comercio.documentos.guardar') }}" enctype="multipart/form-data"
           class="space-y-5 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+        @csrf
 
         <div class="grid gap-5 sm:grid-cols-2">
             @foreach ($documentos as $tipo => [$titulo, $ayuda])

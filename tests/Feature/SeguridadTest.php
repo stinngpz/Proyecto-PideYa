@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Helpers\ArchivoHelper;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 class SeguridadTest extends TestCase
@@ -48,6 +49,20 @@ class SeguridadTest extends TestCase
 
         $this->assertTrue(Validator::make(['foto' => $script], ['foto' => ArchivoHelper::reglasImagen()])->fails());
         unlink($ruta);
+    }
+
+    public function test_guardar_revisa_el_tipo_real_con_getmimetype(): void
+    {
+        $ruta = tempnam(sys_get_temp_dir(), 'php');
+        file_put_contents($ruta, '<?php echo "hola"; ?>');
+        $script = new UploadedFile($ruta, 'foto.jpg', null, null, true);
+
+        $this->expectException(ValidationException::class);
+        try {
+            ArchivoHelper::guardar($script, 'pruebas');
+        } finally {
+            unlink($ruta);
+        }
     }
 
     public function test_la_subida_rechaza_imagenes_de_mas_de_2_mb(): void

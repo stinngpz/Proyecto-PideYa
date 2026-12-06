@@ -38,6 +38,11 @@ class Sucursal extends Model
         return $this->belongsTo(Zona::class, 'id_zona', 'id_zona');
     }
 
+    public function pedidos()
+    {
+        return $this->hasMany(Pedido::class, 'id_sucursal', 'id_sucursal');
+    }
+
     public function horarios()
     {
         return $this->hasMany(HorarioSucursal::class, 'id_sucursal', 'id_sucursal');

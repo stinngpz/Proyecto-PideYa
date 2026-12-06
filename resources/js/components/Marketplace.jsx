@@ -136,6 +136,11 @@ function CuponOferta({ o }) {
                     </div>
                 </div>
                 <p className="mt-2 line-clamp-2 text-sm text-gray-600 dark:text-gray-300">{o.nombre}</p>
+                {o.codigo && (
+                    <p className="mt-2 inline-flex w-fit items-center gap-1.5 rounded-lg border border-dashed border-[#459361] bg-[#459361]/5 px-2 py-0.5 text-xs text-gray-600 dark:text-gray-300">
+                        Código <span className="font-bold tracking-wider text-[#022c22] dark:text-[#76BB20]">{o.codigo}</span>
+                    </p>
+                )}
                 <p className="mt-auto pt-2 text-xs text-gray-500 dark:text-gray-400">
                     {o.minimo > 0 ? `Mín. ${dinero(o.minimo)}` : 'Sin mínimo'} · hasta el {o.hasta}
                 </p>
@@ -492,7 +497,7 @@ export default function Marketplace() {
                                 </span>
                                 Ofertas de hoy
                             </h2>
-                            <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">El descuento se aplica solo en tu carrito al cumplir el mínimo.</p>
+                            <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">Se aplican solas al cumplir el mínimo; las que traen código, escríbelo en el checkout.</p>
                         </div>
                         <span className="shrink-0 text-sm font-semibold text-[#459361]">{ofertas.length} {ofertas.length === 1 ? 'oferta' : 'ofertas'}</span>
                     </div>

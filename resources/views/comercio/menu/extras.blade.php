@@ -49,10 +49,12 @@
                         </label>
                         <div class="flex items-center gap-3 pb-2 text-sm font-semibold">
                             <form id="{{ $g }}" data-fetch data-metodo="PUT" action="{{ route('comercio.extras.update', $grupo->id_grupo) }}">
+                                @csrf
                                 <button class="text-[#459361]">Guardar</button>
                             </form>
                             <form data-fetch data-metodo="DELETE" data-confirmar="¿Eliminar el grupo «{{ $grupo->nombre }}» y todas sus opciones?"
                                   action="{{ route('comercio.extras.destroy', $grupo->id_grupo) }}">
+                                @csrf
                                 <button class="text-red-600">Eliminar</button>
                             </form>
                         </div>
@@ -76,10 +78,12 @@
                                 </label>
                                 <div class="flex items-center gap-3 text-sm font-semibold">
                                     <form id="{{ $o }}" data-fetch data-metodo="PUT" action="{{ route('comercio.opciones.update', $opcion->id_opcion) }}">
+                                        @csrf
                                         <button class="text-[#459361]">Guardar</button>
                                     </form>
                                     <form data-fetch data-metodo="DELETE" data-confirmar="¿Quitar «{{ $opcion->nombre }}»?"
                                           action="{{ route('comercio.opciones.destroy', $opcion->id_opcion) }}">
+                                        @csrf
                                         <button class="text-red-600">Quitar</button>
                                     </form>
                                 </div>
@@ -89,6 +93,7 @@
                         {{-- Nueva opción --}}
                         <form data-fetch action="{{ route('comercio.extras.opciones.store', $grupo->id_grupo) }}"
                               class="flex flex-wrap items-center gap-3 bg-gray-50 px-3 py-2 dark:bg-gray-900/40">
+                            @csrf
                             <input type="text" name="nombre" maxlength="120" placeholder="Nueva opción, por ejemplo Queso extra" aria-label="Nombre de la nueva opción"
                                    class="{{ $campo }} min-w-40 flex-1">
                             <label class="flex items-center gap-1 text-xs text-gray-500">
@@ -114,6 +119,7 @@
         {{-- Nuevo grupo --}}
         <form data-fetch action="{{ route('comercio.menu.extras.store', $item->id_comercio_producto) }}" x-data="{ tipo: 'unica' }"
               class="{{ $tarjeta }} h-fit space-y-4 xl:sticky xl:top-24">
+            @csrf
             <h2 class="font-semibold text-gray-800 dark:text-white">Nuevo grupo</h2>
             <div>
                 <label class="mb-1 block text-sm font-medium dark:text-gray-300">Nombre</label>

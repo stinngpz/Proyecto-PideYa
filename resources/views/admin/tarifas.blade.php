@@ -22,6 +22,7 @@
     {{-- Nueva tarifa --}}
     <form data-fetch action="{{ route('admin.tarifas.store') }}"
           class="grid gap-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:grid-cols-3 lg:grid-cols-7 lg:items-end dark:border-gray-700 dark:bg-gray-800">
+        @csrf
         <div class="sm:col-span-3 lg:col-span-1">
             <label class="mb-1 block text-sm font-medium dark:text-gray-300">Ciudad</label>
             <select name="id_ciudad" class="{{ $campo }} py-2">
@@ -99,10 +100,12 @@
                         <td class="px-4 py-3">
                             <div class="flex gap-3 font-semibold">
                                 <form id="{{ $f }}" data-fetch data-metodo="PUT" action="{{ route('admin.tarifas.update', $t) }}">
+                                    @csrf
                                     <button class="text-[#459361]">Guardar</button>
                                 </form>
                                 <form data-fetch data-metodo="DELETE" data-confirmar="¿Eliminar esta tarifa?"
                                       action="{{ route('admin.tarifas.destroy', $t) }}">
+                                    @csrf
                                     <button class="text-red-600">Eliminar</button>
                                 </form>
                             </div>

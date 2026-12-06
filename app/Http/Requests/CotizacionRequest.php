@@ -16,6 +16,7 @@ class CotizacionRequest extends FormRequest
         return [
             'id_direccion' => ['required', 'integer'],
             'propina' => ['nullable', 'numeric', 'min:0', 'max:500'],
+            'cupon' => ['nullable', 'string', 'max:50'],
         ];
     }
 

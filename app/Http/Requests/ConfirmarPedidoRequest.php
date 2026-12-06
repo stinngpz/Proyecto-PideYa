@@ -19,6 +19,7 @@ class ConfirmarPedidoRequest extends FormRequest
             'instrucciones' => ['nullable', 'string', 'max:255'],
             'metodo_pago' => ['required', Rule::in(['simulado'])],
             'propina' => ['nullable', 'numeric', 'min:0', 'max:500'],
+            'cupon' => ['nullable', 'string', 'max:50'],
         ];
     }
 
