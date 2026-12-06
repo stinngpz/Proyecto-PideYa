@@ -92,4 +92,19 @@ class ComercioPedidoController extends Controller
 
         return response()->json(['mensaje' => $mensaje]);
     }
+
+    public function listo(Request $request, int $id)
+    {
+        $pedido = Pedido::where('id_comercio', $this->comercioDe($request)->id_comercio)
+            ->with('estado')
+            ->findOrFail($id);
+
+        try {
+            $mensaje = FlujoPedido::marcarListo($pedido);
+        } catch (\DomainException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json(['mensaje' => $mensaje]);
+    }
 }

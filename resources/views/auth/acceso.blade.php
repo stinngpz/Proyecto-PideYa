@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>PideYa - Acceso</title>
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
     @vite(['resources/css/panel.css', 'resources/js/panel.js'])
 </head>
 <body class="flex min-h-full items-center justify-center p-4">

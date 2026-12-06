@@ -113,7 +113,14 @@
                 </p>
             @endif
 
-            @if ($pedido->estado?->nombre === 'Asignado a Repartidor')
+            @if ($pedido->estado?->nombre === 'Asignado a Repartidor' && !$pedido->fecha_listo)
+                <p class="rounded-lg bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
+                    El comercio está preparando el pedido. Te avisaremos aquí cuando esté listo para recoger.
+                </p>
+            @elseif ($pedido->estado?->nombre === 'Asignado a Repartidor')
+                <p class="rounded-lg bg-green-50 px-4 py-3 text-sm font-semibold text-green-800">
+                    ¡Pedido listo! Pasa a recogerlo al comercio.
+                </p>
                 <form data-fetch data-metodo="PATCH" action="{{ route('repartidor.recoger', $actual->id_asignacion) }}">
                     @csrf
                     <button class="w-full rounded-lg bg-[#459361] px-4 py-3 font-semibold text-white">Ya recogí el pedido</button>
@@ -220,8 +227,10 @@ async function revisarNovedades() {
     const r = await fetch(urlNovedades, { headers: { Accept: 'application/json' } }).then((x) => x.json()).catch(() => null);
     if (!r || r.firma === firmaActual) return;
     const hayNuevo = r.disponibles.some((id) => !disponiblesAlCargar.includes(id));
-    if (hayNuevo) sonar();
-    setTimeout(() => location.reload(), hayNuevo ? 1200 : 0);
+    // la L en la firma significa que el comercio marcó el pedido como listo
+    const quedoListo = r.firma.split('#')[1].includes('L') && !firmaActual.split('#')[1].includes('L');
+    if (hayNuevo || quedoListo) sonar();
+    setTimeout(() => location.reload(), hayNuevo || quedoListo ? 1200 : 0);
 }
 
 setInterval(revisarNovedades, 5000);

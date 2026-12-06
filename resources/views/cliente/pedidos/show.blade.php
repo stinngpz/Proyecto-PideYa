@@ -13,7 +13,9 @@
     $mensaje = match ($estado) {
         'Recibido'              => 'Esperando que el comercio acepte tu pedido',
         'En Cocina'             => 'El comercio está preparando tu pedido y buscando repartidor',
-        'Asignado a Repartidor' => "$repartidor va por tu pedido al comercio",
+        'Asignado a Repartidor' => $pedido->fecha_listo
+            ? "Tu pedido está listo. $repartidor va por él al comercio"
+            : "$repartidor va por tu pedido; el comercio lo está terminando",
         'En Ruta'               => "$repartidor va en camino a tu casa",
         'Entregado'             => 'Tu pedido fue entregado. ¡Buen provecho!',
         default                 => 'Este pedido fue cancelado',
@@ -156,7 +158,7 @@ if (!['Entregado', 'Cancelado'].includes(datos.estado)) {
     setInterval(async function () {
         const nuevos = await fetch(urlSeguimiento, { headers: { Accept: 'application/json' } }).then((r) => r.json()).catch(() => null);
         if (!nuevos) return;
-        if (nuevos.estado !== datos.estado) {
+        if (nuevos.estado !== datos.estado || nuevos.listo !== datos.listo) {
             location.reload();
             return;
         }

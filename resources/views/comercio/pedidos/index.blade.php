@@ -78,7 +78,7 @@
                         </td>
                         <td class="px-4 py-3 text-right">
                             <a href="{{ route('comercio.pedidos.show', $pedido->id_pedido) }}" class="font-semibold text-[#459361] hover:underline">
-                                {{ FlujoPedido::siguientes($pedido->estado?->nombre) ? 'Atender' : 'Ver' }}
+                                {{ FlujoPedido::siguientes($pedido->estado?->nombre) || FlujoPedido::puedeMarcarListo($pedido) ? 'Atender' : 'Ver' }}
                             </a>
                         </td>
                     </tr>

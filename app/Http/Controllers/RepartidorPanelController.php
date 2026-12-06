@@ -148,9 +148,9 @@ class RepartidorPanelController extends Controller
     {
         return $this->disponiblesPara($repartidor)->pluck('id_pedido')->join(',') . '#' . $repartidor->asignaciones()
             ->whereIn('estado', ['asignada', 'aceptada'])
-            ->with('pedido:id_pedido,id_estado')
+            ->with('pedido:id_pedido,id_estado,fecha_listo')
             ->get()
-            ->map(fn ($a) => $a->id_asignacion . $a->estado . $a->pedido->id_estado)
+            ->map(fn ($a) => $a->id_asignacion . $a->estado . $a->pedido->id_estado . ($a->pedido->fecha_listo ? 'L' : ''))
             ->join('|');
     }
 
@@ -254,6 +254,10 @@ class RepartidorPanelController extends Controller
 
         if ($pedido->estado?->nombre !== 'Asignado a Repartidor') {
             return response()->json(['message' => 'Este pedido ya no está por recoger.'], 422);
+        }
+
+        if ($pedido->fecha_listo === null) {
+            return response()->json(['message' => 'El comercio todavía está preparando el pedido. Espera a que lo marque como listo.'], 422);
         }
 
         DB::transaction(function () use ($request, $asignacion, $pedido) {

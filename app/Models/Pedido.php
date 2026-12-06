@@ -35,6 +35,7 @@ class Pedido extends Model
         'eta_minutos',
         'motivo_cancelacion',
         'fecha_creacion',
+        'fecha_listo',
         'fecha_entrega',
     ];
 
@@ -55,6 +56,7 @@ class Pedido extends Model
             'total' => 'decimal:2',
             'eta_minutos' => 'integer',
             'fecha_creacion' => 'datetime',
+            'fecha_listo' => 'datetime',
             'fecha_entrega' => 'datetime',
         ];
     }
@@ -171,6 +173,7 @@ class Pedido extends Model
 
         return [
             'estado'     => $this->estado?->nombre,
+            'listo'      => $this->fecha_listo !== null,
             'comercio'   => [
                 'nombre' => $this->comercio?->nombre,
                 'lat'    => (float) $this->sucursal?->latitud,

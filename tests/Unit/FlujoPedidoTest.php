@@ -3,6 +3,8 @@
 namespace Tests\Unit;
 
 use App\Helpers\FlujoPedido;
+use App\Models\EstadoPedido;
+use App\Models\Pedido;
 use PHPUnit\Framework\TestCase;
 
 class FlujoPedidoTest extends TestCase
@@ -18,7 +20,20 @@ class FlujoPedidoTest extends TestCase
     public function test_el_comercio_solo_acepta_o_rechaza(): void
     {
         $this->assertSame(['En Cocina', 'Cancelado'], FlujoPedido::siguientes('Recibido'));
-        $this->assertSame(['Cancelado'], FlujoPedido::siguientes('En Cocina'));
+        $this->assertSame([], FlujoPedido::siguientes('En Cocina'));
+    }
+
+    public function test_el_comercio_avisa_listo_solo_despues_de_aceptar(): void
+    {
+        $pedido = fn (string $estado, $listo = null) => (new Pedido)
+            ->setRawAttributes(['fecha_listo' => $listo])
+            ->setRelation('estado', new EstadoPedido(['nombre' => $estado]));
+
+        $this->assertFalse(FlujoPedido::puedeMarcarListo($pedido('Recibido')));
+        $this->assertTrue(FlujoPedido::puedeMarcarListo($pedido('En Cocina')));
+        $this->assertTrue(FlujoPedido::puedeMarcarListo($pedido('Asignado a Repartidor')));
+        $this->assertFalse(FlujoPedido::puedeMarcarListo($pedido('En Cocina', now())));
+        $this->assertFalse(FlujoPedido::puedeMarcarListo($pedido('En Ruta')));
     }
 
     public function test_un_pedido_entregado_no_se_puede_mover(): void

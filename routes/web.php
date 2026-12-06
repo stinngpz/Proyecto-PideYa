@@ -196,6 +196,7 @@ Route::middleware(['auth', 'sincache', 'rol:comercio'])->group(function () {
         Route::get('/pedidos/novedades', [ComercioPedidoController::class, 'novedades'])->name('pedidos.novedades');
         Route::get('/pedidos/{id}', [ComercioPedidoController::class, 'show'])->name('pedidos.show');
         Route::patch('/pedidos/{id}/estado', [ComercioPedidoController::class, 'cambiarEstado'])->name('pedidos.estado');
+        Route::patch('/pedidos/{id}/listo', [ComercioPedidoController::class, 'listo'])->name('pedidos.listo');
 
         Route::get('/reportes', [ComercioReporteController::class, 'reportes'])->name('reportes');
         Route::get('/finanzas', [ComercioReporteController::class, 'finanzas'])->name('finanzas');

@@ -63,6 +63,22 @@
         </div>
 
         <div class="space-y-5">
+            @if (FlujoPedido::puedeMarcarListo($pedido))
+                <div class="{{ $tarjeta }} space-y-3">
+                    <h2 class="font-semibold text-gray-800 dark:text-white">¿Qué sigue?</h2>
+                    <p class="text-sm text-gray-500">Cuando el pedido esté empacado, avisa para que el repartidor pase por él.</p>
+                    <form data-fetch data-metodo="PATCH" action="{{ route('comercio.pedidos.listo', $pedido->id_pedido) }}">
+                        @csrf
+                        <button class="w-full rounded-lg bg-[#459361] px-4 py-2.5 font-semibold text-white">Pedido listo para recoger</button>
+                    </form>
+                </div>
+            @elseif ($pedido->fecha_listo && $pedido->estado?->nombre === 'Asignado a Repartidor')
+                <div class="{{ $tarjeta }} space-y-1 text-sm">
+                    <h2 class="font-semibold text-gray-800 dark:text-white">Listo para recoger</h2>
+                    <p class="text-gray-500">Avisaste a las {{ $pedido->fecha_listo->format('H:i') }}. El repartidor viene en camino al comercio.</p>
+                </div>
+            @endif
+
             @if ($siguientes)
                 <div class="{{ $tarjeta }} space-y-3" x-data="{ rechazar: false }">
                     <h2 class="font-semibold text-gray-800 dark:text-white">¿Qué sigue?</h2>

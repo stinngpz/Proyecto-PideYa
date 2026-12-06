@@ -21,14 +21,14 @@ class FlujoPedido
         'Cancelado'             => 'bg-red-100 text-red-700',
     ];
 
-    // Lo que puede hacer el comercio: aceptar (manda a cocina) o rechazar. Asignado y En Ruta los mueve el repartidor.
+    // El comercio solo decide al recibir: aceptar (manda a cocina y pide repartidor) o rechazar.
+    // Después avisa que está listo; Asignado, En Ruta y Entregado los mueve el repartidor.
     public const TRANSICIONES_COMERCIO = [
-        'Recibido'  => ['En Cocina', 'Cancelado'],
-        'En Cocina' => ['Cancelado'],
+        'Recibido' => ['En Cocina', 'Cancelado'],
     ];
 
     public const ACCIONES = [
-        'En Cocina' => 'Aceptar, enviar a cocina y solicitar repartidor',
+        'En Cocina' => 'Aceptar y enviar a cocina',
         'Cancelado' => 'Rechazar',
     ];
 
@@ -43,6 +43,26 @@ class FlujoPedido
     public static function siguientes(?string $estado): array
     {
         return self::TRANSICIONES_COMERCIO[$estado] ?? [];
+    }
+
+    // Ya aceptado y sin recoger: el comercio puede avisar que está listo una sola vez
+    public static function puedeMarcarListo(Pedido $pedido): bool
+    {
+        return $pedido->fecha_listo === null
+            && in_array($pedido->estado?->nombre, ['En Cocina', 'Asignado a Repartidor'], true);
+    }
+
+    public static function marcarListo(Pedido $pedido): string
+    {
+        if (!self::puedeMarcarListo($pedido)) {
+            throw new \DomainException('Este pedido ya no se puede marcar como listo.');
+        }
+
+        $pedido->update(['fecha_listo' => now()]);
+
+        return 'Pedido #' . $pedido->id_pedido . ' listo para recoger. ' . ($pedido->estado->nombre === 'Asignado a Repartidor'
+            ? 'Se avisó al repartidor.'
+            : 'El repartidor lo verá en cuanto acepte.');
     }
 
     // Cambia el estado del pedido y lo deja en el historial
