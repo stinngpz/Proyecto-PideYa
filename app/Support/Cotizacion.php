@@ -146,6 +146,13 @@ class Cotizacion
                 'km_cobrados'   => round(max(0, $km - (float) $tarifa->km_incluidos), 2),
                 'costo_por_km'  => (float) $tarifa->costo_por_km,
             ] : null,
+            // Todas las del comercio para el mapa; 'sucursal' es la que atiende este pedido
+            'sucursales'      => $sucursales->map(fn ($s) => [
+                'id'       => $s->id_sucursal,
+                'nombre'   => $s->nombre,
+                'latitud'  => (float) $s->latitud,
+                'longitud' => (float) $s->longitud,
+            ])->values()->all(),
             'sucursal'        => [
                 'id'        => $sucursal->id_sucursal,
                 'nombre'    => $sucursal->nombre,

@@ -197,6 +197,9 @@ export default function Carrito({ urls, invitado = false }) {
     return (
         <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[1fr_380px]">
             <section className="h-fit rounded-2xl bg-white p-6 shadow dark:bg-gray-800">
+                <a href={`/cliente/comercios/${carrito.comercio.id}`} className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-[#459361] hover:underline">
+                    ← Seguir comprando en {carrito.comercio.nombre}
+                </a>
                 <h1 className="text-xl font-semibold text-gray-800 dark:text-white">Tu pedido en {carrito.comercio.nombre}</h1>
                 <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
                     Cada pedido es de un solo comercio. Si agregas algo de otro, te preguntaremos si quieres vaciar este carrito.

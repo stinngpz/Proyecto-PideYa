@@ -211,7 +211,22 @@ class ComercioController extends Controller
                 'productos'   => $o->ofertaProductos->pluck('id_comercio_producto')->values(),
             ]);
 
-        return $this->formato($comercio) + ['horario_hoy' => $this->horarioHoy($comercio), 'ofertas' => $ofertas];
+        // Todas las sucursales activas, para marcarlas en el mapa de la página del comercio
+        $sucursales = $comercio->sucursales->load('zona.ciudad')->map(fn ($s) => [
+            'id'        => $s->id_sucursal,
+            'nombre'    => $s->nombre,
+            'direccion' => $s->direccion,
+            'zona'      => trim(($s->zona?->nombre ?? '') . ', ' . ($s->zona?->ciudad?->nombre ?? ''), ', '),
+            'latitud'   => (float) $s->latitud,
+            'longitud'  => (float) $s->longitud,
+            'abierta'   => $s->estaAbierta(),
+        ])->values();
+
+        return $this->formato($comercio) + [
+            'horario_hoy' => $this->horarioHoy($comercio),
+            'ofertas'     => $ofertas,
+            'sucursales'  => $sucursales,
+        ];
     }
 
     public function menu(string $id)

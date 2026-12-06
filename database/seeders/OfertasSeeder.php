@@ -29,9 +29,9 @@ class OfertasSeeder extends Seeder
             };
         }
 
-        // Cupones propios de 3 comercios que no tienen oferta vigente: el cliente escribe el código en el checkout
-        $sinOferta = $comercios->filter(fn ($c, $i) => $i % 3 !== 0)->take(3)->values();
-        $cupones = [['porcentaje', 20, 150], ['monto', 40, 250], ['porcentaje', 25, 300]];
+        // Cupones propios de 5 comercios que no tienen oferta vigente: el cliente escribe el código en el checkout
+        $cupones = [['porcentaje', 20, 150], ['monto', 40, 250], ['porcentaje', 25, 300], ['monto', 25, 120], ['porcentaje', 15, 180]];
+        $sinOferta = $comercios->filter(fn ($c, $i) => $i % 3 !== 0)->take(count($cupones))->values();
         foreach ($sinOferta as $i => $c) {
             [$tipo, $valor, $minimo] = $cupones[$i];
             $codigo = Str::of($c->nombre)->ascii()->upper()->replaceMatches('/[^A-Z]/', '')->substr(0, 8) . $valor;

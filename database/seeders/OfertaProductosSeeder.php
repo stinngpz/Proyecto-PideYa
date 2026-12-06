@@ -14,17 +14,16 @@ class OfertaProductosSeeder extends Seeder
         $ofertas = DB::table('ofertas')
             ->whereNotNull('id_comercio')
             ->orderBy('id_oferta')
-            ->get(['id_oferta', 'id_comercio']);
+            ->get(['id_oferta', 'id_comercio', 'codigo_cupon']);
 
         $filas = [];
 
         foreach ($ofertas as $i => $o) {
-            $cantidad = $i < 10 ? 2 : 1;
-
+            // Los cupones de comercio valen en todo su menú; las ofertas, en 1 o 2 productos
             $productos = DB::table('comercio_productos')
                 ->where('id_comercio', $o->id_comercio)
                 ->orderBy('id_comercio_producto')
-                ->limit($cantidad)
+                ->when(!$o->codigo_cupon, fn ($q) => $q->limit($i < 10 ? 2 : 1))
                 ->pluck('id_comercio_producto');
 
             foreach ($productos as $idComercioProducto) {

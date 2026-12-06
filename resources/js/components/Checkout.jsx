@@ -199,9 +199,9 @@ export default function Checkout({ urls }) {
                         </p>
                     ) : (
                         <div className="mt-4 space-y-4">
-                            <MapaEntrega direcciones={direcciones} idDireccion={idDireccion} onElegir={elegirDireccion} sucursal={cotizacion?.sucursal} />
+                            <MapaEntrega direcciones={direcciones} idDireccion={idDireccion} onElegir={elegirDireccion} sucursal={cotizacion?.sucursal} sucursales={cotizacion?.sucursales} />
                             <p className="text-xs text-gray-500 dark:text-gray-400">
-                                Toca un punto del mapa para elegir la dirección. El punto naranja es la sucursal que prepara tu pedido.
+                                Toca un punto del mapa para elegir la dirección. Los pines son las sucursales; la verde prepara tu pedido.
                             </p>
 
                             <fieldset className="space-y-2">
@@ -383,7 +383,10 @@ export default function Checkout({ urls }) {
                             </li>
                         ))}
                     </ul>
-                    <a href={urls.carritoPagina} className="mt-2 inline-block text-sm font-semibold text-[#459361] hover:underline">Editar carrito</a>
+                    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold text-[#459361]">
+                        <a href={urls.carritoPagina} className="hover:underline">Editar carrito</a>
+                        <a href={`/cliente/comercios/${carrito.comercio.id}`} className="hover:underline">← Seguir comprando</a>
+                    </div>
                 </div>
 
                 <Resumen subtotal={carrito.subtotal} cotizacion={cotizacion} cargando={calculando} error={errorCotizacion} hayDireccion={Boolean(idDireccion)} />
