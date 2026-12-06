@@ -69,6 +69,11 @@ class Comercio extends Model
         return $this->belongsToMany(Especialidad::class, 'comercio_especialidad', 'id_comercio', 'id_especialidad');
     }
 
+    public function ofertas()
+    {
+        return $this->hasMany(Oferta::class, 'id_comercio', 'id_comercio');
+    }
+
     public function productos()
     {
         return $this->hasMany(ComercioProducto::class, 'id_comercio', 'id_comercio');

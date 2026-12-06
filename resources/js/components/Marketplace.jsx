@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { http, useDebounced, costoDelivery } from '../lib/pideya';
+import { http, useDebounced, costoDelivery, dinero } from '../lib/pideya';
 
 const TIEMPOS = [
     { v: '', t: 'Cualquier tiempo' },
@@ -46,8 +46,8 @@ function Chip({ activo, onClick, children }) {
             aria-pressed={activo}
             className={`shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition ${
                 activo
-                    ? 'border-[#459361] bg-[#459361] text-white shadow-sm'
-                    : 'border-gray-300 bg-white text-gray-700 hover:border-[#459361] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300'
+                    ? 'border-[#022c22] bg-[#022c22] text-white shadow-sm dark:border-[#459361] dark:bg-[#459361]'
+                    : 'border-gray-200 bg-white text-gray-700 hover:border-[#459361] hover:text-[#459361] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300'
             }`}
         >
             {children}
@@ -55,41 +55,154 @@ function Chip({ activo, onClick, children }) {
     );
 }
 
+// Íconos de respaldo cuando una categoría no tiene foto en public/img/categorias/{icono}.jpg
+const ICONOS_CATEGORIA = {
+    todo: 'M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z',
+    mascotas: 'M8.5 13.5c-2 1.2-3 3-2.5 4.5.5 1.4 2 2 3.5 1.5l2.5-.8 2.5.8c1.5.5 3-.1 3.5-1.5.5-1.5-.5-3.3-2.5-4.5-1.1-.7-2.3-1-3.5-1s-2.4.3-3.5 1ZM6 10a1.8 2.2 0 1 0 0 .01M10 6.5a1.8 2.2 0 1 0 0 .01M14 6.5a1.8 2.2 0 1 0 0 .01M18 10a1.8 2.2 0 1 0 0 .01',
+    tienda: 'M5 8h14l-1 12H6L5 8Zm4 0V6a3 3 0 0 1 6 0v2',
+};
+
+function TarjetaCategoria({ nombre, icono, activo, onClick }) {
+    const [sinFoto, setSinFoto] = useState(icono === 'todo');
+
+    return (
+        <button
+            type="button"
+            onClick={onClick}
+            aria-pressed={activo}
+            className={`group flex w-32 shrink-0 flex-col items-center rounded-2xl p-3 text-center transition duration-300 hover:-translate-y-0.5 ${
+                activo
+                    ? 'bg-[#459361]/10 ring-2 ring-[#459361] dark:bg-[#459361]/20'
+                    : 'bg-gray-100 hover:bg-gray-200/70 dark:bg-gray-800 dark:hover:bg-gray-700'
+            }`}
+        >
+            <span className="flex h-20 w-full items-center justify-center">
+                {sinFoto ? (
+                    <span className="flex size-16 items-center justify-center rounded-full bg-white text-[#459361] shadow-sm dark:bg-gray-900">
+                        <svg className="size-8" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                            <path strokeLinecap="round" strokeLinejoin="round" d={ICONOS_CATEGORIA[icono] ?? ICONOS_CATEGORIA.tienda} />
+                        </svg>
+                    </span>
+                ) : (
+                    <img
+                        src={`/img/categorias/${icono}.jpg`}
+                        alt=""
+                        loading="lazy"
+                        onError={() => setSinFoto(true)}
+                        className="max-h-full max-w-full object-contain mix-blend-multiply transition duration-300 group-hover:scale-110 dark:rounded-xl dark:bg-white dark:p-1 dark:mix-blend-normal"
+                    />
+                )}
+            </span>
+            <span className={`mt-2 text-sm font-semibold ${activo ? 'text-[#022c22] dark:text-white' : 'text-gray-800 dark:text-gray-200'}`}>{nombre}</span>
+        </button>
+    );
+}
+
+// Oferta con forma de cupón recortable: el talón con el descuento y el resto con el comercio
+function CuponOferta({ o }) {
+    const [numero, ...resto] = o.etiqueta.split(' ');
+    const href = o.comercio ? `/cliente/comercios/${o.comercio.id}` : undefined;
+
+    return (
+        <a
+            href={href}
+            className="group relative flex w-80 shrink-0 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900"
+        >
+            {/* Talón */}
+            <div className="relative flex w-28 shrink-0 flex-col items-center justify-center bg-gradient-to-br from-[#022c22] to-[#459361] px-2 text-white">
+                <span className="text-3xl leading-none font-black">{numero}</span>
+                <span className="mt-1 text-xs font-bold tracking-widest text-[#76BB20] uppercase">{resto.join(' ')}</span>
+                {o.foto && (
+                    <img src={o.foto} alt="" loading="lazy" className="mt-2 size-12 rounded-full border-2 border-white/40 bg-white object-cover transition duration-500 group-hover:rotate-6" />
+                )}
+            </div>
+
+            {/* Perforación entre el talón y el cupón */}
+            <div className="relative w-0 border-l-2 border-dashed border-gray-200 dark:border-gray-700" aria-hidden="true">
+                <span className="absolute -top-2 -left-2 size-4 rounded-full bg-white ring-1 ring-gray-200 dark:bg-gray-900 dark:ring-gray-800" />
+                <span className="absolute -bottom-2 -left-2 size-4 rounded-full bg-white ring-1 ring-gray-200 dark:bg-gray-900 dark:ring-gray-800" />
+            </div>
+
+            <div className="flex min-w-0 flex-1 flex-col p-4">
+                <div className="flex items-center gap-2">
+                    {o.comercio?.logo ? (
+                        <img src={o.comercio.logo} alt="" className="size-8 shrink-0 rounded-lg object-cover" />
+                    ) : (
+                        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#F0E7E2] text-sm font-bold text-[#022c22]">P</span>
+                    )}
+                    <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-gray-900 group-hover:text-[#459361] dark:text-white">{o.comercio?.nombre ?? 'En todos los comercios'}</p>
+                        {o.comercio?.tipo && <p className="truncate text-xs text-gray-500 dark:text-gray-400">{o.comercio.tipo}</p>}
+                    </div>
+                </div>
+                <p className="mt-2 line-clamp-2 text-sm text-gray-600 dark:text-gray-300">{o.nombre}</p>
+                <p className="mt-auto pt-2 text-xs text-gray-500 dark:text-gray-400">
+                    {o.minimo > 0 ? `Mín. ${dinero(o.minimo)}` : 'Sin mínimo'} · hasta el {o.hasta}
+                </p>
+            </div>
+        </a>
+    );
+}
+
 function TarjetaComercio({ c }) {
+    const gratis = Number(c.costo_delivery) === 0;
+
     return (
         <a
             href={`/cliente/comercios/${c.id}`}
-            className={`group block overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-gray-800 dark:bg-gray-900 ${
+            className={`group block overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#459361]/40 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900 ${
                 c.abierto ? '' : 'opacity-75'
             }`}
         >
-            <div className="relative h-32 bg-gradient-to-br from-[#022c22] to-[#459361]">
-                {c.banner && <img src={c.banner} alt="" loading="lazy" className="h-full w-full object-cover" />}
-                {!c.abierto && (
-                    <span className="absolute top-2 left-2 rounded-full bg-gray-900/80 px-2.5 py-0.5 text-xs font-semibold text-white">
-                        Cerrado
+            <div className="relative h-36 bg-gradient-to-br from-[#022c22] to-[#459361]">
+                <div className="size-full overflow-hidden">
+                    {c.banner && <img src={c.banner} alt="" loading="lazy" className="size-full object-cover transition duration-500 group-hover:scale-105" />}
+                </div>
+                {c.oferta && (
+                    <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-bold text-gray-900 shadow-sm">
+                        <svg className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M3 12V4h8l10 10-8 8L3 12Zm5-4h.01" />
+                        </svg>
+                        {c.oferta}
                     </span>
                 )}
-                <span className="absolute -bottom-6 left-4 flex size-14 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-[#F0E7E2] text-xl font-bold text-[#022c22] dark:border-gray-900">
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/40 to-transparent" />
+
+                <div className="absolute top-2 left-2 flex gap-1.5">
+                    {!c.abierto && <span className="rounded-full bg-gray-900/85 px-2.5 py-0.5 text-xs font-semibold text-white">Cerrado</span>}
+                    {gratis && <span className="rounded-full bg-[#76BB20] px-2.5 py-0.5 text-xs font-bold text-[#022c22]">Envío gratis</span>}
+                </div>
+
+                <span className="absolute -bottom-7 left-4 flex size-16 items-center justify-center overflow-hidden rounded-2xl border-4 border-white bg-[#F0E7E2] text-xl font-bold text-[#022c22] shadow-md dark:border-gray-900">
                     {c.logo ? <img src={c.logo} alt="" className="size-full object-cover" /> : c.nombre.charAt(0)}
                 </span>
             </div>
 
-            <div className="px-4 pt-8 pb-4">
+            <div className="px-4 pt-9 pb-4">
                 <div className="flex items-start justify-between gap-2">
-                    <h3 className="font-semibold text-gray-900 group-hover:text-[#459361] dark:text-white">{c.nombre}</h3>
-                    <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-gray-800 dark:text-gray-200">
-                        <span className="text-amber-500" aria-hidden="true">★</span>
+                    <h3 className="font-semibold text-gray-900 transition group-hover:text-[#459361] dark:text-white">{c.nombre}</h3>
+                    <span className="flex shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-700 dark:bg-amber-500/10 dark:text-amber-400">
+                        <span aria-hidden="true">★</span>
                         {c.calificacion > 0 ? c.calificacion.toFixed(1) : 'Nuevo'}
                     </span>
                 </div>
                 <p className="mt-0.5 truncate text-sm text-gray-500 dark:text-gray-400">
                     {c.especialidades.length ? c.especialidades.join(' · ') : c.tipo}
                 </p>
-                <div className="mt-3 flex items-center gap-3 text-sm text-gray-600 dark:text-gray-300">
-                    <span>{c.tiempo_promedio_min} min</span>
-                    <span aria-hidden="true">·</span>
-                    <span className={Number(c.costo_delivery) === 0 ? 'font-semibold text-[#459361]' : ''}>
+                <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-medium text-gray-600 dark:text-gray-300">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-1 dark:bg-gray-800">
+                        <svg className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9" />
+                            <path strokeLinecap="round" d="M12 7v5l3 2" />
+                        </svg>
+                        {c.tiempo_promedio_min} min
+                    </span>
+                    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 ${gratis ? 'bg-[#76BB20]/15 font-semibold text-[#2f6b3f] dark:text-[#76BB20]' : 'bg-gray-100 dark:bg-gray-800'}`}>
+                        <svg className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="6" cy="17" r="3" />
+                            <circle cx="18" cy="17" r="3" />
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M9 17h6l-3-7H8m7 0h3l3 7" />
+                        </svg>
                         Delivery {costoDelivery(c.costo_delivery)}
                     </span>
                 </div>
@@ -101,8 +214,8 @@ function TarjetaComercio({ c }) {
 function Esqueleto() {
     return (
         <div className="animate-pulse overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800">
-            <div className="h-32 bg-gray-200 dark:bg-gray-800" />
-            <div className="space-y-2 p-4 pt-8">
+            <div className="h-36 bg-gray-200 dark:bg-gray-800" />
+            <div className="space-y-2 p-4 pt-9">
                 <div className="h-4 w-2/3 rounded bg-gray-200 dark:bg-gray-800" />
                 <div className="h-3 w-1/2 rounded bg-gray-200 dark:bg-gray-800" />
                 <div className="h-3 w-3/4 rounded bg-gray-200 dark:bg-gray-800" />
@@ -125,6 +238,7 @@ export default function Marketplace() {
 
     const [ciudades, setCiudades] = useState([]);
     const [tipos, setTipos] = useState([]);
+    const [ofertas, setOfertas] = useState([]);
     const [especialidades, setEspecialidades] = useState([]);
 
     const [buscar, setBuscar] = useState(inicial);
@@ -163,6 +277,7 @@ export default function Marketplace() {
     useEffect(() => {
         http.get('/api/ciudades').then((r) => setCiudades(r.data)).catch(() => {});
         http.get('/api/tipos-comercio').then((r) => setTipos(r.data)).catch(() => {});
+        http.get('/api/ofertas').then((r) => setOfertas(r.data)).catch(() => {});
         http.get('/api/especialidades').then((r) => setEspecialidades(r.data)).catch(() => {});
     }, []);
 
@@ -334,13 +449,17 @@ export default function Marketplace() {
                 <div className="min-w-0 space-y-8">
                     {tipos.length > 1 && (
                         <section aria-label="Categorías">
-                            <h2 className="mb-3 text-lg font-semibold text-gray-800 dark:text-white">Categorías</h2>
-                            <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-                                <Chip activo={tipo === ''} onClick={() => cambiarTipo('')}>Todo</Chip>
+                            <h2 className="mb-3 text-xl font-bold text-gray-900 dark:text-white">¿Qué quieres pedir?</h2>
+                            <div className="-mx-1 flex gap-3 overflow-x-auto px-1 pt-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                                <TarjetaCategoria nombre="Todo" icono="todo" activo={tipo === ''} onClick={() => cambiarTipo('')} />
                                 {tipos.map((t) => (
-                                    <Chip key={t.id_tipo_comercio} activo={String(tipo) === String(t.id_tipo_comercio)} onClick={() => cambiarTipo(String(t.id_tipo_comercio))}>
-                                        {t.nombre}
-                                    </Chip>
+                                    <TarjetaCategoria
+                                        key={t.id_tipo_comercio}
+                                        nombre={t.nombre}
+                                        icono={t.icono}
+                                        activo={String(tipo) === String(t.id_tipo_comercio)}
+                                        onClick={() => cambiarTipo(String(t.id_tipo_comercio))}
+                                    />
                                 ))}
                             </div>
 
@@ -348,7 +467,7 @@ export default function Marketplace() {
                             {esRestaurante && especialidades.length > 0 && (
                                 <div className="mt-4 rounded-2xl bg-gray-50 p-3 dark:bg-gray-800/50">
                                     <p className="mb-2 text-xs font-semibold tracking-wide text-gray-500 uppercase dark:text-gray-400">¿Qué tipo de comida?</p>
-                                    <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Tipo de comida">
+                                    <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Tipo de comida">
                                         <Chip activo={especialidad === ''} onClick={() => setEspecialidad('')}>Todas</Chip>
                                         {especialidades.map((e) => (
                                             <Chip key={e.id} activo={String(especialidad) === String(e.id)} onClick={() => setEspecialidad(String(e.id))}>
@@ -361,9 +480,31 @@ export default function Marketplace() {
                         </section>
                     )}
 
+            {!hayFiltros && ofertas.length > 0 && (
+                <section aria-labelledby="titulo-ofertas">
+                    <div className="mb-3 flex items-end justify-between gap-3">
+                        <div>
+                            <h2 id="titulo-ofertas" className="flex items-center gap-2 text-xl font-bold text-gray-900 dark:text-white">
+                                <span className="flex size-7 items-center justify-center rounded-lg bg-amber-400 text-gray-900">
+                                    <svg className="size-4" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M3 12V4h8l10 10-8 8L3 12Zm5-4h.01" />
+                                    </svg>
+                                </span>
+                                Ofertas de hoy
+                            </h2>
+                            <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">El descuento se aplica solo en tu carrito al cumplir el mínimo.</p>
+                        </div>
+                        <span className="shrink-0 text-sm font-semibold text-[#459361]">{ofertas.length} {ofertas.length === 1 ? 'oferta' : 'ofertas'}</span>
+                    </div>
+                    <div className="-mx-1 flex gap-4 overflow-x-auto px-1 pt-1 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                        {ofertas.map((o) => <CuponOferta key={o.id} o={o} />)}
+                    </div>
+                </section>
+            )}
+
             <section aria-label="Comercios" aria-live="polite">
                 <div className="mb-3 flex items-center justify-between">
-                    <h2 className="text-lg font-semibold text-gray-800 dark:text-white">
+                    <h2 className="text-xl font-bold text-gray-900 dark:text-white">
                         {cargando && pagina === 1 ? 'Buscando...' : `${total} ${total === 1 ? 'comercio' : 'comercios'}`}
                     </h2>
                     {hayFiltros && (

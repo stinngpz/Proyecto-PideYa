@@ -10,6 +10,7 @@ use App\Models\DetallePedido;
 use App\Models\Direccion;
 use App\Models\EstadoPedido;
 use App\Models\HistorialEstado;
+use App\Models\OfertaAplicada;
 use App\Models\Pago;
 use App\Models\Pedido;
 use App\Support\Cotizacion;
@@ -142,6 +143,14 @@ class CheckoutController extends Controller
                     'eta_minutos'           => $cotizacion['eta_minutos'],
                     'fecha_creacion'        => now(),
                 ]);
+
+                if ($cotizacion['oferta']) {
+                    OfertaAplicada::create([
+                        'id_oferta'       => $cotizacion['oferta']['id'],
+                        'id_pedido'       => $pedido->id_pedido,
+                        'monto_descuento' => $cotizacion['descuento'],
+                    ]);
+                }
 
                 foreach ($cotizacion['lineas'] as $linea) {
                     $detalle = DetallePedido::create([

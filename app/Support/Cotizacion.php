@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\Carrito;
 use App\Models\ConfiguracionTarifa;
 use App\Models\Direccion;
+use App\Models\Oferta;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -98,10 +99,14 @@ class Cotizacion
 
         $subtotal = round(array_sum(array_column($lineas, 'subtotal')), 2);
 
+        // Se aplica sola la oferta vigente que más le ahorra al cliente
+        $mejor = Oferta::mejorPara($carrito->id_comercio, $lineas, $subtotal);
+        $descuento = $mejor['monto'] ?? 0.0;
+
         // Ley del Adulto Mayor: solo en restaurantes y cafeterías, sobre la comida (no el envío ni la propina)
         $porcentajeEdad = $cliente && $carrito->comercio->tipo?->grupo === 'restaurante' ? $cliente->porcentajeTerceraEdad() : 0;
-        $descuentoEdad = round($subtotal * $porcentajeEdad / 100, 2);
-        $neto = $subtotal - $descuentoEdad;
+        $descuentoEdad = round(($subtotal - $descuento) * $porcentajeEdad / 100, 2);
+        $neto = max(0, $subtotal - $descuento - $descuentoEdad);
 
         $base = round($neto / self::FACTOR_ISV, 2);
         $isv = round($neto - $base, 2);
@@ -112,7 +117,12 @@ class Cotizacion
             'subtotal'        => $subtotal,
             'base_gravada'    => $base,
             'isv'             => $isv,
-            'descuento'       => 0.0,
+            'descuento'       => $descuento,
+            'oferta'          => $mejor ? [
+                'id'       => $mejor['oferta']->id_oferta,
+                'nombre'   => $mejor['oferta']->nombre,
+                'etiqueta' => $mejor['oferta']->etiqueta(),
+            ] : null,
             'descuento_tercera_edad'  => $descuentoEdad,
             'porcentaje_tercera_edad' => $porcentajeEdad,
             'tarifa_envio'    => $envio,

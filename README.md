@@ -61,6 +61,7 @@ Pública (la usa la tienda):
 | GET | `/api/ciudades`, `/api/ciudades/{id}` |
 | GET | `/api/tipos-comercio`, `/api/tipos-comercio/{id}` |
 | GET | `/api/especialidades` |
+| GET | `/api/ofertas` |
 
 Comandas para comercios (requiere token con `Authorization: Bearer <token>`):
 
