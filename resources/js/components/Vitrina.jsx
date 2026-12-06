@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { http, dinero, costoDelivery } from '../lib/pideya';
 import ProductoModal from './ProductoModal';
-import MapaSucursales from '../mapas/MapaSucursales';
 
 function Dato({ etiqueta, children }) {
     return (
@@ -54,7 +53,7 @@ export default function Vitrina({ comercioId, rol = null }) {
     const [comercio, setComercio] = useState(null);
     const [menu, setMenu] = useState(null);
     const [error, setError] = useState(null);
-    const [abierto, setAbierto] = useState(null); // id del producto en el modal
+    const [abierto, setAbierto] = useState(null);
     const [aviso, setAviso] = useState(null);
     const [activa, setActiva] = useState(null);
     const secciones = useRef({});
@@ -69,7 +68,6 @@ export default function Vitrina({ comercioId, rol = null }) {
             .catch(() => setError('No pudimos cargar este comercio.'));
     }, [comercioId]);
 
-    // Resalta la categoría que se está viendo
     useEffect(() => {
         if (!menu) return;
         const obs = new IntersectionObserver(
@@ -203,17 +201,6 @@ export default function Vitrina({ comercioId, rol = null }) {
                         ))}
                     </div>
                 </div>
-            )}
-
-            {comercio.sucursales?.length > 0 && (
-                <section aria-labelledby="titulo-sucursales" className="space-y-3">
-                    <h2 id="titulo-sucursales" className="flex items-center gap-3 text-xl font-bold text-gray-900 dark:text-white">
-                        {comercio.sucursales.length === 1 ? 'Nuestra sucursal' : `Nuestras ${comercio.sucursales.length} sucursales`}
-                        <span className="h-px flex-1 bg-gray-200 dark:bg-gray-800" aria-hidden="true" />
-                    </h2>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">Tu pedido sale de la sucursal más cercana a tu dirección.</p>
-                    <MapaSucursales sucursales={comercio.sucursales} />
-                </section>
             )}
 
             {abierto && (
