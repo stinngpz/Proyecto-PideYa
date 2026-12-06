@@ -8,7 +8,7 @@
 <div class="space-y-5">
     <div>
         <h1 class="text-xl font-semibold text-gray-800 dark:text-white">Promociones de los comercios</h1>
-        <p class="mt-1 text-sm text-gray-500">Las crea cada comercio. Aquí puedes pausar las que tengan precios falsos o incumplan las políticas.</p>
+        <p class="mt-1 text-sm text-gray-500">Las crea cada comercio. Aquí puedes pausar las que tengan precios falsos o incumplan las políticas. Las de PideYa están en <a href="{{ route('admin.ofertas.index') }}" class="font-semibold text-[#459361] hover:underline">Ofertas y cupones</a>.</p>
     </div>
 
     <p id="aviso" class="hidden rounded-lg bg-green-100 px-4 py-3 text-sm font-semibold text-green-800"></p>
@@ -64,6 +64,7 @@
                         <td class="px-4 py-3">
                             <form data-fetch data-metodo="PATCH" action="{{ route('admin.promociones.alternar', $oferta) }}"
                                   @if ($oferta->activa) data-confirmar="¿Pausar la promoción {{ $oferta->nombre }}?" @endif>
+                                @csrf
                                 <button class="font-semibold {{ $oferta->activa ? 'text-orange-600' : 'text-[#459361]' }}">{{ $oferta->activa ? 'Pausar' : 'Reactivar' }}</button>
                             </form>
                         </td>

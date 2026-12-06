@@ -82,6 +82,8 @@ export default function Checkout({ urls }) {
     const [propinaPreset, setPropinaPreset] = useState(0);
     const [otraPropina, setOtraPropina] = useState(false);
     const [propinaTexto, setPropinaTexto] = useState('');
+    const [cuponTexto, setCuponTexto] = useState('');
+    const [cupon, setCupon] = useState('');
 
     const [enviando, setEnviando] = useState(false);
     const [errorPedido, setErrorPedido] = useState(null);
@@ -117,6 +119,7 @@ export default function Checkout({ urls }) {
         url: urls.cotizar,
         idDireccion,
         propina,
+        cupon,
         clave: carrito ? `${carrito.subtotal}|${carrito.cantidad}` : null,
         activo: Boolean(carrito) && !pedido,
     });
@@ -143,6 +146,7 @@ export default function Checkout({ urls }) {
             instrucciones: instrucciones || null,
             metodo_pago: 'simulado',
             propina,
+            cupon: cupon || null,
         });
 
         if (r.ok) {
@@ -180,7 +184,7 @@ export default function Checkout({ urls }) {
     }
 
     const hayNoDisponibles = carrito.items.some((i) => !i.disponible);
-    const puedeConfirmar = Boolean(cotizacion) && !calculando && !enviando && !errorCotizacion && !hayNoDisponibles && !instruccionesLargas && Boolean(idDireccion);
+    const puedeConfirmar = Boolean(cotizacion) && !cotizacion?.cupon?.error && !calculando && !enviando && !errorCotizacion && !hayNoDisponibles && !instruccionesLargas && Boolean(idDireccion);
 
     return (
         <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-[1fr_380px]">
@@ -195,9 +199,9 @@ export default function Checkout({ urls }) {
                         </p>
                     ) : (
                         <div className="mt-4 space-y-4">
-                            <MapaEntrega direcciones={direcciones} idDireccion={idDireccion} onElegir={elegirDireccion} sucursal={cotizacion?.sucursal} />
+                            <MapaEntrega direcciones={direcciones} idDireccion={idDireccion} onElegir={elegirDireccion} sucursal={cotizacion?.sucursal} sucursales={cotizacion?.sucursales} />
                             <p className="text-xs text-gray-500 dark:text-gray-400">
-                                Toca un punto del mapa para elegir la dirección. El punto naranja es la sucursal que prepara tu pedido.
+                                Toca un punto del mapa para elegir la dirección. Los pines son las sucursales; la verde prepara tu pedido.
                             </p>
 
                             <fieldset className="space-y-2">
@@ -319,6 +323,51 @@ export default function Checkout({ urls }) {
                         <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">La propina máxima es {dinero(PROPINA_MAXIMA)}.</p>
                     )}
                 </section>
+
+                <section className={tarjeta}>
+                    <h2 className={titulo}>¿Tienes un cupón?</h2>
+                    {cupon ? (
+                        <div className={`mt-3 flex items-center justify-between gap-3 rounded-xl border-2 border-dashed px-4 py-3 ${cotizacion?.cupon?.error ? 'border-red-300 bg-red-50 dark:bg-red-500/10' : 'border-[#76BB20] bg-[#76BB20]/10'}`}>
+                            <div className="min-w-0 text-sm">
+                                <p className="font-bold tracking-wider text-gray-900 dark:text-white">{cupon}</p>
+                                <p className={cotizacion?.cupon?.error ? 'text-red-700 dark:text-red-300' : 'text-gray-600 dark:text-gray-300'}>
+                                    {calculando ? 'Revisando...' : cotizacion?.cupon?.error || cotizacion?.cupon?.nombre || 'Código aplicado'}
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setCupon('');
+                                    setCuponTexto('');
+                                }}
+                                className="shrink-0 text-sm font-semibold text-red-600 hover:underline"
+                            >
+                                Quitar
+                            </button>
+                        </div>
+                    ) : (
+                        <form
+                            className="mt-3 flex gap-2"
+                            onSubmit={(e) => {
+                                e.preventDefault();
+                                setCupon(cuponTexto.trim().toUpperCase());
+                            }}
+                        >
+                            <input
+                                type="text"
+                                value={cuponTexto}
+                                onChange={(e) => setCuponTexto(e.target.value)}
+                                maxLength={50}
+                                placeholder="Escribe tu código"
+                                aria-label="Código de cupón"
+                                className="min-w-0 flex-1 rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm uppercase placeholder:normal-case dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+                            />
+                            <button type="submit" disabled={!cuponTexto.trim()} className="rounded-xl bg-[#022c22] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-40">
+                                Aplicar
+                            </button>
+                        </form>
+                    )}
+                </section>
             </div>
 
             <aside className={`${tarjeta} h-fit space-y-5 lg:sticky lg:top-24`}>
@@ -334,7 +383,10 @@ export default function Checkout({ urls }) {
                             </li>
                         ))}
                     </ul>
-                    <a href={urls.carritoPagina} className="mt-2 inline-block text-sm font-semibold text-[#459361] hover:underline">Editar carrito</a>
+                    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold text-[#459361]">
+                        <a href={urls.carritoPagina} className="hover:underline">Editar carrito</a>
+                        <a href={`/cliente/comercios/${carrito.comercio.id}`} className="hover:underline">← Seguir comprando</a>
+                    </div>
                 </div>
 
                 <Resumen subtotal={carrito.subtotal} cotizacion={cotizacion} cargando={calculando} error={errorCotizacion} hayDireccion={Boolean(idDireccion)} />

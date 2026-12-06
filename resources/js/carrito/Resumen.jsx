@@ -26,13 +26,23 @@ export default function Resumen({ subtotal, cotizacion, cargando, error, hayDire
         <div className={`space-y-3 transition-opacity ${cargando ? 'opacity-60' : ''}`} aria-live="polite">
             <Fila etiqueta="Subtotal" detalle="Precios con ISV incluido" valor={dinero(subtotal)} />
 
-            {cotizacion?.oferta && cotizacion.descuento > 0 && (
+            {cotizacion?.oferta && cotizacion.descuento_oferta > 0 && (
                 <div className="flex items-start justify-between gap-3 rounded-xl bg-[#76BB20]/10 px-3 py-2 text-sm">
                     <div>
                         <p className="font-semibold text-[#2f6b3f] dark:text-[#76BB20]">Oferta aplicada · {cotizacion.oferta.etiqueta}</p>
                         <p className="text-xs text-gray-600 dark:text-gray-400">{cotizacion.oferta.nombre}</p>
                     </div>
-                    <p className="shrink-0 font-semibold text-[#2f6b3f] tabular-nums dark:text-[#76BB20]">- {dinero(cotizacion.descuento)}</p>
+                    <p className="shrink-0 font-semibold text-[#2f6b3f] tabular-nums dark:text-[#76BB20]">- {dinero(cotizacion.descuento_oferta)}</p>
+                </div>
+            )}
+
+            {cotizacion?.cupon?.monto > 0 && (
+                <div className="flex items-start justify-between gap-3 rounded-xl bg-[#76BB20]/10 px-3 py-2 text-sm">
+                    <div>
+                        <p className="font-semibold text-[#2f6b3f] dark:text-[#76BB20]">Cupón {cotizacion.cupon.codigo}</p>
+                        {cotizacion.cupon.nombre && <p className="text-xs text-gray-600 dark:text-gray-400">{cotizacion.cupon.nombre}</p>}
+                    </div>
+                    <p className="shrink-0 font-semibold text-[#2f6b3f] tabular-nums dark:text-[#76BB20]">- {dinero(cotizacion.cupon.monto)}</p>
                 </div>
             )}
 

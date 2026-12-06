@@ -149,7 +149,7 @@
 
         <!-- Contenido (hoja blanca) -->
         <div class="min-w-0 flex-1 bg-white ml-0 xl:ml-[90px] [.sidebar-expanded_&]:xl:ml-[290px] transition-all duration-300 ease-in-out dark:bg-gray-900">
-            <div class="p-4 mx-auto max-w-(--breakpoint-2xl) md:p-6">
+            <div id="contenido-panel" class="p-4 mx-auto max-w-(--breakpoint-2xl) md:p-6">
                 @yield('contenido')
             </div>
         </div>

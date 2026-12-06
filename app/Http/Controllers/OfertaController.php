@@ -11,7 +11,8 @@ class OfertaController extends Controller
 {
     public function index(Request $request)
     {
-        $ofertas = Oferta::with(['comercio', 'ofertaProductos.comercioProducto.producto'])
+        $ofertas = Oferta::whereNotNull('id_comercio')
+            ->with(['comercio', 'ofertaProductos.comercioProducto.producto'])
             ->when($request->filled('buscar'), fn ($q) => $q->where('nombre', 'like', '%' . $request->buscar . '%'))
             ->when($request->input('estado') === 'activas', fn ($q) => $q->where('activa', true)->where('fecha_fin', '>=', now()))
             ->when($request->input('estado') === 'pausadas', fn ($q) => $q->where('activa', false))

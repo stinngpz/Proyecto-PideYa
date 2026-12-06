@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 class GruposOpcionesSeeder extends Seeder
 {
-    // Productos que llevan "Tamaño"
+    // Productos que llevan "Tamaño" (el refresco usa sus propias medidas en OpcionesProductoSeeder)
     private const CON_TAMANO = ['Refresco', 'Latte', 'Capuchino', 'Mocha', 'Smoothie', 'Papas fritas', 'Pizza'];
 
     // Productos que llevan "Extras" (queso, tocino, salsa)
@@ -48,6 +48,18 @@ class GruposOpcionesSeeder extends Seeder
                     break;
                 }
             }
+        }
+
+        // Todo refresco se vende en 3 tamaños, aunque su comercio ya tenga otro grupo
+        $conGrupo = array_column($filas, 'id_comercio_producto');
+        $refrescos = DB::table('comercio_productos')
+            ->join('productos', 'productos.id_producto', '=', 'comercio_productos.id_producto')
+            ->where('productos.nombre', 'Refresco')
+            ->whereNotIn('comercio_productos.id_comercio_producto', $conGrupo)
+            ->pluck('comercio_productos.id_comercio_producto');
+
+        foreach ($refrescos as $idComercioProducto) {
+            $filas[] = $this->grupo($idComercioProducto, 'Tamaño', 'unica', 1, 1, $now);
         }
 
         DB::table('grupos_opciones')->insert($filas);

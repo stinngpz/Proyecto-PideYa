@@ -23,6 +23,9 @@ use App\Http\Controllers\EspecialidadController;
 use App\Http\Controllers\ComercioPedidoController;
 use App\Http\Controllers\ComercioReporteController;
 use App\Http\Controllers\ComercioMenuController;
+use App\Http\Controllers\AdminOfertaController;
+use App\Http\Controllers\AdminCuponController;
+use App\Http\Controllers\AdminSeguimientoController;
 use App\Http\Controllers\AdminMetaController;
 use App\Http\Controllers\ComercioExtraController;
 use App\Http\Controllers\ComercioOpcionController;
@@ -138,6 +141,16 @@ Route::middleware(['auth', 'sincache', 'rol:admin'])->prefix('admin')->name('adm
     Route::delete('/productos/{producto}', [ProductoController::class, 'destroy'])->name('productos.destroy');
     Route::get('/promociones', [OfertaController::class, 'index'])->name('promociones.index');
     Route::patch('/promociones/{oferta}/activa', [OfertaController::class, 'alternar'])->name('promociones.alternar');
+
+    // Seguimiento de repartidores y locales
+    Route::get('/asignaciones', [AdminSeguimientoController::class, 'asignaciones'])->name('asignaciones');
+    Route::get('/sucursales', [AdminSeguimientoController::class, 'sucursales'])->name('sucursales');
+
+    // Ofertas de PideYa y cupones del checkout
+    Route::resource('ofertas', AdminOfertaController::class)->only(['index', 'store', 'destroy']);
+    Route::patch('/ofertas/{oferta}/activa', [AdminOfertaController::class, 'alternar'])->name('ofertas.alternar');
+    Route::resource('cupones', AdminCuponController::class)->only(['store', 'destroy'])->parameters(['cupones' => 'cupon']);
+    Route::patch('/cupones/{cupon}/activo', [AdminCuponController::class, 'alternar'])->name('cupones.alternar');
     Route::post('/especialidades', [EspecialidadController::class, 'store'])->name('especialidades.store');
     Route::put('/especialidades/{especialidad}', [EspecialidadController::class, 'update'])->name('especialidades.update');
     Route::delete('/especialidades/{especialidad}', [EspecialidadController::class, 'destroy'])->name('especialidades.destroy');

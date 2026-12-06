@@ -39,9 +39,10 @@ class ComercioController extends Controller
             'calificacion'        => (float) $c->calificacion,
             'abierto'             => $c->sucursales->contains(fn ($s) => $s->estaAbierta()),
             // La promo más llamativa del comercio, para la etiqueta de la tarjeta
-            'oferta'              => $c->ofertas
+            'oferta'              => $c->ofertas->whereNull('codigo_cupon')
                 ->sortByDesc(fn ($o) => $o->tipo_descuento === 'porcentaje' ? 1000 + (float) $o->descuento : (float) $o->descuento)
                 ->first()?->etiqueta(),
+            'cupon'               => $c->ofertas->whereNotNull('codigo_cupon')->first()?->codigo_cupon,
         ];
     }
 
@@ -204,12 +205,28 @@ class ComercioController extends Controller
                 'nombre'      => $o->nombre,
                 'descripcion' => $o->descripcion,
                 'etiqueta'    => $o->etiqueta(),
+                'codigo'      => $o->codigo_cupon,
                 'minimo'      => (float) $o->monto_minimo,
                 'hasta'       => $o->fecha_fin->format('d/m'),
                 'productos'   => $o->ofertaProductos->pluck('id_comercio_producto')->values(),
             ]);
 
-        return $this->formato($comercio) + ['horario_hoy' => $this->horarioHoy($comercio), 'ofertas' => $ofertas];
+        // Todas las sucursales activas, para marcarlas en el mapa de la página del comercio
+        $sucursales = $comercio->sucursales->load('zona.ciudad')->map(fn ($s) => [
+            'id'        => $s->id_sucursal,
+            'nombre'    => $s->nombre,
+            'direccion' => $s->direccion,
+            'zona'      => trim(($s->zona?->nombre ?? '') . ', ' . ($s->zona?->ciudad?->nombre ?? ''), ', '),
+            'latitud'   => (float) $s->latitud,
+            'longitud'  => (float) $s->longitud,
+            'abierta'   => $s->estaAbierta(),
+        ])->values();
+
+        return $this->formato($comercio) + [
+            'horario_hoy' => $this->horarioHoy($comercio),
+            'ofertas'     => $ofertas,
+            'sucursales'  => $sucursales,
+        ];
     }
 
     public function menu(string $id)
@@ -225,7 +242,7 @@ class ComercioController extends Controller
 
         // Productos que están en alguna promo vigente del comercio => etiqueta de la promo
         $enOferta = [];
-        foreach ($comercio->ofertas()->vigentes()->with('ofertaProductos')->get() as $oferta) {
+        foreach ($comercio->ofertas()->vigentes()->automaticas()->with('ofertaProductos')->get() as $oferta) {
             foreach ($oferta->ofertaProductos as $op) {
                 $enOferta[$op->id_comercio_producto] ??= $oferta->etiqueta();
             }

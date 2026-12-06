@@ -17,7 +17,6 @@
         </p>
     </div>
 
-    {{-- Resumen --}}
     <div class="grid gap-4 sm:grid-cols-3">
         <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
             <p class="text-sm text-gray-500">Tipos registrados</p>
@@ -42,9 +41,9 @@
     <p id="aviso" class="hidden rounded-lg bg-green-100 px-4 py-3 text-sm font-semibold text-green-800"></p>
     <div id="errores" class="hidden rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"></div>
 
-    {{-- Nuevo tipo --}}
     <form data-fetch action="{{ route('admin.tipos.store') }}"
           class="space-y-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+        @csrf
         <h2 class="font-semibold text-gray-800 dark:text-white">Nuevo tipo</h2>
         <div>
             <label class="mb-1 block text-sm font-medium dark:text-gray-300">Nombre</label>
@@ -71,7 +70,6 @@
         <button class="rounded-lg bg-[#022c22] px-4 py-2 text-sm font-semibold text-white">Agregar tipo</button>
     </form>
 
-    {{-- Tarjetas --}}
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         @forelse ($tipos as $tipo)
             @php $f = 'editar-' . $tipo->id_tipo_comercio; @endphp
@@ -116,11 +114,13 @@
                         <a href="{{ route('admin.comercios', ['tipo' => $tipo->id_tipo_comercio]) }}" class="text-gray-700 hover:underline dark:text-gray-300">Ver comercios</a>
                     @endif
                     <form id="{{ $f }}" data-fetch data-metodo="PUT" action="{{ route('admin.tipos.update', $tipo) }}" class="ms-auto">
+                        @csrf
                         <button class="text-[#459361]">Guardar</button>
                     </form>
                     @if ($tipo->comercios_count === 0)
                         <form data-fetch data-metodo="DELETE" data-confirmar="¿Eliminar el tipo {{ $tipo->nombre }}?"
                               action="{{ route('admin.tipos.destroy', $tipo) }}">
+                            @csrf
                             <button class="text-red-600">Eliminar</button>
                         </form>
                     @endif
@@ -141,6 +141,7 @@
         </div>
 
         <form data-fetch action="{{ route('admin.especialidades.store') }}" class="flex flex-wrap gap-3">
+            @csrf
             <input type="text" name="nombre" maxlength="80" required placeholder="Comida mexicana" class="{{ $campo }} sm:max-w-xs">
             <button class="rounded-lg bg-[#022c22] px-4 py-2 text-sm font-semibold text-white">Agregar categoría</button>
         </form>
@@ -153,11 +154,13 @@
                            class="min-w-0 flex-1 rounded-lg border border-transparent px-2 py-1 text-sm font-medium text-gray-800 hover:border-gray-300 focus:border-gray-300 dark:bg-transparent dark:text-white">
                     <span class="shrink-0 text-xs text-gray-500">{{ $especialidad->comercios_count }} rest.</span>
                     <form id="{{ $fe }}" data-fetch data-metodo="PUT" action="{{ route('admin.especialidades.update', $especialidad) }}">
+                        @csrf
                         <button class="text-sm font-semibold text-[#459361]">Guardar</button>
                     </form>
                     @if ($especialidad->comercios_count === 0)
                         <form data-fetch data-metodo="DELETE" data-confirmar="¿Eliminar la categoría {{ $especialidad->nombre }}?"
                               action="{{ route('admin.especialidades.destroy', $especialidad) }}">
+                            @csrf
                             <button class="text-sm font-semibold text-red-600">Eliminar</button>
                         </form>
                     @endif

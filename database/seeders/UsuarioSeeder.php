@@ -9,9 +9,6 @@ use Illuminate\Support\Facades\DB;
 
 class UsuarioSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
         $faker = fake('es_ES');

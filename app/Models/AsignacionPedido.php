@@ -37,8 +37,6 @@ class AsignacionPedido extends Model
         return $this->primaryKey;
     }
 
-    // --- Relaciones ---
-
     public function pedido()
     {
         return $this->belongsTo(Pedido::class, 'id_pedido', 'id_pedido');

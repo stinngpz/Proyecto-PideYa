@@ -38,6 +38,11 @@ class Sucursal extends Model
         return $this->belongsTo(Zona::class, 'id_zona', 'id_zona');
     }
 
+    public function pedidos()
+    {
+        return $this->hasMany(Pedido::class, 'id_sucursal', 'id_sucursal');
+    }
+
     public function horarios()
     {
         return $this->hasMany(HorarioSucursal::class, 'id_sucursal', 'id_sucursal');
@@ -50,7 +55,6 @@ class Sucursal extends Model
         }
 
         $fecha = now('America/Tegucigalpa');
-        //$fecha = now('America/Tegucigalpa')->setTime(12, 0);
         $dias = array_keys(HorarioSucursal::DIAS);
         $hoy = $dias[$fecha->dayOfWeekIso - 1];
         $horario = $this->horarios->firstWhere('dia_semana', $hoy);

@@ -33,7 +33,6 @@
         </form>
     </div>
 
-    {{-- Pestañas por estado --}}
     <div class="flex gap-2 overflow-x-auto pb-1">
         <a href="{{ $enlace('activos') }}" class="{{ $pestana }} {{ $filtro === 'activos' ? $activa : $inactiva }}">
             Por atender ({{ $totalActivos }})

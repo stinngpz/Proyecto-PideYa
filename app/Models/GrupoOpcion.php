@@ -33,8 +33,6 @@ class GrupoOpcion extends Model
         return $this->primaryKey;
     }
 
-    // --- Relaciones ---
-
     public function comercioProducto()
     {
         return $this->belongsTo(ComercioProducto::class, 'id_comercio_producto', 'id_comercio_producto');

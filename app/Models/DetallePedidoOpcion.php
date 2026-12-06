@@ -27,8 +27,6 @@ class DetallePedidoOpcion extends Model
         ];
     }
 
-    // --- Relaciones ---
-
     public function detallePedido()
     {
         return $this->belongsTo(DetallePedido::class, 'id_detalle', 'id_detalle');

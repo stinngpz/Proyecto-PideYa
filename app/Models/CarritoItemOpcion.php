@@ -18,8 +18,6 @@ class CarritoItemOpcion extends Model
         'id_opcion',
     ];
 
-    // --- Relaciones ---
-
     public function carritoItem()
     {
         return $this->belongsTo(CarritoItem::class, 'id_carrito_item', 'id_item');

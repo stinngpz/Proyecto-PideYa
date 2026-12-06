@@ -21,6 +21,7 @@
 
     <form data-fetch action="{{ route('admin.departamentos.store') }}"
           class="flex flex-wrap items-end gap-3 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+        @csrf
         <div>
             <label class="mb-1 block text-sm font-medium dark:text-gray-300">Nuevo departamento</label>
             <input type="text" name="nombre" maxlength="120" required placeholder="Ferretería" class="{{ $campo }}">
@@ -40,11 +41,13 @@
                         <input type="checkbox" name="activo" value="1" form="{{ $fd }}" @checked($departamento->activo)> Activo
                     </label>
                     <form id="{{ $fd }}" data-fetch data-metodo="PUT" action="{{ route('admin.departamentos.update', $departamento) }}">
+                        @csrf
                         <button class="text-sm font-semibold text-[#459361]">Guardar</button>
                     </form>
                     @if ($departamento->categorias->isEmpty())
                         <form data-fetch data-metodo="DELETE" data-confirmar="¿Eliminar el departamento {{ $departamento->nombre }}?"
                               action="{{ route('admin.departamentos.destroy', $departamento) }}">
+                            @csrf
                             <button class="text-sm font-semibold text-red-600">Eliminar</button>
                         </form>
                     @endif
@@ -59,11 +62,13 @@
                                    class="{{ $enLinea }} min-w-0 flex-1 text-sm text-gray-700">
                             <span class="shrink-0 text-xs text-gray-500">{{ $categoria->productos_count }} prod.</span>
                             <form id="{{ $fc }}" data-fetch data-metodo="PUT" action="{{ route('admin.categorias.update', $categoria) }}">
+                                @csrf
                                 <button class="text-sm font-semibold text-[#459361]">Guardar</button>
                             </form>
                             @if ($categoria->productos_count === 0)
                                 <form data-fetch data-metodo="DELETE" data-confirmar="¿Eliminar la categoría {{ $categoria->nombre }}?"
                                       action="{{ route('admin.categorias.destroy', $categoria) }}">
+                                    @csrf
                                     <button class="text-sm font-semibold text-red-600">Eliminar</button>
                                 </form>
                             @endif
@@ -72,6 +77,7 @@
                 </div>
 
                 <form data-fetch action="{{ route('admin.categorias.store') }}" class="flex gap-2 border-t border-gray-100 pt-3 dark:border-gray-700">
+                    @csrf
                     <input type="hidden" name="id_departamento" value="{{ $departamento->id_departamento }}">
                     <input type="text" name="nombre" maxlength="120" required placeholder="Nueva categoría" class="{{ $campo }} min-w-0 flex-1">
                     <button class="rounded-lg bg-[#F0E7E2] px-3 py-2 text-sm font-semibold text-[#022c22]">Agregar</button>

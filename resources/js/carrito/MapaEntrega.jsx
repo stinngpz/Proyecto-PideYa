@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
+import { pin } from '../mapas/pin';
 
 const CENTRO_HN = [14.0723, -87.1921];
-export default function MapaEntrega({ direcciones, idDireccion, onElegir, sucursal }) {
+
+// Leaflet pone el contenido del tooltip como HTML; con textContent un nombre no puede inyectar código
+const texto = (contenido) => {
+    const span = document.createElement('span');
+    span.textContent = contenido;
+    return span;
+};
+export default function MapaEntrega({ direcciones, idDireccion, onElegir, sucursal, sucursales = [] }) {
     const contenedor = useRef(null);
     const mapa = useRef(null);
     const capa = useRef(null);
@@ -50,7 +58,7 @@ export default function MapaEntrega({ direcciones, idDireccion, onElegir, sucurs
                 fillOpacity: 1,
             }).addTo(capa.current);
 
-            marcador.bindTooltip(d.nombre, { permanent: activa, direction: 'top' });
+            marcador.bindTooltip(texto(d.nombre), { permanent: activa, direction: 'top' });
             marcador.on('click', () => elegir.current(d.id_direccion));
 
             if (activa) {
@@ -59,10 +67,19 @@ export default function MapaEntrega({ direcciones, idDireccion, onElegir, sucurs
             }
         });
 
+        // Todas las sucursales del comercio con su pin; en verde la que atiende el pedido
+        sucursales
+            .filter((s) => s.id !== sucursal?.id)
+            .forEach((s) => {
+                L.marker([s.latitud, s.longitud], { icon: pin(L, false), opacity: 0.85 })
+                    .bindTooltip(texto(s.nombre), { direction: 'top', offset: [0, -34] })
+                    .addTo(capa.current);
+            });
+
         if (sucursal) {
             const posicion = [sucursal.latitud, sucursal.longitud];
-            L.circleMarker(posicion, { radius: 9, color: '#ffffff', weight: 2, fillColor: '#f59e0b', fillOpacity: 1 })
-                .bindTooltip(`Sucursal: ${sucursal.nombre}`, { direction: 'top' })
+            L.marker(posicion, { icon: pin(L, true), zIndexOffset: 1000 })
+                .bindTooltip(texto(`Te atiende: ${sucursal.nombre}`), { direction: 'top', offset: [0, -34] })
                 .addTo(capa.current);
             puntos.push(posicion);
 
@@ -78,7 +95,7 @@ export default function MapaEntrega({ direcciones, idDireccion, onElegir, sucurs
         } else if (direcciones.length > 0) {
             mapa.current.fitBounds(direcciones.map((d) => [d.latitud_envio, d.longitud_envio]), { padding: [40, 40], maxZoom: 15 });
         }
-    }, [direcciones, idDireccion, sucursal]);
+    }, [direcciones, idDireccion, sucursal, sucursales]);
 
     if (!disponible) {
         return (

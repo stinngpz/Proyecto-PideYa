@@ -37,8 +37,6 @@ class MetaRepartidor extends Model
         return $this->primaryKey;
     }
 
-    // --- Relaciones  ---
-
     public function repartidor()
     {
         return $this->belongsTo(Repartidor::class, 'id_repartidor', 'id_repartidor');

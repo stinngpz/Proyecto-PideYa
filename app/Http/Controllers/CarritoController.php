@@ -18,7 +18,6 @@ class CarritoController extends Controller
 {
     private const HORAS_VIGENCIA = 2;
 
-    // si ya vencio se borra
     private function carritoDe(Request $request): ?Carrito
     {
         // comercio, repartidor y admin no compran

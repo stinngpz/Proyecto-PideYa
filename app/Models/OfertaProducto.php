@@ -18,8 +18,6 @@ class OfertaProducto extends Model
         'id_comercio_producto',
     ];
 
-    // --- Relaciones ---
-
     public function oferta()
     {
         return $this->belongsTo(Oferta::class, 'id_oferta', 'id_oferta');

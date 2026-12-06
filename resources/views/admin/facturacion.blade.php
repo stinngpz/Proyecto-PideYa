@@ -19,6 +19,7 @@
 
         <form data-fetch action="{{ route('admin.cai.store') }}"
               class="grid gap-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:grid-cols-2 lg:grid-cols-4 dark:border-gray-700 dark:bg-gray-800">
+            @csrf
             <div>
                 <label class="mb-1 block text-sm font-medium dark:text-gray-300">Comercio</label>
                 <select name="id_comercio" required class="{{ $campo }}">
@@ -94,11 +95,13 @@
                             <td class="px-4 py-3">
                                 <div class="flex gap-3 font-semibold">
                                     <form data-fetch data-metodo="PATCH" action="{{ route('admin.cai.alternar', $cai) }}">
+                                        @csrf
                                         <button class="text-[#459361]">{{ $cai->activo ? 'Desactivar' : 'Activar' }}</button>
                                     </form>
                                     @if ($cai->facturas_count === 0)
                                         <form data-fetch data-metodo="DELETE" data-confirmar="¿Eliminar este CAI?"
                                               action="{{ route('admin.cai.destroy', $cai) }}">
+                                            @csrf
                                             <button class="text-red-600">Eliminar</button>
                                         </form>
                                     @endif
@@ -135,6 +138,7 @@
                                 <td class="px-4 py-3">L {{ number_format((float) $pedido->total, 2) }}</td>
                                 <td class="px-4 py-3">
                                     <form data-fetch action="{{ route('admin.facturas.store', $pedido) }}">
+                                        @csrf
                                         <button class="font-semibold text-[#459361]">Emitir factura</button>
                                     </form>
                                 </td>
@@ -179,6 +183,7 @@
                                     @if ($factura->estado === 'emitida')
                                         <form data-fetch data-metodo="PATCH" data-confirmar="¿Anular la factura {{ $factura->numeroFormateado() }}?"
                                               action="{{ route('admin.facturas.anular', $factura) }}">
+                                            @csrf
                                             <button class="text-red-600">Anular</button>
                                         </form>
                                     @endif

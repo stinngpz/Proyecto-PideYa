@@ -52,12 +52,14 @@
                             @if ($c->tercera_edad_estado === 'pendiente')
                                 <div class="flex gap-3 font-semibold" x-show="!rechazar">
                                     <form data-fetch data-metodo="PATCH" action="{{ route('admin.tercera_edad.resolver', $c->id_usuario) }}">
+                                        @csrf
                                         <input type="hidden" name="estado" value="aprobado">
                                         <button class="text-[#459361]">Aprobar</button>
                                     </form>
                                     <button type="button" @click="rechazar = true" class="text-red-600">Rechazar</button>
                                 </div>
                                 <form x-show="rechazar" x-cloak data-fetch data-metodo="PATCH" action="{{ route('admin.tercera_edad.resolver', $c->id_usuario) }}" class="space-y-2">
+                                    @csrf
                                     <input type="hidden" name="estado" value="rechazado">
                                     <input name="motivo" maxlength="255" placeholder="Motivo (ej. la foto no se lee)" class="w-full rounded-lg border border-gray-300 px-2 py-1 text-sm dark:bg-gray-900">
                                     <button class="rounded-lg bg-red-600 px-3 py-1 text-xs font-semibold text-white">Confirmar rechazo</button>

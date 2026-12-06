@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { peticion, mensajeError } from './api';
 
 
-export default function useCotizacion({ url, idDireccion, propina = 0, clave, activo }) {
+export default function useCotizacion({ url, idDireccion, propina = 0, cupon = '', clave, activo }) {
     const [cotizacion, setCotizacion] = useState(null);
     const [error, setError] = useState(null);
     const [cargando, setCargando] = useState(false);
@@ -19,7 +19,7 @@ export default function useCotizacion({ url, idDireccion, propina = 0, clave, ac
         setCargando(true);
 
         const espera = setTimeout(async () => {
-            const r = await peticion(url, 'POST', { id_direccion: idDireccion, propina }, control.signal);
+            const r = await peticion(url, 'POST', { id_direccion: idDireccion, propina, cupon: cupon || null }, control.signal);
             if (r.abortado) return;
 
             if (r.ok) {
@@ -36,7 +36,7 @@ export default function useCotizacion({ url, idDireccion, propina = 0, clave, ac
             clearTimeout(espera);
             control.abort();
         };
-    }, [url, idDireccion, propina, clave, activo]);
+    }, [url, idDireccion, propina, cupon, clave, activo]);
 
     return { cotizacion, error, cargando };
 }

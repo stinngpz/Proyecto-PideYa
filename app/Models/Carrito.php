@@ -28,8 +28,6 @@ class Carrito extends Model
         ];
     }
 
-    // --- Relaciones ---
-
     public function cliente()
     {
         return $this->belongsTo(User::class, 'id_cliente', 'id_usuario');

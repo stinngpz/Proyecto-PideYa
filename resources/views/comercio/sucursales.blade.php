@@ -48,6 +48,7 @@
 
         <div>
             <label class="mb-1 block text-sm font-medium dark:text-gray-300">Toca el mapa para marcar la ubicación</label>
+            <p class="mb-2 text-xs text-gray-500">Los pines verdes son las sucursales que ya tienes; el azul es la nueva.</p>
             <div id="mapa" class="relative z-0 h-72 w-full rounded-lg border border-gray-300"></div>
             <p id="coordenadas" class="mt-1 text-xs text-gray-500">Aún no has marcado un punto.</p>
             <input type="hidden" name="latitud" id="latitud">
@@ -106,6 +107,47 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 }).addTo(mapa);
 
 let marcador = null;
+
+// Sucursales que ya existen: pin verde (activa) o gris (inactiva); el pin azul es la nueva que se está marcando
+const capaExistentes = L.layerGroup().addTo(mapa);
+const pinesExistentes = {};
+let primeraCarga = true;
+
+function pinSucursal(activa) {
+    const color = activa ? '#459361' : '#9ca3af';
+    return L.divIcon({
+        className: '',
+        iconSize: [30, 40],
+        iconAnchor: [15, 40],
+        tooltipAnchor: [0, -36],
+        html: '<svg width="30" height="40" viewBox="0 0 30 40" xmlns="http://www.w3.org/2000/svg">'
+            + '<path d="M15 1C7.3 1 1 7.2 1 14.9 1 25.4 15 39 15 39s14-13.6 14-24.1C29 7.2 22.7 1 15 1Z" fill="' + color + '" stroke="#fff" stroke-width="2"/>'
+            + '<circle cx="15" cy="15" r="5.5" fill="#fff"/></svg>',
+    });
+}
+
+// El nombre va como texto para que no se pueda inyectar HTML en el mapa
+function textoPlano(contenido) {
+    const span = document.createElement('span');
+    span.textContent = contenido;
+    return span;
+}
+
+function dibujarExistentes(sucursales) {
+    capaExistentes.clearLayers();
+    sucursales.forEach(function (sucursal) {
+        pinesExistentes[sucursal.id_sucursal] = L.marker([sucursal.latitud, sucursal.longitud], { icon: pinSucursal(sucursal.esta_activa) })
+            .bindTooltip(textoPlano(sucursal.nombre + (sucursal.esta_activa ? '' : ' (inactiva)')), { direction: 'top' })
+            .addTo(capaExistentes);
+    });
+
+    // Al abrir la página el mapa se encuadra en las sucursales que ya tiene
+    if (primeraCarga && sucursales.length > 0) {
+        const puntos = sucursales.map(function (s) { return [s.latitud, s.longitud]; });
+        puntos.length > 1 ? mapa.fitBounds(puntos, { padding: [40, 40], maxZoom: 15 }) : mapa.setView(puntos[0], 15);
+    }
+    primeraCarga = false;
+}
 
 function colocarMarcador(lat, lng) {
     if (marcador) {
@@ -182,8 +224,8 @@ function crearTarjeta(sucursal) {
     verMapa.className = 'text-[#459361]';
     verMapa.textContent = 'Ver en mapa';
     verMapa.addEventListener('click', function () {
-        colocarMarcador(sucursal.latitud, sucursal.longitud);
         mapa.setView([sucursal.latitud, sucursal.longitud], 16);
+        pinesExistentes[sucursal.id_sucursal]?.openTooltip();
         document.getElementById('mapa').scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
     acciones.appendChild(verMapa);
@@ -227,6 +269,7 @@ async function cargarLista() {
     sucursales.forEach(function (sucursal) {
         contenedorLista.appendChild(crearTarjeta(sucursal));
     });
+    dibujarExistentes(sucursales);
 }
 
 formulario.addEventListener('submit', async function (evento) {

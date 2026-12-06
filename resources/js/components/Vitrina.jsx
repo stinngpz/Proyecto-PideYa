@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { http, dinero, costoDelivery } from '../lib/pideya';
 import ProductoModal from './ProductoModal';
+import MapaSucursales from '../mapas/MapaSucursales';
 
 function Dato({ etiqueta, children }) {
     return (
@@ -149,11 +150,16 @@ export default function Vitrina({ comercioId, rol = null }) {
                             <span className="rounded-xl bg-amber-400 px-3 py-2 text-sm font-black whitespace-nowrap text-gray-900">{o.etiqueta}</span>
                             <div className="text-sm">
                                 <p className="font-semibold text-gray-900 dark:text-white">
-                                    {o.productos.length > 0 ? `En ${o.productos.length} ${o.productos.length === 1 ? 'producto marcado' : 'productos marcados'}` : 'En todo el menú'}
+                                    {o.codigo || o.productos.length === 0 ? 'En todo el menú' : `En ${o.productos.length} ${o.productos.length === 1 ? 'producto marcado' : 'productos marcados'}`}
                                 </p>
                                 <p className="text-xs text-gray-600 dark:text-gray-400">
                                     {o.minimo > 0 ? `Compra mínima ${dinero(o.minimo)}` : 'Sin compra mínima'} · hasta el {o.hasta}
                                 </p>
+                                {o.codigo && (
+                                    <p className="mt-0.5 text-xs text-gray-700 dark:text-gray-300">
+                                        Usa el código <span className="font-bold tracking-wider text-gray-900 dark:text-white">{o.codigo}</span> en el checkout
+                                    </p>
+                                )}
                             </div>
                         </div>
                     ))}
@@ -197,6 +203,17 @@ export default function Vitrina({ comercioId, rol = null }) {
                         ))}
                     </div>
                 </div>
+            )}
+
+            {comercio.sucursales?.length > 0 && (
+                <section aria-labelledby="titulo-sucursales" className="space-y-3">
+                    <h2 id="titulo-sucursales" className="flex items-center gap-3 text-xl font-bold text-gray-900 dark:text-white">
+                        {comercio.sucursales.length === 1 ? 'Nuestra sucursal' : `Nuestras ${comercio.sucursales.length} sucursales`}
+                        <span className="h-px flex-1 bg-gray-200 dark:bg-gray-800" aria-hidden="true" />
+                    </h2>
+                    <p className="text-sm text-gray-500 dark:text-gray-400">Tu pedido sale de la sucursal más cercana a tu dirección.</p>
+                    <MapaSucursales sucursales={comercio.sucursales} />
+                </section>
             )}
 
             {abierto && (

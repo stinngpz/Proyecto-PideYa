@@ -32,8 +32,6 @@ class OpcionProducto extends Model
         return $this->primaryKey;
     }
 
-    // --- Relaciones ---
-
     public function grupo()
     {
         return $this->belongsTo(GrupoOpcion::class, 'id_grupo', 'id_grupo');

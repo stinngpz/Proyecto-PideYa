@@ -34,6 +34,7 @@
 
                     <form data-fetch data-metodo="PATCH" action="{{ route('sucursales.estado', $sucursal->id_sucursal) }}"
                           @if ($sucursal->esta_activa) data-confirmar="¿Cerrar {{ $sucursal->nombre }}? No recibirá pedidos hasta que la vuelvas a abrir." @endif>
+                        @csrf
                         <button class="rounded-lg border px-3 py-1.5 text-sm font-semibold {{ $sucursal->esta_activa ? 'border-red-200 text-red-600' : 'border-green-200 text-[#459361]' }}">
                             {{ $sucursal->esta_activa ? 'Cerrar local' : 'Abrir local' }}
                         </button>
@@ -52,6 +53,7 @@
                       });
                   } }"
                   class="mt-4">
+                @csrf
                 <div class="divide-y divide-gray-100 dark:divide-gray-700">
                     @foreach ($dias as $clave => $nombre)
                         @php $dia = $horario->get($clave); @endphp

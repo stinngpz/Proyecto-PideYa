@@ -64,8 +64,6 @@ class Pedido extends Model
         return $this->primaryKey;
     }
 
-    // --- Relaciones ---
-
     public function cliente()
     {
         return $this->belongsTo(User::class, 'id_cliente', 'id_usuario');

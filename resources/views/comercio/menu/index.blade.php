@@ -20,7 +20,6 @@
     <div id="errores" class="hidden rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"></div>
 
     <div class="grid gap-5 xl:grid-cols-[1fr_24rem]">
-        {{-- Productos del menú, agrupados por categoría --}}
         <div class="space-y-5">
             @forelse ($menu as $categoria => $items)
                 <div class="{{ $tarjeta }}">
@@ -59,18 +58,21 @@
 
                                 <div class="flex items-center gap-3 text-sm font-semibold">
                                     <form id="{{ $f }}" data-fetch data-metodo="PUT" action="{{ route('comercio.menu.update', $item->id_comercio_producto) }}">
+                                        @csrf
                                         <button class="text-[#459361]">Guardar</button>
                                     </form>
                                     <a href="{{ route('comercio.menu.extras.index', $item->id_comercio_producto) }}" class="text-[#022c22] dark:text-white">
                                         Extras{{ $item->grupos_count ? ' (' . $item->grupos_count . ')' : '' }}
                                     </a>
                                     <form data-fetch data-metodo="PATCH" action="{{ route('comercio.menu.disponible', $item->id_comercio_producto) }}">
+                                        @csrf
                                         <button class="{{ $item->esta_disponible ? 'text-orange-600' : 'text-[#459361]' }}">
                                             {{ $item->esta_disponible ? 'Agotado' : 'Disponible' }}
                                         </button>
                                     </form>
                                     <form data-fetch data-metodo="DELETE" data-confirmar="¿Quitar {{ $item->producto?->nombre }} de tu menú?"
                                           action="{{ route('comercio.menu.destroy', $item->id_comercio_producto) }}">
+                                        @csrf
                                         <button class="text-red-600">Quitar</button>
                                     </form>
                                 </div>
@@ -85,10 +87,10 @@
             @endforelse
         </div>
 
-        {{-- Agregar producto --}}
         <form data-fetch action="{{ route('comercio.menu.store') }}" enctype="multipart/form-data"
               x-data="{ modo: @js($catalogo->isEmpty() ? 'nuevo' : 'catalogo') }"
               class="{{ $tarjeta }} h-fit space-y-4 xl:sticky xl:top-24">
+            @csrf
             <h2 class="font-semibold text-gray-800 dark:text-white">Agregar producto</h2>
             <input type="hidden" name="modo" :value="modo">
 

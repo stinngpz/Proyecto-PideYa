@@ -23,8 +23,6 @@ class Categoria extends Model
         return $this->primaryKey;
     }
 
-    // --- Relaciones ---
-
     public function departamento()
     {
         return $this->belongsTo(Departamento::class, 'id_departamento', 'id_departamento');

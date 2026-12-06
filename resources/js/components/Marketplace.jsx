@@ -136,6 +136,11 @@ function CuponOferta({ o }) {
                     </div>
                 </div>
                 <p className="mt-2 line-clamp-2 text-sm text-gray-600 dark:text-gray-300">{o.nombre}</p>
+                {o.codigo && (
+                    <p className="mt-2 inline-flex w-fit items-center gap-1.5 rounded-lg border border-dashed border-[#459361] bg-[#459361]/5 px-2 py-0.5 text-xs text-gray-600 dark:text-gray-300">
+                        Código <span className="font-bold tracking-wider text-[#022c22] dark:text-[#76BB20]">{o.codigo}</span>
+                    </p>
+                )}
                 <p className="mt-auto pt-2 text-xs text-gray-500 dark:text-gray-400">
                     {o.minimo > 0 ? `Mín. ${dinero(o.minimo)}` : 'Sin mínimo'} · hasta el {o.hasta}
                 </p>
@@ -158,6 +163,11 @@ function TarjetaComercio({ c }) {
                 <div className="size-full overflow-hidden">
                     {c.banner && <img src={c.banner} alt="" loading="lazy" className="size-full object-cover transition duration-500 group-hover:scale-105" />}
                 </div>
+                {!c.oferta && c.cupon && (
+                    <span className="absolute top-2 right-2 rounded-full border-2 border-dashed border-amber-400 bg-gray-900/80 px-2.5 py-0.5 text-xs font-bold text-amber-300 shadow-sm">
+                        Cupón {c.cupon}
+                    </span>
+                )}
                 {c.oferta && (
                     <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-bold text-gray-900 shadow-sm">
                         <svg className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24" aria-hidden="true">
@@ -492,7 +502,7 @@ export default function Marketplace() {
                                 </span>
                                 Ofertas de hoy
                             </h2>
-                            <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">El descuento se aplica solo en tu carrito al cumplir el mínimo.</p>
+                            <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">Se aplican solas al cumplir el mínimo; las que traen código, escríbelo en el checkout.</p>
                         </div>
                         <span className="shrink-0 text-sm font-semibold text-[#459361]">{ofertas.length} {ofertas.length === 1 ? 'oferta' : 'ofertas'}</span>
                     </div>

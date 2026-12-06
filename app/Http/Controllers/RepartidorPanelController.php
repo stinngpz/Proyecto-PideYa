@@ -299,7 +299,6 @@ class RepartidorPanelController extends Controller
 
             Comision::registrar($pedido);
 
-            // suma la entrega a la meta vigente
             $repartidor->metas()
                 ->where('fecha_inicio', '<=', now())
                 ->where('fecha_fin', '>=', now())

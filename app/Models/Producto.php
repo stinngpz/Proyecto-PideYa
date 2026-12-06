@@ -32,8 +32,6 @@ class Producto extends Model
         return $this->primaryKey;
     }
 
-    // --- Relaciones ---
-
     public function categoria()
     {
         return $this->belongsTo(Categoria::class, 'id_categoria', 'id_categoria');

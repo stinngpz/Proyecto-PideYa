@@ -18,8 +18,6 @@ class OfertaAplicada extends Model
         'monto_descuento',
     ];
 
-    // --- Relaciones ---
-
     public function oferta()
     {
         return $this->belongsTo(Oferta::class, 'id_oferta', 'id_oferta');
