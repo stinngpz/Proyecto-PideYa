@@ -13,7 +13,6 @@ class HorariosSucursalSeeder extends Seeder
 
         $dias = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
 
-    
         $horas = [
             'Restaurantes'  => ['07:00:00', '22:00:00', '20:00:00'],
             'Farmacias'     => ['07:00:00', '21:00:00', '18:00:00'],
@@ -21,7 +20,6 @@ class HorariosSucursalSeeder extends Seeder
             'Bebidas'       => ['10:00:00', '23:00:00', '21:00:00'],
         ];
 
-        
         $sucursales = DB::table('sucursales')
             ->join('comercios', 'comercios.id_comercio', '=', 'sucursales.id_comercio')
             ->join('tipos_comercio', 'tipos_comercio.id_tipo_comercio', '=', 'comercios.id_tipo_comercio')
@@ -30,7 +28,6 @@ class HorariosSucursalSeeder extends Seeder
         $filas = [];
 
         foreach ($sucursales as $s) {
-            //Para demos
             $h = $horas[$s->tipo] ?? $horas['Restaurantes'];
 
             foreach ($dias as $dia) {

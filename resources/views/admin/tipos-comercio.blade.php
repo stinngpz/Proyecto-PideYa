@@ -17,7 +17,6 @@
         </p>
     </div>
 
-    {{-- Resumen --}}
     <div class="grid gap-4 sm:grid-cols-3">
         <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
             <p class="text-sm text-gray-500">Tipos registrados</p>
@@ -42,7 +41,6 @@
     <p id="aviso" class="hidden rounded-lg bg-green-100 px-4 py-3 text-sm font-semibold text-green-800"></p>
     <div id="errores" class="hidden rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"></div>
 
-    {{-- Nuevo tipo --}}
     <form data-fetch action="{{ route('admin.tipos.store') }}"
           class="space-y-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
         @csrf
@@ -72,7 +70,6 @@
         <button class="rounded-lg bg-[#022c22] px-4 py-2 text-sm font-semibold text-white">Agregar tipo</button>
     </form>
 
-    {{-- Tarjetas --}}
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         @forelse ($tipos as $tipo)
             @php $f = 'editar-' . $tipo->id_tipo_comercio; @endphp

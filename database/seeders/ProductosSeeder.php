@@ -46,7 +46,7 @@ class ProductosSeeder extends Seeder
         'Churros con nutella y fresas'             => ['Comidas|Postres', 'Churros crujientes con nutella y fresas frescas.'],
         'Croissant de mantequilla'                 => ['Comidas|Panadería', 'Croissant hojaldrado recién horneado.'],
         'Pan integral'                             => ['Comidas|Panadería', 'Pan integral recién horneado, bolsa de 12 rebanadas.'],
-        'Refresco 600 ml'                          => ['Comidas|Bebidas', 'Refresco de cola, naranja o uva.'],
+        'Refresco'                                 => ['Comidas|Bebidas', 'Refresco de cola, naranja o uva en 600 ml, 1 litro o 2 litros.'],
         'Smoothie de fresa y banano'               => ['Comidas|Bebidas', 'Smoothie con fresa, banano y arándanos.'],
         'Papas fritas'                             => ['Comidas|Acompañantes', 'Porción mediana de papas fritas.'],
         'Combo familiar'                           => ['Comidas|Combos', 'Cuatro platos fuertes, papas y refresco de 2 litros.'],

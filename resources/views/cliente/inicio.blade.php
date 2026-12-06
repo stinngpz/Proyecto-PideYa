@@ -4,7 +4,6 @@
 
 @section('portada')
     <section class="relative overflow-hidden bg-[#022c22] text-white dark:bg-gray-950">
-        {{-- Luces de fondo --}}
         <div class="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-[#459361]/40 blur-3xl" aria-hidden="true"></div>
         <div class="pointer-events-none absolute -bottom-32 left-1/3 size-80 rounded-full bg-[#76BB20]/20 blur-3xl" aria-hidden="true"></div>
 

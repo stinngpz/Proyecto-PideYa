@@ -26,7 +26,6 @@
             @forelse ($item->grupos as $grupo)
                 @php $g = 'grupo-' . $grupo->id_grupo; @endphp
                 <div class="{{ $tarjeta }} space-y-4">
-                    {{-- Datos del grupo --}}
                     <div class="flex flex-wrap items-end gap-3" x-data="{ tipo: @js($grupo->tipo) }">
                         <label class="min-w-48 flex-1 text-xs text-gray-500">
                             Nombre del grupo
@@ -60,7 +59,6 @@
                         </div>
                     </div>
 
-                    {{-- Opciones del grupo --}}
                     <div class="divide-y divide-gray-100 rounded-xl border border-gray-100 dark:divide-gray-700 dark:border-gray-700">
                         @foreach ($grupo->opciones as $opcion)
                             @php $o = 'opcion-' . $opcion->id_opcion; @endphp
@@ -90,7 +88,6 @@
                             </div>
                         @endforeach
 
-                        {{-- Nueva opción --}}
                         <form data-fetch action="{{ route('comercio.extras.opciones.store', $grupo->id_grupo) }}"
                               class="flex flex-wrap items-center gap-3 bg-gray-50 px-3 py-2 dark:bg-gray-900/40">
                             @csrf
@@ -116,7 +113,6 @@
             @endforelse
         </div>
 
-        {{-- Nuevo grupo --}}
         <form data-fetch action="{{ route('comercio.menu.extras.store', $item->id_comercio_producto) }}" x-data="{ tipo: 'unica' }"
               class="{{ $tarjeta }} h-fit space-y-4 xl:sticky xl:top-24">
             @csrf

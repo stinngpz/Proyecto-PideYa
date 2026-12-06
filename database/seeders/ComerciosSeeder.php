@@ -10,9 +10,6 @@ use Illuminate\Support\Str;
 
 class ComerciosSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
         $faker = fake('es_ES');

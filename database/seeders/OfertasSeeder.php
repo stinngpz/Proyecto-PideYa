@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class OfertasSeeder extends Seeder
 {
@@ -26,6 +27,16 @@ class OfertasSeeder extends Seeder
                 1 => $this->fila($c->id_comercio, 'L 30 de descuento en ' . $c->nombre, null, 'monto', 30, 150, $now, -30, -4),
                 2 => $this->fila($c->id_comercio, '10% de descuento en ' . $c->nombre, null, 'porcentaje', 10, 200, $now, -30, 30, false),
             };
+        }
+
+        // Cupones propios de 3 comercios que no tienen oferta vigente: el cliente escribe el código en el checkout
+        $sinOferta = $comercios->filter(fn ($c, $i) => $i % 3 !== 0)->take(3)->values();
+        $cupones = [['porcentaje', 20, 150], ['monto', 40, 250], ['porcentaje', 25, 300]];
+        foreach ($sinOferta as $i => $c) {
+            [$tipo, $valor, $minimo] = $cupones[$i];
+            $codigo = Str::of($c->nombre)->ascii()->upper()->replaceMatches('/[^A-Z]/', '')->substr(0, 8) . $valor;
+            $nombre = ($tipo === 'porcentaje' ? $valor . '%' : 'L ' . $valor) . ' con cupón en ' . $c->nombre;
+            $filas[] = $this->fila($c->id_comercio, $nombre, (string) $codigo, $tipo, $valor, $minimo, $now);
         }
 
         // Ofertas generales de la plataforma con cupón

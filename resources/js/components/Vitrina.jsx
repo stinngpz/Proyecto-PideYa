@@ -154,6 +154,11 @@ export default function Vitrina({ comercioId, rol = null }) {
                                 <p className="text-xs text-gray-600 dark:text-gray-400">
                                     {o.minimo > 0 ? `Compra mínima ${dinero(o.minimo)}` : 'Sin compra mínima'} · hasta el {o.hasta}
                                 </p>
+                                {o.codigo && (
+                                    <p className="mt-0.5 text-xs text-gray-700 dark:text-gray-300">
+                                        Usa el código <span className="font-bold tracking-wider text-gray-900 dark:text-white">{o.codigo}</span> en el checkout
+                                    </p>
+                                )}
                             </div>
                         </div>
                     ))}

@@ -135,7 +135,6 @@
         </div>
     @endif
 
-    {{-- Modal: datos personales --}}
     <div x-show="modal === 'datos'" x-cloak class="fixed inset-0 z-99999 flex items-center justify-center bg-black/50 p-4">
         <form method="POST" action="{{ route('perfil.actualizar') }}" @click.outside="modal = null"
               class="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 dark:bg-gray-800">
@@ -170,7 +169,6 @@
         </form>
     </div>
 
-    {{-- Modal: teléfono --}}
     <div x-show="modal === 'telefono'" x-cloak class="fixed inset-0 z-99999 flex items-center justify-center bg-black/50 p-4">
         <form method="POST" action="{{ route('perfil.actualizar') }}" @click.outside="modal = null"
               class="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 dark:bg-gray-800">
@@ -193,7 +191,6 @@
         </form>
     </div>
 
-    {{-- Modal: correo --}}
     <div x-show="modal === 'correo'" x-cloak class="fixed inset-0 z-99999 flex items-center justify-center bg-black/50 p-4">
         <form method="POST" action="{{ route('perfil.actualizar') }}" @click.outside="modal = null"
               class="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 dark:bg-gray-800">
@@ -222,7 +219,6 @@
         </form>
     </div>
 
-    {{-- Modal: tercera edad --}}
     <div x-show="modal === 'tercera'" x-cloak class="fixed inset-0 z-99999 flex items-center justify-center bg-black/50 p-4">
         <form method="POST" action="{{ route('perfil.tercera_edad') }}" enctype="multipart/form-data" @click.outside="modal = null"
               class="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 dark:bg-gray-800">
@@ -256,7 +252,6 @@
         </form>
     </div>
 
-    {{-- Modal: contraseña --}}
     <div x-show="modal === 'password'" x-cloak class="fixed inset-0 z-99999 flex items-center justify-center bg-black/50 p-4">
         <form method="POST" action="{{ route('perfil.password') }}" @click.outside="modal = null"
               class="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 dark:bg-gray-800">

@@ -33,7 +33,6 @@
     <p id="aviso" class="hidden rounded-lg bg-green-100 px-4 py-3 text-sm font-semibold text-green-800"></p>
     <div id="errores" class="hidden rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"></div>
 
-    {{-- Resumen de hoy --}}
     <div class="grid gap-4 sm:grid-cols-3">
         <div class="{{ $tarjeta }}">
             <p class="text-sm text-gray-500">Entregas de hoy</p>
@@ -57,7 +56,6 @@
         </div>
     </div>
 
-    {{-- Entrega en curso --}}
     @if ($actual)
         @php $pedido = $actual->pedido; @endphp
         <div class="{{ $tarjeta }} space-y-4 border-[#459361]">
@@ -158,7 +156,6 @@
         </div>
     @endif
 
-    {{-- Pedidos que le llegaron --}}
     <div class="{{ $tarjeta }}">
         <h2 class="font-semibold text-gray-800 dark:text-white">Pedidos por aceptar</h2>
 

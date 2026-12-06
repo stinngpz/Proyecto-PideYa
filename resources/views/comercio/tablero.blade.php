@@ -15,7 +15,6 @@
         <div class="rounded-lg bg-blue-50 px-4 py-3 text-sm text-blue-800">{{ session('info') }}</div>
     @endif
 
-    {{-- Encabezado con el estado del comercio --}}
     <div class="flex flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center dark:border-gray-700 dark:bg-gray-800">
         @if ($comercio->logo)
             <img src="{{ asset('storage/' . $comercio->logo) }}" alt="Logo de {{ $comercio->nombre }}"
@@ -42,7 +41,6 @@
         @endif
     </div>
 
-    {{-- Pasos para completar la cuenta --}}
     @if ($hechos < $total)
         <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
             <div class="flex flex-wrap items-end justify-between gap-2">
@@ -79,7 +77,6 @@
         </div>
     @endif
 
-    {{-- Resumen de hoy --}}
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
             <p class="text-sm text-gray-500">Pedidos de hoy</p>
@@ -101,7 +98,6 @@
         </div>
     </div>
 
-    {{-- Estado de cada sucursal --}}
     <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
         <div class="flex items-center justify-between">
             <h2 class="font-semibold text-gray-800 dark:text-white">Estado de tus locales</h2>

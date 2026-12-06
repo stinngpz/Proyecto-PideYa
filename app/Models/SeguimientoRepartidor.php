@@ -35,8 +35,6 @@ class SeguimientoRepartidor extends Model
         return $this->primaryKey;
     }
 
-    // --- Relaciones ---
-
     public function asignacion()
     {
         return $this->belongsTo(AsignacionPedido::class, 'id_asignacion', 'id_asignacion');

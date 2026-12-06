@@ -9,7 +9,6 @@
     <p id="aviso" class="hidden rounded-lg bg-green-100 px-4 py-3 text-sm font-semibold text-green-800"></p>
     <div id="errores" class="hidden rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"></div>
 
-    {{-- Ciudades --}}
     <div class="space-y-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <h2 class="font-semibold text-gray-800 dark:text-white">Ciudades</h2>
@@ -46,7 +45,6 @@
         </div>
     </div>
 
-    {{-- Nueva zona --}}
     <form data-fetch action="{{ route('admin.zonas.store') }}"
           class="grid gap-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:grid-cols-[1fr_1fr_auto] sm:items-end dark:border-gray-700 dark:bg-gray-800">
         @csrf
@@ -66,7 +64,6 @@
         <button class="rounded-lg bg-[#022c22] px-4 py-2 text-sm font-semibold text-white">Agregar zona</button>
     </form>
 
-    {{-- Filtro por ciudad --}}
     <form method="GET" class="flex gap-3">
         <select name="ciudad" class="rounded-lg border border-gray-300 px-3 py-2 text-sm dark:bg-gray-900 dark:text-white">
             <option value="">Todas las ciudades</option>

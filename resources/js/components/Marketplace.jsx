@@ -163,6 +163,11 @@ function TarjetaComercio({ c }) {
                 <div className="size-full overflow-hidden">
                     {c.banner && <img src={c.banner} alt="" loading="lazy" className="size-full object-cover transition duration-500 group-hover:scale-105" />}
                 </div>
+                {!c.oferta && c.cupon && (
+                    <span className="absolute top-2 right-2 rounded-full border-2 border-dashed border-amber-400 bg-gray-900/80 px-2.5 py-0.5 text-xs font-bold text-amber-300 shadow-sm">
+                        Cupón {c.cupon}
+                    </span>
+                )}
                 {c.oferta && (
                     <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-bold text-gray-900 shadow-sm">
                         <svg className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24" aria-hidden="true">

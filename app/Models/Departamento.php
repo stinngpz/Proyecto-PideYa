@@ -24,7 +24,6 @@ class Departamento extends Model
         return $this->primaryKey;
     }
 
-    // --- Relaciones ---
     public function categorias()
     {
         return $this->hasMany(Categoria::class, 'id_departamento', 'id_departamento');

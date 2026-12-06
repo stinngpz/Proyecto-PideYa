@@ -17,7 +17,7 @@ class OfertaController extends Controller
             ->with(['comercio.tipo', 'ofertaProductos.comercioProducto.producto'])
             ->get()
             ->sortByDesc(fn ($o) => $o->tipo_descuento === 'porcentaje' ? 1000 + (float) $o->descuento : (float) $o->descuento)
-            ->take(12)
+            ->take(20)
             ->map(function (Oferta $o) {
                 $producto = $o->ofertaProductos->first()?->comercioProducto;
                 $foto = $producto?->foto ?? $producto?->producto?->foto;

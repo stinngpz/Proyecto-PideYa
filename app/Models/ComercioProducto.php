@@ -26,8 +26,6 @@ class ComercioProducto extends Model
         return $this->primaryKey;
     }
 
-    // --- Relaciones ---
-
     public function comercio()
     {
         return $this->belongsTo(Comercio::class, 'id_comercio', 'id_comercio');

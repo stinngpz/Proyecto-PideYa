@@ -29,8 +29,6 @@ class EstadoPedido extends Model
         return $this->primaryKey;
     }
 
-    // --- Relaciones ---
-
     public function pedidos()
     {
         return $this->hasMany(Pedido::class, 'id_estado', 'id_estado');

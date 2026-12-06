@@ -21,8 +21,6 @@ class CarritoItem extends Model
         'notas_comercio',
     ];
 
-    // --- Relaciones ---
-
     public function carrito()
     {
         return $this->belongsTo(Carrito::class, 'id_carrito', 'id_carrito');

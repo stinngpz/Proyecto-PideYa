@@ -23,7 +23,6 @@
     <div id="errores" class="hidden rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"></div>
 
     <div class="grid gap-5 xl:grid-cols-[1fr_22rem]">
-        {{-- Productos y totales --}}
         <div class="{{ $tarjeta }}">
             <h2 class="font-semibold text-gray-800 dark:text-white">Productos</h2>
             <div class="mt-3 divide-y divide-gray-100 dark:divide-gray-700">
@@ -64,7 +63,6 @@
         </div>
 
         <div class="space-y-5">
-            {{-- Acciones según el estado --}}
             @if ($siguientes)
                 <div class="{{ $tarjeta }} space-y-3" x-data="{ rechazar: false }">
                     <h2 class="font-semibold text-gray-800 dark:text-white">¿Qué sigue?</h2>
@@ -92,7 +90,6 @@
                 </div>
             @endif
 
-            {{-- Repartidor --}}
             @if (in_array($pedido->estado?->nombre, ['En Cocina', 'Asignado a Repartidor', 'En Ruta', 'Entregado'], true))
                 <div class="{{ $tarjeta }} space-y-2 text-sm">
                     <h2 class="font-semibold text-gray-800 dark:text-white">Repartidor</h2>
@@ -113,8 +110,6 @@
                 </div>
             @endif
 
-
-            {{-- Cliente y entrega --}}
             <div class="{{ $tarjeta }} space-y-2 text-sm">
                 <h2 class="font-semibold text-gray-800 dark:text-white">Entrega</h2>
                 <p><span class="text-gray-500">Cliente:</span> {{ $pedido->cliente?->nombre }} {{ $pedido->cliente?->apellido }}</p>
@@ -128,7 +123,6 @@
                 @endif
             </div>
 
-            {{-- Historial --}}
             <div class="{{ $tarjeta }}">
                 <h2 class="font-semibold text-gray-800 dark:text-white">Historial</h2>
                 <ol class="mt-3 space-y-3 border-s border-gray-200 ps-4 text-sm dark:border-gray-700">

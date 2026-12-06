@@ -30,7 +30,6 @@
     <p id="aviso" class="hidden rounded-lg bg-green-100 px-4 py-3 text-sm font-semibold text-green-800"></p>
     <div id="errores" class="hidden rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"></div>
 
-    {{-- Ofertas de la plataforma --}}
     <section class="grid gap-5 xl:grid-cols-[1fr_22rem]">
         <div class="overflow-x-auto rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
             <table class="w-full text-left text-sm text-gray-700 dark:text-gray-300">
@@ -107,7 +106,6 @@
         </form>
     </section>
 
-    {{-- Cupones --}}
     <section class="space-y-3">
         <h2 class="text-lg font-semibold text-gray-800 dark:text-white">Cupones</h2>
         <div class="grid gap-5 xl:grid-cols-[1fr_22rem]">

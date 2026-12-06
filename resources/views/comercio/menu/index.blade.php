@@ -20,7 +20,6 @@
     <div id="errores" class="hidden rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"></div>
 
     <div class="grid gap-5 xl:grid-cols-[1fr_24rem]">
-        {{-- Productos del menú, agrupados por categoría --}}
         <div class="space-y-5">
             @forelse ($menu as $categoria => $items)
                 <div class="{{ $tarjeta }}">
@@ -88,7 +87,6 @@
             @endforelse
         </div>
 
-        {{-- Agregar producto --}}
         <form data-fetch action="{{ route('comercio.menu.store') }}" enctype="multipart/form-data"
               x-data="{ modo: @js($catalogo->isEmpty() ? 'nuevo' : 'catalogo') }"
               class="{{ $tarjeta }} h-fit space-y-4 xl:sticky xl:top-24">

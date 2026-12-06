@@ -8,9 +8,6 @@ use Illuminate\Support\Carbon;
 
 class CuponSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
         $cupones = [];

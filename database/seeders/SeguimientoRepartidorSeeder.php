@@ -30,20 +30,17 @@ class SeguimientoRepartidorSeeder extends Seeder
         foreach ($asignaciones as $a) {
             $creacion = Carbon::parse($a->fecha_creacion);
 
-            // Recoge pedido
             $filas[] = $this->fila(
                 $a->id_asignacion, 'retiro_comercio', $a->lat_sucursal, $a->lng_sucursal,
                 'Pedido recogido en el comercio', $creacion->copy()->addMinutes(25), $now
             );
 
             if ($a->estado === 'completada') {
-                // Repartidor entrega
                 $filas[] = $this->fila(
                     $a->id_asignacion, 'entrega_cliente', $a->latitud_entrega, $a->longitud_entrega,
                     'Pedido entregado al cliente', Carbon::parse($a->fecha_entrega), $now
                 );
             } else {
-                // Repartidor en camino
                 $filas[] = $this->fila(
                     $a->id_asignacion, 'ubicacion',
                     ($a->lat_sucursal + $a->latitud_entrega) / 2,

@@ -39,9 +39,10 @@ class ComercioController extends Controller
             'calificacion'        => (float) $c->calificacion,
             'abierto'             => $c->sucursales->contains(fn ($s) => $s->estaAbierta()),
             // La promo más llamativa del comercio, para la etiqueta de la tarjeta
-            'oferta'              => $c->ofertas
+            'oferta'              => $c->ofertas->whereNull('codigo_cupon')
                 ->sortByDesc(fn ($o) => $o->tipo_descuento === 'porcentaje' ? 1000 + (float) $o->descuento : (float) $o->descuento)
                 ->first()?->etiqueta(),
+            'cupon'               => $c->ofertas->whereNotNull('codigo_cupon')->first()?->codigo_cupon,
         ];
     }
 
@@ -65,7 +66,7 @@ class ComercioController extends Controller
             'tipo:id_tipo_comercio,nombre,grupo',
             'especialidades',
             'sucursales' => fn ($q) => $q->where('esta_activa', true)->with('horarios'),
-            'ofertas'    => fn ($q) => $q->vigentes()->automaticas(),
+            'ofertas'    => fn ($q) => $q->vigentes(),
         ]);
     }
 
@@ -198,12 +199,13 @@ class ComercioController extends Controller
     {
         $comercio = $this->conRelaciones()->findOrFail($id);
 
-        $ofertas = $comercio->ofertas()->vigentes()->automaticas()->with('ofertaProductos')->orderBy('fecha_fin')->get()
+        $ofertas = $comercio->ofertas()->vigentes()->with('ofertaProductos')->orderBy('fecha_fin')->get()
             ->map(fn ($o) => [
                 'id'          => $o->id_oferta,
                 'nombre'      => $o->nombre,
                 'descripcion' => $o->descripcion,
                 'etiqueta'    => $o->etiqueta(),
+                'codigo'      => $o->codigo_cupon,
                 'minimo'      => (float) $o->monto_minimo,
                 'hasta'       => $o->fecha_fin->format('d/m'),
                 'productos'   => $o->ofertaProductos->pluck('id_comercio_producto')->values(),

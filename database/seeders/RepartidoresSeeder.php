@@ -53,13 +53,11 @@ class RepartidoresSeeder extends Seeder
                 $ciudad = $otras[($i - 5) % $otras->count()];
             }
 
-            // Una zona de esa ciudad
             $idZona = DB::table('zonas')
                 ->where('id_ciudad', $ciudad->id_ciudad)
                 ->inRandomOrder()
                 ->value('id_zona');
 
-            
             $centro = $coordenadas[$ciudad->nombre] ?? [14.8000, -86.6000];
 
             $filas[] = [

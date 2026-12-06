@@ -7,9 +7,6 @@ use Illuminate\Database\Seeder;
 
 class TipoComercioSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
         // nombre => [icono, grupo]

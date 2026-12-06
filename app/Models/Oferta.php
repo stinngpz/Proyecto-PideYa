@@ -94,8 +94,6 @@ class Oferta extends Model
             ->first();
     }
 
-    // --- Relaciones ---
-
     public function comercio()
     {
         return $this->belongsTo(Comercio::class, 'id_comercio', 'id_comercio');

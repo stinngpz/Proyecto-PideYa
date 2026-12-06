@@ -8,9 +8,6 @@ use Illuminate\Support\Facades\DB;
 
 class ZonasSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
         $now = now();
