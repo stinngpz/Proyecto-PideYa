@@ -12,7 +12,7 @@
             class="flex w-full items-center justify-between gap-2 border-b border-white/10 px-3 py-2 sm:gap-4 xl:justify-normal xl:border-b-0 xl:px-0 xl:py-2 dark:border-gray-800">
 
             <!-- Logo -->
-            <a href="/cliente" class="text-2xl font-bold text-white">PideYa</a>
+            <a href="/cliente" class="shrink-0"><img src="{{ asset('img/logo-pideya.png') }}" alt="PideYa" class="h-14 w-auto"></a>
 
             <!-- Botón de más opciones (celular) -->
             <x-ui.button variant="ghost" size="icon" aria-label="Abrir menú"

@@ -12,7 +12,7 @@
             class="flex w-full items-center justify-between gap-2 border-b border-white/10 px-3 py-2 sm:gap-4 xl:justify-normal xl:border-b-0 xl:px-0 xl:py-2 dark:border-gray-800">
 
             <!-- Logo (escritorio) -->
-            <a href="{{ route('panel') }}" class="hidden shrink-0 text-2xl font-bold text-white xl:block xl:w-[226px]">PideYa</a>
+            <a href="{{ route('panel') }}" class="hidden shrink-0 xl:block xl:w-[226px]"><img src="{{ asset('img/logo-pideya.png') }}" alt="PideYa" class="h-14 w-auto"></a>
 
             <!-- Botón del menú lateral (celular) -->
             <x-ui.button variant="outline" size="icon" class="border-transparent bg-white/10 text-white shadow-none hover:bg-white/20 hover:text-white xl:hidden lg:size-11 dark:text-gray-400"
@@ -22,7 +22,7 @@
             </x-ui.button>
 
             <!-- Logo (celular) -->
-            <a href="{{ route('panel') }}" class="text-2xl font-bold text-white xl:hidden">PideYa</a>
+            <a href="{{ route('panel') }}" class="xl:hidden"><img src="{{ asset('img/logo-pideya.png') }}" alt="PideYa" class="h-14 w-auto"></a>
 
             <!-- Botón de más opciones (celular) -->
             <x-ui.button variant="ghost" size="icon" aria-label="Abrir menú"
