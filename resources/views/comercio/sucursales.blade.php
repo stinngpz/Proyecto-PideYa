@@ -36,8 +36,15 @@
 
         <div>
             <label class="mb-1 block text-sm font-medium dark:text-gray-300">Dirección</label>
-            <input type="text" name="direccion" maxlength="255" required
-                   class="w-full rounded-lg border border-gray-300 px-3 py-2">
+            <div class="flex gap-2">
+                <input type="text" name="direccion" id="direccion" maxlength="255" required
+                       class="w-full rounded-lg border border-gray-300 px-3 py-2">
+                <button type="button" id="buscar-direccion"
+                        class="shrink-0 rounded-lg bg-[#022c22] px-4 py-2 text-sm font-semibold text-white">
+                    Buscar en el mapa
+                </button>
+            </div>
+            <p id="aviso-busqueda" class="mt-1 hidden text-xs text-gray-500"></p>
         </div>
 
         <div>
@@ -162,6 +169,59 @@ function colocarMarcador(lat, lng) {
 
 mapa.on('click', function (evento) {
     colocarMarcador(evento.latlng.lat, evento.latlng.lng);
+});
+
+const campoDireccion = document.getElementById('direccion');
+const botonBuscar = document.getElementById('buscar-direccion');
+const avisoBusqueda = document.getElementById('aviso-busqueda');
+
+function avisar(texto) {
+    avisoBusqueda.textContent = texto;
+    avisoBusqueda.classList.remove('hidden');
+}
+
+async function buscarDireccion() {
+    const direccion = campoDireccion.value.trim();
+    if (!direccion) {
+        avisar('Escribe una dirección primero.');
+        return;
+    }
+
+    const ciudad = selectCiudad.options[selectCiudad.selectedIndex]?.textContent || '';
+    const consulta = [direccion, ciudad, 'Honduras'].filter(Boolean).join(', ');
+
+    botonBuscar.disabled = true;
+    avisar('Buscando...');
+
+    try {
+        const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=hn&accept-language=es&q=' + encodeURIComponent(consulta);
+        const respuesta = await fetch(url, { headers: { 'Accept': 'application/json' } });
+        const resultados = await respuesta.json();
+
+        if (!resultados.length) {
+            avisar('No encontramos esa dirección. Prueba con otro nombre o toca el mapa para marcarla.');
+            return;
+        }
+
+        const lat = parseFloat(resultados[0].lat);
+        const lng = parseFloat(resultados[0].lon);
+        colocarMarcador(lat, lng);
+        mapa.setView([lat, lng], 16);
+        avisar('Ubicación encontrada. Si no es exacta, toca el mapa para moverla.');
+    } catch (e) {
+        avisar('No se pudo buscar ahora. Toca el mapa para marcar la ubicación.');
+    } finally {
+        botonBuscar.disabled = false;
+    }
+}
+
+botonBuscar.addEventListener('click', buscarDireccion);
+
+campoDireccion.addEventListener('keydown', function (evento) {
+    if (evento.key === 'Enter') {
+        evento.preventDefault();
+        buscarDireccion();
+    }
 });
 
 function mostrarErrores(mensajes) {
